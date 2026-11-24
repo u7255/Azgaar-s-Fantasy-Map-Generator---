@@ -22,7 +22,13 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { last } from "@/utils/array-utils";
@@ -176,7 +182,7 @@ function getRegimentColumns(): EditorColumn<RegimentRow>[] {
       label: t("Name"),
       width: "15em",
       permanent: true,
-      sortBy: row => row.regiment.name || "",
+      sortBy: row => MapEntities.getName({ type: "regiment", id: row.state.i, sub: row.regiment.i }),
       sortType: "alpha"
     },
     localizedNameColumn<RegimentRow>({
@@ -229,9 +235,11 @@ function getRegimentsData(): RegimentRow[] {
       const ref = { type: "regiment", id: state.i, sub: regiment.i } as const;
       const { chinese, original } = MapEntities.getNameParts(ref);
       const stateName = MapEntities.getName({ type: "state", id: state.i });
+      const sourceState = sourceEntityName({ type: "state", id: state.i });
+      const sourceRegiment = sourceEntityName(ref);
       if (
         search &&
-        !Tags.matches(search, chinese || original, regiment.tags, [original, regiment.name, stateName, state.name])
+        !Tags.matches(search, chinese || original, regiment.tags, [original, sourceRegiment, stateName, sourceState])
       )
         continue;
       rows.push({ state, regiment });
@@ -268,9 +276,9 @@ function renderRegimentsPage(view: TableView<RegimentRow>): void {
 
       return /* html */ `<div class="states" data-id="${regiment.i}" data-s="${state.i}">
         <fill-box data-col="color" data-tip="${stateName}" fill="${state.color}" disabled></fill-box>
-        <input data-col="state" data-tip="${t("Original")}: ${state.fullName || state.name}" value="${stateName}" readonly />
+        <input data-col="state" data-tip="${t("Original")}: ${sourceEntityName({ type: "state", id: state.i })}" value="${stateName}" readonly />
         ${emblem}
-        <input data-col="name" data-tip="${t("Name")}" value="${regiment.name}" readonly />
+        <input data-col="name" data-tip="${t("Name")}" value="${MapEntities.getName({ type: "regiment", id: state.i, sub: regiment.i })}" readonly />
         ${renderLocalizedNameCell({ type: "regiment", id: state.i, sub: regiment.i })}
         ${unitCells}
         <div data-col="total" data-tip="${t("Total military personnel (not considering crew)")}" style="font-weight:bold">${percentage ? percent(regiment.a, total) : Military.getTroops(regiment.a)}</div>
@@ -331,7 +339,13 @@ function updateFilter(): void {
   const filter = ensureEl<HTMLSelectElement>("regimentsFilter");
   filter.options.length = 0; // remove all options
   filter.options.add(new Option(t("All"), "-1", false, filterState.stateId === -1));
-  const statesSorted = pack.states.filter(s => s.i && !s.removed).sort((a, b) => (a.name! > b.name! ? 1 : -1));
+  const statesSorted = pack.states
+    .filter(s => s.i && !s.removed)
+    .sort((a, b) =>
+      currentEntityName({ type: "state", id: a.i }, a.name).localeCompare(
+        currentEntityName({ type: "state", id: b.i }, b.name)
+      )
+    );
   statesSorted.forEach(s => {
     filter.options.add(
       new Option(MapEntities.getName({ type: "state", id: s.i }), String(s.i), false, s.i === filterState.stateId)

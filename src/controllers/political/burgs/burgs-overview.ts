@@ -37,7 +37,8 @@ import {
   currentEntityName,
   LOCALIZATION_CHANGED_EVENT,
   localizedNameCsv,
-  renderEntityNameCell
+  renderEntityNameCell,
+  sourceEntityName
 } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -423,7 +424,7 @@ function getFilteredBurgs(): Burg[] {
       const province = prov ? MapEntities.getName({ type: "province", id: prov }) : "";
       const culture = MapEntities.getName({ type: "culture", id: b.culture! });
       return Tags.matches(searchText, currentEntityName({ type: "burg", id: b.i }, b.name), b.tags, [
-        b.name,
+        sourceEntityName({ type: "burg", id: b.i }),
         state,
         province,
         culture,
@@ -706,7 +707,7 @@ function showBurgsChart(): void {
   // build hierarchy tree
   const states = pack.states.map(s => {
     const color = s.color ? s.color : "#ccc";
-    const name = s.fullName ? s.fullName : s.name;
+    const name = currentEntityName({ type: "state", id: s.i }, s.name);
     return { id: s.i, state: s.i ? 0 : null, color, name };
   });
 
@@ -725,7 +726,7 @@ function showBurgsChart(): void {
         culture: b.culture,
         province,
         parent,
-        name: b.name,
+        name: currentEntityName({ type: "burg", id: b.i }, b.name),
         population,
         capital,
         x: b.x,
@@ -783,8 +784,8 @@ function showBurgsChart(): void {
       .transition()
       .duration(1500)
       .attr("stroke", "#c13119");
-    const name = d.data.name;
-    const parent = d.parent!.data.name;
+    const { name, parent: parentName } = d.data;
+    const parent = parentName;
     const population = si(
       d.value! * options.map.units.population.scale * options.map.units.population.urbanization.rate
     );
@@ -808,26 +809,36 @@ function showBurgsChart(): void {
     const getStatesData = () =>
       pack.states.map(s => {
         const color = s.color ? s.color : "#ccc";
-        const name = s.fullName ? s.fullName : s.name;
+        const name = currentEntityName({ type: "state", id: s.i }, s.name);
         return { id: s.i, state: s.i ? 0 : null, color, name };
       });
 
     const getCulturesData = () =>
       pack.cultures.map(c => {
         const color = c.color ? c.color : "#ccc";
-        return { id: c.i, culture: c.i ? 0 : null, color, name: c.name };
+        return {
+          id: c.i,
+          culture: c.i ? 0 : null,
+          color,
+          name: currentEntityName({ type: "culture", id: c.i }, c.name)
+        };
       });
 
     const getParentData = () => {
       const states = pack.states.map(s => {
         const color = s.color ? s.color : "#ccc";
-        const name = s.fullName ? s.fullName : s.name;
+        const name = currentEntityName({ type: "state", id: s.i }, s.name);
         return { id: s.i, parent: s.i ? 0 : null, color, name };
       });
       const provinces = pack.provinces
         .filter(p => p.i && !p.removed)
         .map(p => {
-          return { id: p.i + states.length - 1, parent: p.state, color: p.color, name: p.fullName };
+          return {
+            id: p.i + states.length - 1,
+            parent: p.state,
+            color: p.color,
+            name: currentEntityName({ type: "province", id: p.i }, p.name)
+          };
         });
       return [...states, ...provinces];
     };
@@ -835,7 +846,7 @@ function showBurgsChart(): void {
     const getProvincesData = () =>
       pack.provinces.map(p => {
         const color = p.color ? p.color : "#ccc";
-        const name = p.fullName ? p.fullName : p.name;
+        const name = currentEntityName({ type: "province", id: p.i }, p.name);
         return { id: p.i ? p.i : 0, province: p.i ? 0 : null, color, name };
       });
 
@@ -995,7 +1006,7 @@ async function uploadBurgsCsv(text: string): Promise<void> {
       row.apply(
         "Culture",
         name => Burgs.setCulture(id, Csv.byName(pack.cultures, name).i),
-        pack.cultures[burg.culture!]?.name
+        sourceEntityName({ type: "culture", id: burg.culture! })
       );
       row.apply("Group", group => Burgs.setGroup(id, group), burg.group);
       row.apply("Type", type => Burgs.setType(id, type), burg.type);

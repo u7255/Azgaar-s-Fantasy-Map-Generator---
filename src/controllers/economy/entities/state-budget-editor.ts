@@ -26,6 +26,7 @@ import {
   mountAdjustments,
   tone
 } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -79,7 +80,9 @@ function open(id: number, onApply?: () => void): void {
   render();
 
   Dialog.open(dialogId, {
-    title: t("Budget: {{- state}}", { state: state.name }),
+    title: t("Budget: {{- state}}", {
+      state: currentEntityName({ type: "state", id: state.i }, state.name)
+    }),
     width: "32em",
     position: { my: "center", at: "center", of: "svg" },
     footer: economyWikiButton("stateTaxesWiki"),
@@ -321,7 +324,7 @@ function pickStates(rule: TariffRule): void {
     isAll,
     items: foreign.map(s => ({
       id: s.i,
-      name: s.name,
+      name: currentEntityName({ type: "state", id: s.i }, s.name),
       badgeHtml: `<fill-box fill="${s.color || "#ccc"}" size=".8em" disabled></fill-box>`,
       checked: isAll || selected.has(s.i)
     })),

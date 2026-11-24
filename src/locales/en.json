@@ -3145,7 +3145,6 @@
   "Sun position and color": "Sun position and color",
   "Supply": "Supply",
   "Supply line length, affects morale": "Supply line length, affects morale",
-  "Support Ukraine": "Support Ukraine",
   "Surprice attack phase. Units strength increased, ranged units excel": "Surprice attack phase. Units strength increased, ranged units excel",
   "Surrendering phase": "Surrendering phase",
   "Survivors": "Survivors",
@@ -3935,11 +3934,15 @@
   "Exported {{file}}": "Exported {{file}}",
   "Format": "Format",
   "Include unconfirmed previews": "Include unconfirmed previews",
+  "Maintainer name and Bilibili link will be added after confirmation.": "Maintainer name and Bilibili link will be added after confirmation.",
   "No entities to export": "No entities to export",
   "Note summary": "Note summary",
   "Pinyin": "Pinyin",
   "Province_gazetteer": "Province",
   "Related entities": "Related entities",
+  "Simplified Chinese edition": "Simplified Chinese edition",
+  "Simplified Chinese edition maintained by the community.": "Simplified Chinese edition maintained by the community.",
+  "This edition keeps the upstream MIT license and credits.": "This edition keeps the upstream MIT license and credits.",
   "Unconfirmed previews excluded": "Unconfirmed previews excluded",
   "Unconfirmed previews included": "Unconfirmed previews included"
 }

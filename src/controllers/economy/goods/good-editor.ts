@@ -16,6 +16,7 @@ import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { sourceEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { getRandomColor } from "@/utils/color-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -256,7 +257,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         <div class="ge-section-title">${t("General")}</div>
         <div class="ge-grid">
           <label for="newGoodName">${t("Name")}*</label>
-          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood?.name || "")}" />
+          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood ? sourceEntityName({ type: "good", id: editedGood.i }) : "")}" />
           <span></span>
 
           <label for="newGoodTags">${t("Tags")}</label>
@@ -558,45 +559,45 @@ function openMultiplierPopup(
   currentValues: Partial<Record<string, number>>,
   onApply: (values: Partial<Record<string, number>>) => void
 ) {
-  type Entity = { id: string; name: string; color?: string };
+  type Entity = { id: string; label: string; color?: string };
 
   let entities: Entity[];
   let label: string;
 
   switch (dim) {
     case "cultureType":
-      entities = CULTURE_TYPES.map(ct => ({ id: ct, name: CULTURE_TYPE_LABELS[ct] ?? ct }));
+      entities = CULTURE_TYPES.map(ct => ({ id: ct, label: CULTURE_TYPE_LABELS[ct] ?? ct }));
       label = MULTIPLIER_LABELS.cultureType;
       break;
     case "culture":
       entities = pack.cultures
         .filter(c => c.i && !c.removed)
-        .map(c => ({ id: String(c.i), name: MapEntities.getName({ type: "culture", id: c.i }), color: c.color }));
+        .map(c => ({ id: String(c.i), label: MapEntities.getName({ type: "culture", id: c.i }), color: c.color }));
       label = MULTIPLIER_LABELS.culture;
       break;
     case "state":
       entities = pack.states
         .filter(s => s.i && !s.removed)
-        .map(s => ({ id: String(s.i), name: MapEntities.getName({ type: "state", id: s.i }), color: s.color }));
+        .map(s => ({ id: String(s.i), label: MapEntities.getName({ type: "state", id: s.i }), color: s.color }));
       label = MULTIPLIER_LABELS.state;
       break;
     case "religion":
       entities = pack.religions
         .filter(r => r.i && !r.removed)
-        .map(r => ({ id: String(r.i), name: MapEntities.getName({ type: "religion", id: r.i }), color: r.color }));
+        .map(r => ({ id: String(r.i), label: MapEntities.getName({ type: "religion", id: r.i }), color: r.color }));
       label = MULTIPLIER_LABELS.religion;
       break;
     case "biome":
       entities = pack.biomes
         .filter(biome => !biome.removed)
-        .map(({ i, color }) => ({ id: String(i), name: MapEntities.getName({ type: "biome", id: i }), color }));
+        .map(({ i, color }) => ({ id: String(i), label: MapEntities.getName({ type: "biome", id: i }), color }));
       label = MULTIPLIER_LABELS.biome;
       break;
     case "zone":
       // zone colors are hatch pattern refs (url(#...)); fill-box renders them, a plain dot can't
       entities = pack.zones.map(z => ({
         id: String(z.i),
-        name: MapEntities.getName({ type: "zone", id: z.i }),
+        label: MapEntities.getName({ type: "zone", id: z.i }),
         color: z.color
       }));
       label = MULTIPLIER_LABELS.zone;
@@ -605,8 +606,8 @@ function openMultiplierPopup(
 
   const rows = entities.map(entity => {
     const val = currentValues[entity.id] ?? 1;
-    const box = `<fill-box fill="${entity.color || getRandomColor()}" size="1em" disabled data-tip="${escapeHtml(entity.name)}"></fill-box>`;
-    return `${box}<span>${escapeHtml(entity.name)}</span><input type="number" class="mPopupInput" data-id="${entity.id}" min="0" step="0.1" style="width:5em;" value="${val}" />`;
+    const box = `<fill-box fill="${entity.color || getRandomColor()}" size="1em" disabled data-tip="${escapeHtml(entity.label)}"></fill-box>`;
+    return `${box}<span>${escapeHtml(entity.label)}</span><input type="number" class="mPopupInput" data-id="${entity.id}" min="0" step="0.1" style="width:5em;" value="${val}" />`;
   });
 
   const popupEl = document.createElement("div");

@@ -4,6 +4,7 @@ import { Layers } from "@/renderers/layers";
 import { unfog } from "@/renderers/overlays/fogging";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -34,16 +35,22 @@ function open(): void {
 }
 
 function render(): void {
-  const states = pack.states.filter(state => state.i && !state.removed).sort((a, b) => a.name.localeCompare(b.name));
+  const states = pack.states
+    .filter(state => state.i && !state.removed)
+    .sort((a, b) =>
+      currentEntityName({ type: "state", id: a.i }, a.name).localeCompare(
+        currentEntityName({ type: "state", id: b.i }, b.name)
+      )
+    );
   const provinces = (stateId: number) => pack.provinces.filter(p => p.i && !p.removed && p.state === stateId).length;
 
   for (const { i, coa } of states) if (coa) EmblemRenderer.trigger(`stateCOA${i}`, coa);
   const rows = states.map(
-    ({ i, name, fullName, color }) => /* html */ `<div data-tip="${fullName || name}">
+    ({ i, name, color }) => /* html */ `<div data-tip="${currentEntityName({ type: "state", id: i }, name)}">
       <input id="${DIALOG_ID}State${i}" class="checkbox" type="checkbox" value="${i}" checked />
       <label for="${DIALOG_ID}State${i}" class="checkbox-label">
         <fill-box fill="${color}" disabled></fill-box>
-        <svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${i}"></use></svg>${name} (${provinces(i)})
+        <svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${i}"></use></svg>${currentEntityName({ type: "state", id: i }, name)} (${provinces(i)})
       </label>
     </div>`
   );

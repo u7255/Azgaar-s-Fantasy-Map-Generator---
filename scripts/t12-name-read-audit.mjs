@@ -43,6 +43,7 @@ const SOURCE_INTENT_MARKERS = [
   "sourceName",
   "sourceFullName",
   "sourceFields",
+  "sourceEntityName",
   "oldFullName",
   "newName",
   "renameToSame",

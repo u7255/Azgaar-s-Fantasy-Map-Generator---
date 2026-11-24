@@ -71,22 +71,23 @@ function renderStats(stats: NameReviewStats): string {
     .join("");
 }
 
-function renderRow(row: NameReviewRow): string {
+function renderRow(row: NameReviewRow, selectedKey?: string): string {
   const suggestion = row.candidateText || "—";
   const status = statusLabel(row);
   const source = row.originalText || "—";
   const current = row.currentText || "—";
-  const canAccept = Boolean(row.candidate && row.candidate.status === "preview");
-  const canClear = row.hasLocalizedName;
-  const lengthNote = row.hasLocalizedName
-    ? `<span class="localization-length ${row.length.overHard ? "is-hard" : row.length.overSoft ? "is-soft" : ""}">${row.length.charCount}/${row.length.hardMax}</span>`
-    : "";
   const conflict = row.isConflict
     ? `<span class="localization-row-note">${escapeHtml(t("Shared with {{sources}}", { sources: row.conflictSources.join(", ") }))}</span>`
     : "";
 
   return /* html */ `
-    <div class="localization-row ${row.isStale ? "is-stale" : ""} ${row.isConflict ? "is-conflict" : ""}" data-key="${escapeHtml(row.key)}">
+    <div
+      class="localization-row ${row.isStale ? "is-stale" : ""} ${row.isConflict ? "is-conflict" : ""} ${row.key === selectedKey ? "is-selected" : ""}"
+      data-key="${escapeHtml(row.key)}"
+      role="button"
+      tabindex="0"
+      aria-selected="${row.key === selectedKey}"
+    >
       <div class="localization-cell localization-kind" data-label="${t("Kind")}">
         <span class="localization-kind-name">${escapeHtml(row.kind)}</span>
         <span class="localization-key">${escapeHtml(row.key)}</span>
@@ -103,32 +104,57 @@ function renderRow(row: NameReviewRow): string {
       </div>
       <div class="localization-cell" data-label="${t("Suggestion")}">
         <span class="localization-value">${escapeHtml(suggestion)}</span>
-        ${lengthNote}
-      </div>
-      <div class="localization-cell localization-actions" data-label="${t("Actions")}">
-        <button type="button" class="icon-check-empty sideButton" data-action="accept" data-key="${escapeHtml(row.key)}" data-tip="${t("Accept")}" aria-label="${t("Accept")}" ${canAccept ? "" : "disabled"}></button>
-        <button type="button" class="icon-pencil sideButton" data-action="edit" data-key="${escapeHtml(row.key)}" data-tip="${t("Edit")}" aria-label="${t("Edit")}"></button>
-        <button type="button" class="icon-cw sideButton" data-action="regenerate" data-key="${escapeHtml(row.key)}" data-tip="${t("Regenerate")}" aria-label="${t("Regenerate")}" ${row.canRegenerate ? "" : "disabled"}></button>
-        <button type="button" class="icon-trash-empty sideButton" data-action="clear" data-key="${escapeHtml(row.key)}" data-tip="${t("Clear")}" aria-label="${t("Clear")}" ${canClear ? "" : "disabled"}></button>
       </div>
     </div>
   `;
 }
 
-function renderTable(rows: NameReviewRow[]): string {
+function renderTable(rows: NameReviewRow[], selectedKey?: string): string {
   if (!rows.length) {
     return `<div class="localization-empty">${t("No names match this filter.")}</div>`;
   }
   return /* html */ `
-    <div class="localization-table-head" aria-hidden="true">
-      <span>${t("Kind")}</span>
-      <span>${t("Status")}</span>
-      <span>${t("Current display")}</span>
-      <span>${t("Original")}</span>
-      <span>${t("Suggestion")}</span>
-      <span>${t("Actions")}</span>
+    <div class="localization-table-shell">
+      <div class="localization-table-head" aria-hidden="true">
+        <span>${t("Kind")}</span>
+        <span>${t("Status")}</span>
+        <span>${t("Current display")}</span>
+        <span>${t("Original")}</span>
+        <span>${t("Suggestion")}</span>
+      </div>
+      <div class="localization-table-body">${rows.map(row => renderRow(row, selectedKey)).join("")}</div>
     </div>
-    <div class="localization-table-body">${rows.map(renderRow).join("")}</div>
+  `;
+}
+
+function renderReview(row: NameReviewRow | undefined): string {
+  if (!row) return `<div class="localization-review is-empty">${t("No names match this filter.")}</div>`;
+
+  const status = statusLabel(row);
+  const canAccept = Boolean(row.candidate && row.candidate.status === "preview");
+  const canClear = row.hasLocalizedName;
+  const length = row.hasLocalizedName ? `${row.length.charCount}/${row.length.hardMax}` : "—";
+
+  return /* html */ `
+    <section class="localization-review" data-key="${escapeHtml(row.key)}">
+      <div class="localization-review-head">
+        <span>${escapeHtml(row.kind)}</span>
+        <strong>${escapeHtml(row.currentText || row.originalText || row.key)}</strong>
+        <span class="localization-badge localization-badge-${row.isConflict ? "conflict" : row.isStale ? "stale" : row.isOverlong ? "long" : row.candidate?.status || "empty"}">${escapeHtml(status)}</span>
+        <span class="localization-length ${row.length.overHard ? "is-hard" : row.length.overSoft ? "is-soft" : ""}">${length}</span>
+      </div>
+      <div class="localization-review-values">
+        <div><span>${t("Current display")}</span><strong>${escapeHtml(row.currentText || "—")}</strong></div>
+        <div><span>${t("Original")}</span><strong>${escapeHtml(row.originalText || "—")}</strong></div>
+        <div><span>${t("Suggestion")}</span><strong>${escapeHtml(row.candidateText || "—")}</strong></div>
+      </div>
+      <div class="localization-review-actions">
+        <button type="button" class="icon-check-empty sideButton" data-action="accept" data-key="${escapeHtml(row.key)}" data-tip="${t("Accept")}" aria-label="${t("Accept")}" ${canAccept ? "" : "disabled"}></button>
+        <button type="button" class="icon-pencil sideButton" data-action="edit" data-key="${escapeHtml(row.key)}" data-tip="${t("Edit")}" aria-label="${t("Edit")}"></button>
+        <button type="button" class="icon-cw sideButton" data-action="regenerate" data-key="${escapeHtml(row.key)}" data-tip="${t("Regenerate")}" aria-label="${t("Regenerate")}" ${row.canRegenerate ? "" : "disabled"}></button>
+        <button type="button" class="icon-trash-empty sideButton" data-action="clear" data-key="${escapeHtml(row.key)}" data-tip="${t("Clear")}" aria-label="${t("Clear")}" ${canClear ? "" : "disabled"}></button>
+      </div>
+    </section>
   `;
 }
 
@@ -156,8 +182,9 @@ function renderPanel(
   filter: ReviewFilter,
   page: number,
   message = "",
-  forceLongNames = false
-): { page: number; totalPages: number } {
+  forceLongNames = false,
+  selectedKey?: string
+): { page: number; totalPages: number; selectedKey?: string } {
   const root = ensureEl(PANEL_ID);
   const rows = nameReview.rows();
   const stats = nameReview.stats(rows);
@@ -165,6 +192,7 @@ function renderPanel(
   const totalPages = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
   const currentPage = Math.min(Math.max(1, page), totalPages);
   const pageRows = visibleRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const selectedRow = pageRows.find(row => row.key === selectedKey) || pageRows[0];
   const mode = getSelectedMode();
   const mapFont = options.map.localization.mapFont;
   const nameStyle = getSelectedNameStyle();
@@ -209,27 +237,35 @@ function renderPanel(
         </select>
       </label>
     </div>
-    <div class="localization-stats">${renderStats(stats)}</div>
-    <div class="localization-actions">
-      <button type="button" id="localizationGenerateMissing">${t("Generate missing")}</button>
-      <button type="button" id="localizationRegenerateLong">${t("Regenerate long names")}</button>
-      <button type="button" id="localizationApplyPreviews">${t("Apply previews")}</button>
-      <button type="button" id="localizationUndo" ${nameReview.canUndo() ? "" : "disabled"}>${t("Undo last batch")}</button>
-      <button type="button" id="localizationGazetteer" data-tip="${t("Export a gazetteer for a novel, game or world bible")}">${t("Novel Gazetteer")}</button>
-      <label class="localization-force">
-        <input class="native" id="localizationForceLongNames" type="checkbox" ${forceLongNames ? "checked" : ""} />
-        <span>${t("Force long names")}</span>
-      </label>
-    </div>
     <div id="${STATUS_ID}" role="status" aria-live="polite">${escapeHtml(message)}</div>
-    ${renderTable(pageRows)}
-    <div class="localization-pagination">
-      <button type="button" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>${t("Previous")}</button>
-      <span>${t("Page {{page}} of {{total}}", { page: currentPage, total: totalPages })}</span>
-      <button type="button" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>${t("Next")}</button>
+    <div class="localization-workspace">
+      <aside class="localization-summary" aria-label="${t("Status")}">
+        <div class="localization-summary-title">${t("Status")}</div>
+        <div class="localization-stats">${renderStats(stats)}</div>
+        <div class="localization-actions">
+          <button type="button" id="localizationGenerateMissing">${t("Generate missing")}</button>
+          <button type="button" id="localizationRegenerateLong">${t("Regenerate long names")}</button>
+          <button type="button" id="localizationApplyPreviews">${t("Apply previews")}</button>
+          <button type="button" id="localizationUndo" ${nameReview.canUndo() ? "" : "disabled"}>${t("Undo last batch")}</button>
+          <button type="button" id="localizationGazetteer" data-tip="${t("Export a gazetteer for a novel, game or world bible")}">${t("Novel Gazetteer")}</button>
+          <label class="localization-force">
+            <input class="native" id="localizationForceLongNames" type="checkbox" ${forceLongNames ? "checked" : ""} />
+            <span>${t("Force long names")}</span>
+          </label>
+        </div>
+      </aside>
+      <div class="localization-main">
+        ${renderTable(pageRows, selectedRow?.key)}
+        <div class="localization-pagination">
+          <button type="button" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>${t("Previous")}</button>
+          <span>${t("Page {{page}} of {{total}}", { page: currentPage, total: totalPages })}</span>
+          <button type="button" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>${t("Next")}</button>
+        </div>
+        ${renderReview(selectedRow)}
+      </div>
     </div>
   `;
-  return { page: currentPage, totalPages };
+  return { page: currentPage, totalPages, selectedKey: selectedRow?.key };
 }
 
 function bindStyle(): void {
@@ -237,14 +273,25 @@ function bindStyle(): void {
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.textContent = /* css */ `
+    .dialog-window.localization-dialog .dialog-titlebar {
+      padding: 0.28em 0.7em;
+      font-size: 1.55em;
+    }
+    .dialog-window.localization-dialog > .dialog-content {
+      padding: 0.3em 0.55em 0.45em;
+    }
     #localizationPanel {
       --localization-line: color-mix(in srgb, var(--dark-solid) 18%, transparent);
+      display: flex;
+      flex-direction: column;
       box-sizing: border-box;
       width: 100%;
+      height: 100%;
+      min-height: 0;
       min-width: 0;
       color: #30343b;
       user-select: text;
-      font: 0.95em/1.35 var(--sans-serif);
+      font: 1em/1.4 var(--sans-serif);
     }
     #localizationPanel button,
     #localizationPanel select {
@@ -253,66 +300,70 @@ function bindStyle(): void {
     #localizationPanel .localization-toolbar {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.7em;
-      align-items: end;
+      flex: none;
+      column-gap: 0.15em;
+      row-gap: 0.3em;
+      align-items: start;
+      padding-bottom: 0.3em;
     }
     #localizationPanel .localization-control {
       display: grid;
-      gap: 0.2em;
+      gap: 0.32em;
       min-width: 0;
     }
     #localizationPanel .localization-control > span {
       color: #5d596c;
-      font-size: 0.78em;
-      font-weight: 700;
+      font-size: 1em;
+      font-weight: 400;
+      line-height: 1.2;
       text-transform: uppercase;
       letter-spacing: 0;
     }
     #localizationPanel select {
       min-width: 0;
       width: 100%;
-      padding: 0.28em 0.3em;
+      min-height: 2.8em;
+      padding: 0.5em 0.25em;
       background: #fff;
-    }
-    #localizationPanel .localization-stats {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 0.35em;
-      margin: 0.9em 0 0.7em;
-    }
-    #localizationPanel .localization-stat {
-      display: grid;
-      gap: 0.1em;
-      min-width: 0;
-      padding: 0.4em 0.5em;
-      border: 1px solid var(--localization-line);
-      background: color-mix(in srgb, var(--bg-light) 82%, white);
-    }
-    #localizationPanel .localization-stat strong {
       font-size: 1.2em;
-    }
-    #localizationPanel .localization-stat span {
-      overflow: hidden;
-      color: #625d6d;
-      font-size: 0.72em;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-weight: 400;
     }
     #localizationPanel .localization-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4em;
-      margin-bottom: 0.55em;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+      flex: none;
+      gap: 0;
+      min-height: 0;
+      margin: 0;
+      border-top: 1px solid var(--localization-line);
     }
     #localizationPanel .localization-actions button {
-      padding: 0.35em 0.65em;
-      border: 1px solid #b9b4c3;
-      background: #f7f6f9;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      width: 100%;
+      height: 2em;
+      min-height: 2em;
+      padding: 0 0.6em;
+      border: 0;
+      border-bottom: 1px solid #b9b4c3;
+      background: color-mix(in srgb, var(--header) 9%, white);
       color: #3e3948;
       cursor: pointer;
+      font-size: 1.22em;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: left;
+    }
+    #localizationPanel .localization-actions button:nth-of-type(-n + 3) {
+      box-shadow: inset 0.24em 0 0 var(--header);
+      background: color-mix(in srgb, var(--header) 18%, white);
+      color: #332c3f;
+      font-weight: 800;
     }
     #localizationPanel .localization-actions button:hover:not(:disabled) {
-      background: #ebe8f1;
+      background: color-mix(in srgb, var(--header) 26%, white);
     }
     #localizationPanel .localization-actions button:disabled,
     #localizationPanel .localization-actions button[disabled] {
@@ -320,45 +371,137 @@ function bindStyle(): void {
       opacity: 0.45;
     }
     #localizationPanel .localization-force {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      box-sizing: border-box;
       gap: 0.3em;
-      padding: 0.25em 0.45em;
-      border: 1px solid var(--localization-line);
+      height: 2.45em;
+      min-height: 2.45em;
+      padding: 0 0.6em;
+      border-bottom: 1px solid var(--localization-line);
       background: color-mix(in srgb, var(--bg-light) 82%, white);
       color: #5d596c;
-      font-size: 0.78em;
+      font-size: 1em;
+      font-weight: 700;
     }
     #localizationPanel #${STATUS_ID} {
       min-height: 1.35em;
-      margin-bottom: 0.45em;
+      flex: none;
+      margin-bottom: 0.3em;
       color: #625d6d;
-      font-size: 0.78em;
+      font-size: 0.8em;
+    }
+    #localizationPanel .localization-workspace {
+      display: grid;
+      grid-template-columns: minmax(11em, 0.25fr) minmax(0, 1fr);
+      flex: 1;
+      gap: 0.55em;
+      min-height: 0;
+    }
+    #localizationPanel .localization-summary {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--localization-line);
+      background: color-mix(in srgb, var(--bg-light) 78%, white);
+      scrollbar-width: thin;
+    }
+    #localizationPanel .localization-summary-title {
+      flex: none;
+      padding: 0.55em 0.5em;
+      border-bottom: 1px solid var(--localization-line);
+      background: color-mix(in srgb, var(--bg-light) 92%, white);
+      color: #625d6d;
+      font-size: 0.76em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #localizationPanel .localization-stats {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      flex: 0 0 auto;
+      gap: 0.18em;
+      padding: 0.3em 0.35em;
+      min-height: 0;
+      overflow: visible;
+    }
+    #localizationPanel .localization-stat {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.45em;
+      align-items: center;
+      min-width: 0;
+      min-height: 2em;
+      padding: 0.24em 0.45em;
+      border: 1px solid var(--localization-line);
+      background: #fff;
+    }
+    #localizationPanel .localization-stat strong {
+      min-width: 1.4em;
+      font-size: 1.3em;
+      line-height: 1;
+      text-align: right;
+    }
+    #localizationPanel .localization-stat span {
+      min-width: 0;
+      color: #625d6d;
+      font-size: 0.76em;
+      font-weight: 700;
+      text-align: right;
+    }
+    #localizationPanel .localization-main {
+      display: grid;
+      grid-template-rows: minmax(9em, 1fr) auto minmax(8.5em, auto);
+      min-width: 0;
+      min-height: 0;
+      gap: 0.35em;
+    }
+    #localizationPanel .localization-table-shell {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--localization-line);
+      background: #fff;
+      scrollbar-width: none;
+    }
+    #localizationPanel .localization-table-shell::-webkit-scrollbar {
+      display: none;
     }
     #localizationPanel .localization-table-head,
     #localizationPanel .localization-row {
       display: grid;
-      grid-template-columns: minmax(7em, 1.1fr) minmax(6.5em, 0.85fr) minmax(8em, 1.3fr) minmax(8em, 1.3fr) minmax(8em, 1.3fr) minmax(7.5em, auto);
-      gap: 0.5em;
+      grid-template-columns: minmax(7.5em, 0.9fr) minmax(6.5em, 0.65fr) minmax(11em, 1.25fr) minmax(11em, 1.25fr) minmax(8.5em, 0.95fr);
+      gap: 0.45em;
       align-items: center;
-      min-width: 0;
+      min-width: 54em;
     }
     #localizationPanel .localization-table-head {
+      position: sticky;
+      z-index: 2;
+      top: 0;
       padding: 0.3em 0.5em;
       border-bottom: 1px solid var(--localization-line);
+      background: color-mix(in srgb, var(--bg-light) 90%, white);
       color: #625d6d;
-      font-size: 0.72em;
+      font-size: 1.05em;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0;
     }
-    #localizationPanel .localization-table-body {
-      max-height: min(28em, 52vh);
-      overflow: auto;
-    }
     #localizationPanel .localization-row {
-      padding: 0.45em 0.5em;
+      padding: 0.32em 0.5em;
       border-bottom: 1px solid var(--localization-line);
+      cursor: pointer;
+    }
+    #localizationPanel .localization-row:hover {
+      background: color-mix(in srgb, var(--header) 8%, transparent);
+    }
+    #localizationPanel .localization-row.is-selected {
+      box-shadow: inset 0.22em 0 0 var(--header);
+      background: color-mix(in srgb, var(--header) 12%, transparent);
     }
     #localizationPanel .localization-row.is-stale {
       background: color-mix(in srgb, #d49b36 8%, transparent);
@@ -383,19 +526,28 @@ function bindStyle(): void {
       overflow-wrap: anywhere;
     }
     #localizationPanel .localization-kind-name {
+      font-size: 1.55em;
       font-weight: 700;
+      line-height: 1.15;
     }
     #localizationPanel .localization-key {
       color: #777184;
-      font: 0.72em var(--monospace);
+      font: 700 1.05em/1.15 var(--monospace);
+    }
+    #localizationPanel .localization-value {
+      font-size: 1.5em;
+      font-weight: 700;
+      line-height: 1.2;
     }
     #localizationPanel .localization-source {
       color: #5c5668;
-      font-size: 0.88em;
+      font-size: 1.5em;
+      font-weight: 700;
+      line-height: 1.2;
     }
     #localizationPanel .localization-length {
       color: #625d6d;
-      font: 0.72em var(--monospace);
+      font: 700 0.92em var(--monospace);
     }
     #localizationPanel .localization-length.is-soft {
       color: #8a5a16;
@@ -410,7 +562,7 @@ function bindStyle(): void {
       padding: 0.12em 0.35em;
       border: 1px solid var(--localization-line);
       color: #625d6d;
-      font-size: 0.72em;
+      font-size: 1.02em;
       font-weight: 700;
     }
     #localizationPanel .localization-badge-confirmed { color: #2b6e4e; border-color: #7eb59a; }
@@ -421,14 +573,8 @@ function bindStyle(): void {
     #localizationPanel .localization-row-note {
       flex-basis: 100%;
       color: #8e2f39;
-      font-size: 0.7em;
-    }
-    #localizationPanel .localization-actions {
-      justify-content: flex-end;
-      gap: 0.15em;
-    }
-    #localizationPanel .localization-actions button {
-      padding: 0.2em 0.35em;
+      font-size: 1em;
+      font-weight: 700;
     }
     #localizationPanel .localization-empty {
       padding: 1.2em 0;
@@ -440,21 +586,134 @@ function bindStyle(): void {
       align-items: center;
       justify-content: center;
       gap: 0.6em;
-      padding: 0.55em 0 0.2em;
+      padding: 0.15em 0;
       color: #625d6d;
-      font-size: 0.78em;
+      font-size: 1.05em;
     }
     #localizationPanel .localization-pagination button {
       padding: 0.2em 0.5em;
       border: 1px solid #b9b4c3;
       background: #f7f6f9;
     }
+    #localizationPanel .localization-review {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      align-items: center;
+      gap: 0.3em 0.8em;
+      min-width: 0;
+      min-height: 8.5em;
+      padding: 0.45em 0.6em;
+      border: 1px solid var(--localization-line);
+      background: color-mix(in srgb, var(--bg-light) 76%, white);
+    }
+    #localizationPanel .localization-review.is-empty {
+      display: block;
+      color: #777184;
+      font-size: 0.8em;
+    }
+    #localizationPanel .localization-review-head {
+      display: flex;
+      grid-column: 1;
+      align-items: center;
+      gap: 0.45em;
+      min-width: 0;
+    }
+    #localizationPanel .localization-review-head > span:first-child {
+      flex: none;
+      color: #625d6d;
+      font-size: 1.02em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    #localizationPanel .localization-review-head > strong {
+      min-width: 0;
+      overflow: hidden;
+      font-size: 1.5em;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #localizationPanel .localization-review-values {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55em;
+      min-width: 0;
+    }
+    #localizationPanel .localization-review-values > div {
+      display: grid;
+      gap: 0.08em;
+      min-width: 0;
+    }
+    #localizationPanel .localization-review-values span {
+      color: #6c6679;
+      font-size: 1.05em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    #localizationPanel .localization-review-values strong {
+      overflow: hidden;
+      font-size: 1.4em;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #localizationPanel .localization-review-actions {
+      display: grid;
+      grid-column: 2;
+      grid-row: 1 / 3;
+      grid-template-columns: repeat(2, 3.5em);
+      grid-template-rows: repeat(2, 3.5em);
+      align-content: center;
+      justify-content: end;
+      align-self: center;
+      gap: 0.3em;
+      padding-left: 0.35em;
+    }
+    #localizationPanel .localization-review-actions button {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      font-size: 1.15em;
+    }
     @media (max-width: 720px) {
       #localizationPanel .localization-toolbar {
         grid-template-columns: 1fr;
       }
+      #localizationPanel .localization-workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        overflow: auto;
+      }
+      #localizationPanel .localization-summary {
+        max-height: none;
+        min-height: auto;
+        overflow: visible;
+      }
       #localizationPanel .localization-stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        flex: none;
+        overflow: visible;
+      }
+      #localizationPanel .localization-stat:last-child {
+        grid-column: 1 / -1;
+      }
+      #localizationPanel .localization-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+        flex: none;
+      }
+      #localizationPanel .localization-actions button,
+      #localizationPanel .localization-force {
+        border-right: 1px solid #b9b4c3;
+      }
+      #localizationPanel .localization-main {
+        grid-template-rows: minmax(9em, 1fr) auto minmax(8em, auto);
+        min-height: 24em;
       }
       #localizationPanel .localization-table-head {
         display: none;
@@ -462,6 +721,7 @@ function bindStyle(): void {
       #localizationPanel .localization-row {
         grid-template-columns: 1fr;
         gap: 0.35em;
+        min-width: 0;
         padding: 0.6em 0;
       }
       #localizationPanel .localization-cell::before {
@@ -482,11 +742,25 @@ function bindStyle(): void {
       #localizationPanel .localization-actions {
         justify-content: flex-start;
       }
+      #localizationPanel .localization-review {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+      }
+      #localizationPanel .localization-review-head,
+      #localizationPanel .localization-review-values {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      #localizationPanel .localization-review-values {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #localizationPanel .localization-review-actions {
+        grid-column: 1;
+        grid-row: auto;
+        justify-content: start;
+      }
     }
     @media (max-width: 480px) {
-      #localizationPanel .localization-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
       #localizationPanel .localization-cell::before {
         flex-basis: 6.5em;
       }
@@ -499,6 +773,7 @@ class LocalizationPanelController {
   private filter: ReviewFilter = "all";
   private page = 1;
   private forceLongNames = false;
+  private selectedKey?: string;
   private root?: HTMLElement;
   private abortController?: AbortController;
 
@@ -515,6 +790,7 @@ class LocalizationPanelController {
       this.bindEvents();
     }
     this.page = 1;
+    this.selectedKey = undefined;
     this.render();
     Dialog.open(PANEL_ID, {
       title: t("Deep Localization"),
@@ -522,6 +798,7 @@ class LocalizationPanelController {
       height: Math.max(240, Math.min(700, window.innerHeight - 40)),
       resizable: true,
       closeOnEscape: true,
+      className: "localization-dialog",
       onClose: () => {
         this.abortController?.abort();
         this.abortController = undefined;
@@ -581,6 +858,12 @@ class LocalizationPanelController {
           this.runRowAction(action.dataset.action || "", action.dataset.key || "");
           return;
         }
+        const row = (event.target as Element).closest<HTMLElement>(".localization-row");
+        if (row?.dataset.key) {
+          this.selectedKey = row.dataset.key;
+          this.render();
+          return;
+        }
         const pageButton = (event.target as Element).closest<HTMLElement>("[data-page]");
         if (pageButton && !(pageButton as HTMLButtonElement).disabled) {
           this.page = Number(pageButton.dataset.page);
@@ -596,11 +879,25 @@ class LocalizationPanelController {
       },
       listenerOptions
     );
+
+    root.addEventListener(
+      "keydown",
+      event => {
+        const row = (event.target as Element).closest<HTMLElement>(".localization-row");
+        if (!row?.dataset.key || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        this.selectedKey = row.dataset.key;
+        this.render();
+      },
+      listenerOptions
+    );
   }
 
   private render(message = ""): void {
     if (!this.root?.isConnected) return;
-    this.page = renderPanel(this.filter, this.page, message, this.forceLongNames).page;
+    const result = renderPanel(this.filter, this.page, message, this.forceLongNames, this.selectedKey);
+    this.page = result.page;
+    this.selectedKey = result.selectedKey;
   }
 
   private runRowAction(action: string, key: string): void {

@@ -32,7 +32,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { BADGE_COLORS, bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
+import { currentEntityName, localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -52,7 +52,14 @@ let filterState: { search: string };
 
 const columns: EditorColumn<Good>[] = [
   { key: "display", width: "1.6em" },
-  { key: "name", label: t("Name"), width: "10em", permanent: true, sortBy: good => good.name, sortType: "alpha" },
+  {
+    key: "name",
+    label: t("Name"),
+    width: "10em",
+    permanent: true,
+    sortBy: good => currentEntityName({ type: "good", id: good.i }, good.name),
+    sortType: "alpha"
+  },
   localizedNameColumn<Good>({ getRef: good => ({ type: "good", id: good.i }) }),
   {
     key: "type",
@@ -289,7 +296,7 @@ function getGoodsData(): Good[] {
   const goods = options.map.goods.filter(good => {
     const ref = { type: "good", id: good.i } as const;
     const { chinese, original } = MapEntities.getNameParts(ref);
-    return Tags.matches(filterState.search, chinese || original, good.tags, [original, good.name]);
+    return Tags.matches(filterState.search, chinese || original, good.tags, [original]);
   });
   return sortDataByColumns(dialogId, goods, columns);
 }
@@ -333,7 +340,7 @@ function renderGoodsPage(view: TableView<Good>) {
         <div data-col="display"><input type="checkbox" data-tip="${t("Show this good on the Goods layer")}" class="native goodDisplayed" style="margin: 0; width: 1.2em;" ${good.visible ? "checked" : ""} /></div>
         <div data-col="name" style="display:flex; align-items:center"><svg data-tip="${t("Good icon")}" width="2em" height="2em" class="goodIcon">
           ${goodBadge(good)}
-        </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</span></div>
+        </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(currentEntityName({ type: "good", id: good.i }, good.name))}</span></div>
         ${renderLocalizedNameCell({ type: "good", id: good.i })}
         <div data-col="type" data-tip="${t("Good types")}" class="goodType">${types.map(renderTypeBadge).join(" ")}</div>
         <div data-col="unit" data-tip="${t("Unit of production")}" class="goodUnit">${escapeHtml(good.unit ?? "")}</div>
@@ -489,7 +496,7 @@ function openProducersDialog(goodId: number) {
   }
 }
 
-type StockSource = { name: string; x: number; y: number; stock: number };
+type StockSource = { label: string; x: number; y: number; stock: number };
 
 /** Each good's stock left in the markets after the last run */
 function getAllStockData(): Record<number, { total: number; sources: StockSource[] }> {
@@ -502,7 +509,7 @@ function getAllStockData(): Record<number, { total: number; sources: StockSource
     for (const [goodId, { stock }] of Object.entries(market.goods)) {
       if (!result[+goodId] || stock <= 0) continue;
       result[+goodId].total += stock;
-      result[+goodId].sources.push({ name: Markets.getName(market), x: center.x, y: center.y, stock });
+      result[+goodId].sources.push({ label: Markets.getName(market), x: center.x, y: center.y, stock });
     }
   }
 
@@ -530,7 +537,7 @@ function openStockDialog(goodId: number) {
         source => /*html*/ `
         <div data-tip="${t("Click to zoom")}" class="states pointer" data-x="${source.x}" data-y="${source.y}">
           <div class="icon-store" style="width:1em"></div>
-          <div style="width:7em;">${escapeHtml(source.name)}</div>
+          <div style="width:7em;">${escapeHtml(source.label)}</div>
           <div style="width:4em;">${source.stock}</div>
         </div>`
       )

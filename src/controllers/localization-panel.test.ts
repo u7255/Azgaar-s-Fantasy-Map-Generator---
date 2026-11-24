@@ -121,6 +121,28 @@ describe("deep localization panel", () => {
     expect(pack.states[1].localizedNames).toBeUndefined();
   });
 
+  it("keeps statistics beside a selectable name list and review area", () => {
+    LocalizationPanel.open();
+    const panel = document.getElementById("localizationPanel")!;
+    const summary = panel.querySelector(".localization-summary");
+    const main = panel.querySelector(".localization-main");
+    const row = panel.querySelector<HTMLElement>(".localization-row");
+
+    expect(summary).not.toBeNull();
+    expect(summary?.querySelector(".localization-stats")).not.toBeNull();
+    expect(summary?.querySelector(".localization-actions")).not.toBeNull();
+    expect(summary?.querySelector("#localizationGenerateMissing")).not.toBeNull();
+    expect(summary?.querySelector("#localizationGazetteer")).not.toBeNull();
+    expect(main?.querySelector(".localization-table-shell")).not.toBeNull();
+    expect(main?.querySelector(".localization-review")).not.toBeNull();
+    expect(row).not.toBeNull();
+    expect(main?.querySelectorAll(".localization-review-actions button")).toHaveLength(4);
+
+    row!.click();
+    expect(main?.querySelector(".localization-review")?.getAttribute("data-key")).toBe(row!.dataset.key);
+    expect(row!.getAttribute("aria-selected")).toBe("true");
+  });
+
   it("redraws an active 3D view after a font change", () => {
     mocks.is3dView.mockReturnValue(true);
     LocalizationPanel.open();

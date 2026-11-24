@@ -26,7 +26,7 @@ import {
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
+import { currentEntityName, localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -40,8 +40,8 @@ let filterState: { search: string };
 
 type MarketRow = {
   market: Market;
-  name: string;
-  chineseName: string;
+  sourceName: string;
+  displayName: string;
   owner: string;
   cells: number;
   burgs: number;
@@ -53,7 +53,14 @@ type MarketRow = {
 
 const columns: EditorColumn<MarketRow>[] = [
   { key: "color", width: "1.6em", permanent: true },
-  { key: "market", label: t("Market"), width: "7em", permanent: true, sortBy: row => row.name, sortType: "alpha" },
+  {
+    key: "market",
+    label: t("Market"),
+    width: "7em",
+    permanent: true,
+    sortBy: row => row.displayName,
+    sortType: "alpha"
+  },
   localizedNameColumn<MarketRow>({ getRef: row => ({ type: "market", id: row.market.i }) }),
   { key: "owner", label: t("Owner"), width: "7em", sortBy: row => row.owner, sortType: "alpha" },
   { key: "cells", label: t("Cells"), width: "4em", sortBy: row => row.cells },
@@ -192,11 +199,11 @@ function getMarketsData(): MarketRow[] {
   const rows = pack.markets.map(market => {
     const { sales, buys, value } = getMarketFinancials(market);
     const ref = { type: "market", id: market.i } as const;
-    const { chinese, original } = MapEntities.getNameParts(ref);
+    const { original } = MapEntities.getNameParts(ref);
     return {
       market,
-      name: original,
-      chineseName: chinese,
+      sourceName: original,
+      displayName: currentEntityName({ type: "market", id: market.i }, original),
       owner: getOwnerStateName(market),
       cells: getMarketCells(market.i),
       burgs: getMarketBurgs(market.i),
@@ -209,7 +216,7 @@ function getMarketsData(): MarketRow[] {
   const search = filterState.search.toLowerCase().trim();
   return sortDataByColumns(
     dialogId,
-    rows.filter(row => Tags.matches(search, row.chineseName || row.name, undefined, [row.name, row.owner])),
+    rows.filter(row => Tags.matches(search, row.displayName, undefined, [row.sourceName, row.owner])),
     columns
   );
 }
@@ -261,15 +268,15 @@ function renderMarketsPage(view: TableView<MarketRow>): void {
 function renderMarketRow(
   row: MarketRow,
   format: (
-    type: keyof Omit<MarketRow, "market" | "name" | "chineseName" | "owner">,
+    type: keyof Omit<MarketRow, "market" | "sourceName" | "displayName" | "owner">,
     value: number,
     price?: boolean
   ) => string | number
 ): string {
-  const { market, name, owner, cells, burgs, stock, sales, buys, value } = row;
+  const { market, displayName, owner, cells, burgs, stock, sales, buys, value } = row;
   return /*html*/ `<div class="states market" data-id="${market.i}">
     <div data-col="color"><fill-box fill="${market.color}"></fill-box></div>
-    <div data-col="market" data-tip="${t("Original market name. Click to view details")}" class="marketName">${escapeHtml(name)}</div>
+    <div data-col="market" data-tip="${t("Original market name. Click to view details")}" class="marketName">${escapeHtml(displayName)}</div>
     ${renderLocalizedNameCell({ type: "market", id: market.i })}
     <div data-col="owner" data-tip="${t("Owning state")}" class="marketOwner">${escapeHtml(owner)}</div>
     <div data-col="cells" data-tip="${t("Number of cells in market territory")}" class="marketCells">${format("cells", cells)}</div>
@@ -292,7 +299,7 @@ function openPaintEditor(): void {
     onClose: open,
     items: [
       { id: 0, name: t("No market"), color: "#ffffff" },
-      ...getMarketsData().map(row => ({ id: row.market.i, name: row.chineseName || row.name, color: row.market.color }))
+      ...getMarketsData().map(row => ({ id: row.market.i, name: row.displayName, color: row.market.color }))
     ],
     dontOverrideControl: true,
     getValue: cell => pack.cells.market[cell],

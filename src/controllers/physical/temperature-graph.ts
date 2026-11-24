@@ -1,6 +1,7 @@
 import { axisBottom, axisLeft, curveBasis, line, pointer, scaleLinear, scaleTime, select, timeFormat } from "d3";
 import { convertTemperature } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { rn } from "@/utils/number-utils";
@@ -150,7 +151,12 @@ function open(id: number): void {
 
   const graph = document.createElement("div");
   drawGraph();
-  Dialog.message({ message: graph, title: t("Average temperature in {{- burg}}", { burg: b.name }) });
+  Dialog.message({
+    message: graph,
+    title: t("Average temperature in {{- burg}}", {
+      burg: currentEntityName({ type: "burg", id: b.i }, b.name)
+    })
+  });
 
   function drawGraph(): void {
     const getCurve = (data: [number, number][]): string => round(line().curve(curveBasis)(data) ?? "", 2);

@@ -25,7 +25,13 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -67,7 +73,7 @@ const columns: EditorColumn<Religion>[] = [
     label: t("Religion"),
     width: "14em",
     permanent: true,
-    sortBy: religion => religion.name || "",
+    sortBy: religion => currentEntityName({ type: "religion", id: religion.i }, religion.name),
     sortType: "alpha"
   },
   localizedNameColumn<Religion>({ getRef: religion => ({ type: "religion", id: religion.i }) }),
@@ -322,7 +328,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
       lines += /* html */ `<div
         class="states"
         data-id="${r.i}"
-        data-name="${r.name}"
+        data-name="${sourceEntityName({ type: "religion", id: r.i })}"
         data-color=""
         data-area="${area}"
         data-population="${population}"
@@ -334,7 +340,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
       >
         <svg width="9" height="9" class="placeholder" data-col="color"></svg>
         <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="religionName italic"
-          value="${r.name}" autocorrect="off" spellcheck="false" data-col="name" />
+          value="${sourceEntityName({ type: "religion", id: r.i })}" autocorrect="off" spellcheck="false" data-col="name" />
         ${renderLocalizedNameCell({ type: "religion", id: r.i })}
         <select data-tip="${t("Religion type")}" class="religionType placeholder" data-col="type">
           ${getTypeOptions(r.type)}
@@ -372,7 +378,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
     lines += /* html */ `<div
       class="states"
       data-id=${r.i}
-      data-name="${r.name}"
+      data-name="${sourceEntityName({ type: "religion", id: r.i })}"
       data-color="${r.color}"
       data-area=${area}
       data-population=${population}
@@ -384,7 +390,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
     >
       <fill-box fill="${r.color}" data-col="color"></fill-box>
       <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="religionName"
-        value="${r.name}" autocorrect="off" spellcheck="false" data-col="name" />
+        value="${sourceEntityName({ type: "religion", id: r.i })}" autocorrect="off" spellcheck="false" data-col="name" />
       ${renderLocalizedNameCell({ type: "religion", id: r.i })}
       <select data-tip="${t("Religion type")}" class="religionType" data-col="type">
         ${getTypeOptions(r.type)}
@@ -909,7 +915,11 @@ function openPaintEditor(): void {
     onClose: open,
     items: pack.religions
       .filter(religion => !religion.removed)
-      .map(religion => ({ id: religion.i, name: religion.name, color: religion.color || "#ffffff" })),
+      .map(religion => ({
+        id: religion.i,
+        name: currentEntityName({ type: "religion", id: religion.i }, religion.name),
+        color: religion.color || "#ffffff"
+      })),
     dontOverrideControl: true,
     getValue: cell => pack.cells.religion[cell],
     filterCell: cell => isLand(cell, pack),
@@ -1041,7 +1051,7 @@ function closeReligionsEditor(): void {
 const originNames = (religion: Religion) =>
   (religion.origins ?? [])
     .filter((origin): origin is number => Boolean(origin))
-    .map(origin => pack.religions[origin].name)
+    .map(origin => sourceEntityName({ type: "religion", id: origin }))
     .join(", ");
 const splitNames = (names: string) =>
   names
@@ -1057,7 +1067,7 @@ async function uploadReligionsCsv(text: string): Promise<void> {
   // a renamed religion keeps its old name in other rows' origins, so they are read by the names as downloaded
   const living = pack.religions.filter(religion => !religion.removed);
   const origins = new Map(living.map(religion => [religion.i, originNames(religion)]));
-  const ids = new Map(living.map(religion => [religion.name, religion.i]));
+  const ids = new Map(living.map(religion => [sourceEntityName({ type: "religion", id: religion.i }), religion.i]));
   const originId = (name: string) => ids.get(name) ?? Csv.byName(pack.religions, name).i;
   const updated = await Controllers.CsvUpload.update(
     text,

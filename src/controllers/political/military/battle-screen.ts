@@ -12,6 +12,7 @@ import { Dialog } from "@/ui/dialog/dialog";
 
 import { applySorting, applySortingByHeader } from "@/ui/dialog/sorting";
 import { EconomyTerms } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { last } from "@/utils/array-utils";
 import { wiki } from "@/utils/common-utils";
@@ -84,8 +85,9 @@ function open(attacker: Regiment, defender: Regiment): void {
   calculateStrength("defenders");
   getInitialMorale();
 
+  const { name: battleName } = battle;
   Dialog.open("battleScreen", {
-    title: battle.name,
+    title: battleName,
     width: "fit-content",
     position: { my: "center", at: "center", of: "#map" },
     onClose: cancelResults
@@ -466,8 +468,12 @@ function defineType(): void {
   const defender = b.defenders.regiments[0];
 
   const getType = (): string => {
-    const typesA = Object.keys(attacker.u).map(name => options.map.military.units.find(u => u.name === name)!.type);
-    const typesD = Object.keys(defender.u).map(name => options.map.military.units.find(u => u.name === name)!.type);
+    const typesA = Object.keys(attacker.u).map(
+      name => options.map.military.units.find(({ name: unitName }) => unitName === name)!.type
+    );
+    const typesD = Object.keys(defender.u).map(
+      name => options.map.military.units.find(({ name: unitName }) => unitName === name)!.type
+    );
 
     if (attacker.n && defender.n) return "naval"; // attacker and defender are navals
     if (typesA.every(t => t === "aviation") && typesD.every(t => t === "aviation")) return "air"; // if attackers and defender have only aviation units
@@ -505,10 +511,11 @@ function setType(): void {
 function definePlace(): string | null {
   const cells = pack.cells;
   const i = battle!.cell;
-  const burg = cells.burg[i] ? pack.burgs[cells.burg[i]].name : null;
+  const burgId = cells.burg[i];
+  const burg = burgId ? currentEntityName({ type: "burg", id: burgId }, pack.burgs[burgId].name) : null;
   const getRiver = (riverId: number): string => {
     const river = pack.rivers.find(r => r.i === riverId)!;
-    return `${river.name} ${river.type}`;
+    return `${currentEntityName({ type: "river", id: riverId }, river.name)} ${river.type}`;
   };
   const river = !burg && cells.r[i] ? getRiver(cells.r[i]) : null;
   const proper = burg || river ? null : Names.getCulture(cells.culture[i]);
@@ -538,9 +545,9 @@ function getTypeName(): string {
 function addHeaders(): void {
   let headers = "<thead><tr><th></th><th></th>";
 
-  for (const u of options.map.military.units) {
-    const label = capitalize(u.name.replace(/_/g, " "));
-    headers += `<th data-tip="${label}">${Icons.html(u.icon)}</th>`;
+  for (const { name: unitName, icon } of options.map.military.units) {
+    const label = capitalize(unitName.replace(/_/g, " "));
+    headers += `<th data-tip="${label}">${Icons.html(icon)}</th>`;
   }
 
   headers += `<th data-tip="${t("Total military forces")}">${t("Total")}</th></tr></thead>`;
@@ -566,16 +573,17 @@ function addRegimentToSide(side: Side, regiment: Regiment): void {
       <use href="${href}" x="10%" y="10%" width="80%" height="80%" stroke="none"></use></svg>`;
   const body = `<tbody id="battle${state.i}-${regiment.i}">`;
 
-  let initial = `<tr class="battleInitial"><td>${icon}</td><td class="regiment">${regiment.name}</td>`;
+  const regimentName = currentEntityName({ type: "regiment", id: regiment.state, sub: regiment.i }, regiment.name);
+  let initial = `<tr class="battleInitial"><td>${icon}</td><td class="regiment">${regimentName}</td>`;
   const upkeep = rn(Military.getBattleUpkeep(state.i) * 100);
   const upkeepTip = sentences(EconomyTerms.upkeep(), t("Troops fight with this share of their power"));
-  let casualtiesRow = `<tr class="battleCasualties"><td></td><td class="regiment">${state.fullName} <span data-tip="${upkeepTip}" class="${upkeep < 100 ? "negative" : ""}">(${t("upkeep {{upkeep}}%", { upkeep })})</span></td>`;
+  let casualtiesRow = `<tr class="battleCasualties"><td></td><td class="regiment">${currentEntityName({ type: "state", id: state.i }, state.name)} <span data-tip="${upkeepTip}" class="${upkeep < 100 ? "negative" : ""}">(${t("upkeep {{upkeep}}%", { upkeep })})</span></td>`;
   let survivorsRow = `<tr class="battleSurvivors"><td></td><td data-tip="${t("Supply line length, affects morale")}">${t("Distance to base")}: ${distance} ${options.map.units.distance.unit}</td>`;
 
-  for (const u of options.map.military.units) {
-    initial += `<td data-tip="${t("Initial forces")}" style="width: 2.5em; text-align: center">${Military.getTroops(regiment.u[u.name])}</td>`;
+  for (const { name: unitName } of options.map.military.units) {
+    initial += `<td data-tip="${t("Initial forces")}" style="width: 2.5em; text-align: center">${Military.getTroops(regiment.u[unitName])}</td>`;
     casualtiesRow += `<td data-tip="${t("Casualties")}" style="width: 2.5em; text-align: center; color: red">0</td>`;
-    survivorsRow += `<td data-tip="${t("Survivors")}" style="width: 2.5em; text-align: center; color: green">${Military.getTroops(regiment.u[u.name])}</td>`;
+    survivorsRow += `<td data-tip="${t("Survivors")}" style="width: 2.5em; text-align: center; color: green">${Military.getTroops(regiment.u[unitName])}</td>`;
   }
 
   initial += `<td data-tip="${t("Initial forces")}" style="width: 2.5em; text-align: center">${Military.getTroops(regiment.a)}</td></tr>`;
@@ -605,16 +613,18 @@ function addSide(): void {
       const added = isAdded(r);
       const dist = added ? 0 : distance(r);
       const distLabel = `${dist} ${options.map.units.distance.unit}`;
+      const stateName = currentEntityName({ type: "state", id: s.i }, s.name);
+      const regimentName = currentEntityName({ type: "regiment", id: r.state, sub: r.i }, r.name);
       return `<div ${added ? "class='inactive'" : ""} data-s=${s.i} data-i=${r.i} data-state=${
-        s.name
-      } data-regiment=${r.name}
+        stateName
+      } data-regiment=${regimentName}
         data-total=${Military.getTroops(r.a)} data-distance="${dist}" data-tip="${t("Click to select regiment")}">
         <svg width=".9em" height=".9em" style="margin-bottom:-1px; stroke: #333"><rect x="0" y="0" width="100%" height="100%" fill="${
           s.color
         }" ></svg>
-        <div style="width:6em">${s.name.slice(0, 11)}</div>
+        <div style="width:6em">${stateName.slice(0, 11)}</div>
         <div style="width:1.2em; display:flex">${Icons.html(r.icon ?? "")}</div>
-        <div style="width:13em">${r.name.slice(0, 24)}</div>
+        <div style="width:13em">${regimentName.slice(0, 24)}</div>
         <div style="width:4em">${Military.getTroops(r.a)}</div>
         <div style="width:4em">${distLabel}</div>
       </div>`;
@@ -684,7 +694,8 @@ function showNameSection(): void {
   ensureEl("battleNameSection").style.display = "inline-block";
 
   ensureEl<HTMLInputElement>("battleNamePlace").value = battle!.place ?? "";
-  ensureEl<HTMLInputElement>("battleNameFull").value = battle!.name;
+  const { name: battleName } = battle!;
+  ensureEl<HTMLInputElement>("battleNameFull").value = battleName;
 }
 
 function hideNameSection(): void {
@@ -709,8 +720,9 @@ function generateBattleName(type: "culture" | "random"): void {
   b.place = place;
   ensureEl<HTMLInputElement>("battleNamePlace").value = place;
   b.name = defineBattleName();
-  ensureEl<HTMLInputElement>("battleNameFull").value = b.name;
-  Dialog.open("battleScreen", { title: b.name });
+  const { name: battleName } = b;
+  ensureEl<HTMLInputElement>("battleNameFull").value = battleName;
+  Dialog.open("battleScreen", { title: battleName });
 }
 
 function getJoinedForces(
@@ -902,7 +914,7 @@ function calculateStrength(side: Side): void {
   b[side].power =
     sum(
       options.map.military.units.map(
-        u => (forces[u.name] || 0) * u.power * (scheme[phase][u.type] ?? scheme[phase].melee) // levies fight as melee
+        ({ name, power, type }) => (forces[name] || 0) * power * (scheme[phase][type] ?? scheme[phase].melee) // levies fight as melee
       )
     ) / adjuster;
   const uiValue = b[side].power ? Math.max(b[side].power | 0, 1) : 0;
@@ -982,8 +994,8 @@ function selectPhase(): void {
       const ranged =
         sum(
           options.map.military.units
-            .filter(u => u.type === "ranged")
-            .map(u => u.name)
+            .filter(({ type }) => type === "ranged")
+            .map(({ name }) => name)
             .map(u => forces[u])
         ) / total; // ranged units
       if (P(ranged) || P(0.8 - i / 10)) return ["skirmish", "skirmish"];
@@ -1022,7 +1034,7 @@ function selectPhase(): void {
     if (P((powerRatio - 1) / 2)) return ["storming", "defense"]; // start storm
 
     if (prev[0] !== "storming") {
-      const machinery = options.map.military.units.filter(u => u.type === "machinery").map(u => u.name); // machinery units
+      const machinery = options.map.military.units.filter(({ type }) => type === "machinery").map(({ name }) => name); // machinery units
 
       const attackersForces = getJoinedForces(b.attackers.regiments);
       const machineryA = sum(machinery.map(u => attackersForces[u]));
@@ -1209,9 +1221,9 @@ function updateTable(side: Side): void {
     const battleSurvivors = tbody.querySelector(".battleSurvivors")!;
 
     let index = 3; // index to find table element easily
-    for (const u of options.map.military.units) {
-      battleCasualties.querySelector(`td:nth-child(${index})`)!.innerHTML = String(r.casualties![u.name] || 0);
-      battleSurvivors.querySelector(`td:nth-child(${index})`)!.innerHTML = String(r.survivors![u.name] || 0);
+    for (const { name: unitName } of options.map.military.units) {
+      battleCasualties.querySelector(`td:nth-child(${index})`)!.innerHTML = String(r.casualties![unitName] || 0);
+      battleSurvivors.querySelector(`td:nth-child(${index})`)!.innerHTML = String(r.survivors![unitName] || 0);
       index++;
     }
 
@@ -1251,7 +1263,8 @@ function changeType(event: Event): void {
   calculateStrength("attackers");
   calculateStrength("defenders");
   b.name = defineBattleName();
-  Dialog.open("battleScreen", { title: b.name });
+  const { name: battleName } = b;
+  Dialog.open("battleScreen", { title: battleName });
 }
 
 function changePhase(event: Event, side: Side): void {
@@ -1282,7 +1295,7 @@ function getRegimentStatus(losses: number): string {
 
 function applyResults(): void {
   const b = battle!;
-  const battleName = b.name;
+  const { name: battleName } = b;
   const maxCasualties = Math.max(b.attackers.casualties, b.defenders.casualties);
   const totalCasualties = b.attackers.casualties + b.defenders.casualties;
   const relativeCasualties = totalCasualties ? b.defenders.casualties / totalCasualties : NaN;
@@ -1343,7 +1356,7 @@ function applyResults(): void {
     icon: Icons.glyph("⚔️"),
     type: "battlefields",
     dy: 52,
-    name: b.name,
+    name: battleName,
     tags: []
   };
   pack.markers.push(marker);
@@ -1351,8 +1364,10 @@ function applyResults(): void {
 
   const getSide = (regs: Regiment[], n: number): string =>
     regs.length > 1
-      ? `${n ? "regiments" : "forces"} of ${list([...new Set(regs.map(r => pack.states[r.state].name))])}`
-      : `${getAdjective(pack.states[regs[0].state].name)} ${regs[0].name}`;
+      ? `${n ? "regiments" : "forces"} of ${list([
+          ...new Set(regs.map(r => currentEntityName({ type: "state", id: r.state }, pack.states[r.state].name)))
+        ])}`
+      : `${getAdjective(currentEntityName({ type: "state", id: regs[0].state }, pack.states[regs[0].state].name))} ${currentEntityName({ type: "regiment", id: regs[0].state, sub: regs[0].i }, regs[0].name)}`;
   const getLosses = (casualties: number): number => Math.min(rn(casualties * 100), 100);
 
   // aggregate units across all regiments of a side (casualties keys hold every unit type of the regiment)
@@ -1380,7 +1395,7 @@ function applyResults(): void {
 
   const status = battleStatus[+P(0.7)];
   const result = `The ${getTypeName()} ended in ${status}`;
-  let legend = `${b.name} took place in ${options.map.lore.calendar.year} ${options.map.lore.calendar.eraShort}. It was fought between ${getSide(
+  let legend = `${battleName} took place in ${options.map.lore.calendar.year} ${options.map.lore.calendar.eraShort}. It was fought between ${getSide(
     b.attackers.regiments,
     1
   )} and ${getSide(b.defenders.regiments, 0)}. ${result}.
@@ -1397,7 +1412,7 @@ function applyResults(): void {
 
   marker.note = legend;
 
-  tip(t("{{battle}} is over. {{result}}", { battle: b.name, result }), true, "success", 4000);
+  tip(t("{{battle}} is over. {{result}}", { battle: battleName, result }), true, "success", 4000);
 
   closeBattleScreen();
   cleanData();

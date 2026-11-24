@@ -237,7 +237,7 @@ function getZonesData(): ZoneRow[] {
     zones = zones.filter(zone => {
       const ref = { type: "zone", id: zone.i } as const;
       const { chinese, original } = MapEntities.getNameParts(ref);
-      return Tags.matches(search, chinese || original, zone.tags, [original, zone.name, zone.type]);
+      return Tags.matches(search, chinese || original, zone.tags, [original, zone.type]);
     });
   }
   return zones.map(zone => {

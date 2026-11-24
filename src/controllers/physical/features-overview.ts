@@ -28,7 +28,13 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { highlightArea, highlightOutline } from "@/ui/map/highlight";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -90,7 +96,7 @@ const SUBTYPES: Record<FeatureType, readonly string[]> = {
 
 const UNNAMED = t("Unnamed");
 function getName(feature: Feature) {
-  return feature.name || UNNAMED;
+  return currentEntityName({ type: "feature", id: feature.i }, feature.name) || UNNAMED;
 }
 
 // a feature cut by the map border continues beyond it: assume it keeps its share of the map over the whole globe
@@ -296,7 +302,7 @@ function renderFeaturesPage(view: TableView<Feature>): void {
   for (const feature of view.rows) {
     lines += /* html */ `<div class="states" data-id="${feature.i}">
       <span data-tip="${t("Locate on map")}" data-col="locate" class="icon-target"></span>
-      <input data-tip="${t("Name")}" class="featureName stateName" value="${escapeHtml(feature.name || "")}" placeholder="${UNNAMED}" data-col="name" />
+      <input data-tip="${t("Name")}" class="featureName stateName" value="${escapeHtml(sourceEntityName({ type: "feature", id: feature.i }))}" placeholder="${UNNAMED}" data-col="name" />
       ${renderLocalizedNameCell({ type: "feature", id: feature.i })}
       ${renderTypeCell(feature)}
       ${renderGroupCell(feature, Object.keys(styles.lakes.groups))}

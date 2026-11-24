@@ -48,6 +48,11 @@ export function currentEntityName(ref: EntityRef, sourceName?: string): string {
   return MapEntities.getNameParts(ref).chinese || sourceName;
 }
 
+/** The unchanged source name for editable fields, import/export and source-only comparisons */
+export function sourceEntityName(ref: EntityRef): string {
+  return MapEntities.getNameParts(ref).original;
+}
+
 /** A table name cell that shows the active name and keeps the source name in its tooltip */
 export function renderEntityNameCell(ref: EntityRef, sourceName?: string, dataCol = "name"): string {
   const display = currentEntityName(ref, sourceName);

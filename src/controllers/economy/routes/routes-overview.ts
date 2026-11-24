@@ -21,7 +21,8 @@ import {
   currentEntityName,
   LOCALIZATION_CHANGED_EVENT,
   localizedNameCsv,
-  renderEntityNameCell
+  renderEntityNameCell,
+  sourceEntityName
 } from "@/ui/entity-name";
 import { highlightArea } from "@/ui/map/highlight";
 import { tip } from "@/ui/tooltips";
@@ -84,7 +85,7 @@ function getFilteredRoutes(): Route[] {
 
   return routes.filter((route: Route) =>
     Tags.matches(searchText, currentEntityName({ type: "route", id: route.i }, route.name), route.tags, [
-      route.name,
+      sourceEntityName({ type: "route", id: route.i }),
       route.group
     ])
   );

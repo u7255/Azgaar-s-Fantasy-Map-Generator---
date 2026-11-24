@@ -31,7 +31,8 @@ test("keeps the central display boundary classified as integrated", () => {
   }
 });
 
-test("records remaining user-visible direct reads as follow-up work", () => {
+test("records no remaining user-visible direct reads as follow-up work", () => {
+  assert.equal(report.counts.followUp, 0);
   for (const path of [
     "src/controllers/cell-info.ts",
     "src/controllers/economy/entities/economy-overview.ts",
@@ -39,10 +40,7 @@ test("records remaining user-visible direct reads as follow-up work", () => {
     "src/controllers/political/military/military-overview.ts",
     "src/ui/dialog/limitation-picker.ts"
   ]) {
-    assert.ok(
-      entriesAt(path).some(entry => entry.category === "followUp"),
-      `${path} must keep an explicit follow-up classification`
-    );
+    assert.ok(entriesAt(path).every(entry => entry.category !== "followUp"), `${path} still has a follow-up read`);
   }
 });
 test("keeps UI files with unified name helpers classified as integrated", () => {

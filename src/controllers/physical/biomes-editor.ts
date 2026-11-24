@@ -28,7 +28,13 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { groupByValue } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
@@ -61,7 +67,7 @@ const columns: EditorColumn<Biome>[] = [
     label: t("Biome"),
     width: "15em",
     permanent: true,
-    sortBy: biome => biome.name,
+    sortBy: biome => currentEntityName({ type: "biome", id: biome.i }, biome.name),
     sortType: "alpha"
   },
   localizedNameColumn<Biome>({ getRef: biome => ({ type: "biome", id: biome.i }) }),
@@ -123,7 +129,7 @@ const biomesTable = initEditorTable<Biome>({
         if (!biome.i || biome.removed) return false;
         const ref = { type: "biome", id: biome.i } as const;
         const { chinese, original } = MapEntities.getNameParts(ref);
-        return Tags.matches(filterState.search, chinese || original, undefined, [original, biome.name]);
+        return Tags.matches(filterState.search, chinese || original, undefined, [original]);
       }),
       columns
     ),
@@ -405,11 +411,11 @@ function biomeChangeName(el: HTMLInputElement): void {
   const line = el.closest<HTMLElement>(".biomes")!;
   const biome = +line.dataset.id!;
   if (!el.value.trim()) {
-    el.value = pack.biomes[biome].name;
+    el.value = sourceEntityName({ type: "biome", id: biome });
     return;
   }
   Biomes.rename(biome, el.value);
-  line.dataset.name = pack.biomes[biome].name;
+  line.dataset.name = sourceEntityName({ type: "biome", id: biome });
 }
 
 function biomeChangeHabitability(el: HTMLInputElement): void {

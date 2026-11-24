@@ -35,6 +35,7 @@ import {
   tradeColumnTips,
   unitFor
 } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -94,7 +95,9 @@ function open(burgId: number): void {
   render();
 
   Dialog.open(dialogId, {
-    title: t("Burg Economy: {{- burg}}", { burg: burg.name }),
+    title: t("Burg Economy: {{- burg}}", {
+      burg: currentEntityName({ type: "burg", id: burgId }, burg.name)
+    }),
     width: "min(56em, calc(100vw - 20px))",
     maxHeight: window.innerHeight - 20,
     resizable: true,
@@ -496,7 +499,7 @@ function renderHistoryLine(row: HistoryRow, expandable: boolean): string {
 
   return /* html */ `<tr${row.details ? " data-expandable" : ""}>
       ${expandable ? `<td>${row.details ? '<span class="icon-right-open"></span>' : ""}</td>` : ""}
-      <td data-tip="${row.goodTip ?? typeTip}">${goodDot(row.goodId)}${escapeHtml(good.name)}${badge}</td>
+      <td data-tip="${row.goodTip ?? typeTip}">${goodDot(row.goodId)}${escapeHtml(currentEntityName({ type: "good", id: good.i }, good.name))}${badge}</td>
       <td>${renderMarket(row)}</td>
       ${cell(isTrade ? money(row.price!, isSale) : "", tips?.net)}
       ${cell(isTrade ? money(row.carriage, false) || formatPrice(0) : "", tips?.carriage)}
@@ -732,7 +735,7 @@ function renderGoods(goods: [goodId: number, units: number][]): string {
     .sort((a, b) => b.amount * b.good.value - a.amount * a.good.value);
   const describe = ({ good, amount }: (typeof sorted)[number]) =>
     t("{{good}}: {{amount}} {{unit}} per day", {
-      good: good.name,
+      good: currentEntityName({ type: "good", id: good.i }, good.name),
       amount,
       unit: unitFor(amount, good.unit)
     });

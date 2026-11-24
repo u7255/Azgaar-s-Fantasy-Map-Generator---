@@ -3145,7 +3145,6 @@
   "Sun position and color": "太阳位置和颜色",
   "Supply": "补给",
   "Supply line length, affects morale": "补给线长度，影响士气",
-  "Support Ukraine": "支持乌克兰",
   "Surprice attack phase. Units strength increased, ranged units excel": "突袭阶段。单位战力提升，远程单位占优",
   "Surrendering phase": "投降阶段",
   "Survivors": "幸存者",
@@ -3930,11 +3929,15 @@
   "Exported {{file}}": "已导出 {{file}}",
   "Format": "格式",
   "Include unconfirmed previews": "纳入未确认预览",
+  "Maintainer name and Bilibili link will be added after confirmation.": "维护者名称与 Bilibili 链接将在确认后补充。",
   "No entities to export": "没有可导出的实体",
   "Note summary": "注释摘要",
   "Pinyin": "拼音",
   "Province_gazetteer": "所属省份",
   "Related entities": "关联实体",
+  "Simplified Chinese edition": "简体中文版",
+  "Simplified Chinese edition maintained by the community.": "简体中文版由社区维护。",
+  "This edition keeps the upstream MIT license and credits.": "本版本保留上游 MIT 许可证与原始署名。",
   "Unconfirmed previews excluded": "未纳入未确认预览",
   "Unconfirmed previews included": "已纳入未确认预览"
 }

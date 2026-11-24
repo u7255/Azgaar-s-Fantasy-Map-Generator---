@@ -10,10 +10,76 @@ test.describe("deep localization", () => {
     await page.click("#localizationTab");
 
     await expect(page.locator("#localizationPanel")).toBeVisible();
+    await expect(page.locator(".dialog-window.localization-dialog")).toBeVisible();
+    await expect(page.locator("#localizationPanel .localization-summary")).toBeVisible();
+    await expect(page.locator("#localizationPanel .localization-main")).toBeVisible();
+    await expect(page.locator("#localizationPanel .localization-table-shell")).toBeVisible();
+    await expect(page.locator("#localizationPanel .localization-review")).toBeVisible();
     await expect(page.locator("#localizationDisplayMode")).toHaveValue("zh");
     await expect(page.locator("#localizationDisplayMode option")).toHaveCount(3);
     await expect(page.locator("#localizationMapFont option")).toHaveCount(4);
     await expect(page.locator("#localizationApplyPreviews")).toBeVisible();
+
+    const rows = page.locator("#localizationPanel .localization-row");
+    await rows.first().click();
+    const firstKey = await rows.first().getAttribute("data-key");
+    expect(firstKey).toBeTruthy();
+    await expect(page.locator("#localizationPanel .localization-row.is-selected")).toHaveCount(1);
+    await expect(page.locator("#localizationPanel .localization-review")).toHaveAttribute("data-key", firstKey!);
+
+    const layout = await page.evaluate(() => {
+      const summary = document.querySelector<HTMLElement>("#localizationPanel .localization-summary")!;
+      const actions = document.querySelector<HTMLElement>("#localizationPanel .localization-actions")!;
+      const summaryButton = actions.querySelector<HTMLButtonElement>("button")!;
+      const review = document.querySelector<HTMLElement>("#localizationPanel .localization-review")!;
+      const reviewActions = document.querySelector<HTMLElement>("#localizationPanel .localization-review-actions")!;
+      const table = document.querySelector<HTMLElement>("#localizationPanel .localization-table-shell")!;
+      const toolbar = document.querySelector<HTMLElement>("#localizationPanel .localization-toolbar")!;
+      const buttons = [...reviewActions.querySelectorAll<HTMLButtonElement>("button")];
+      const reviewBox = review.getBoundingClientRect();
+      const actionBox = reviewActions.getBoundingClientRect();
+      const tops = new Set(buttons.map(button => Math.round(button.getBoundingClientRect().top)));
+      const lefts = new Set(buttons.map(button => Math.round(button.getBoundingClientRect().left)));
+      const font = (selector: string) =>
+        Number.parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize);
+      return {
+        actionsInSummary: summary.contains(actions),
+        summaryActionHeight: summaryButton.getBoundingClientRect().height,
+        toolbarPaddingBottom: getComputedStyle(toolbar).paddingBottom,
+        reviewButtonCount: buttons.length,
+        actionGridWidth: actionBox.width,
+        actionGridHeight: actionBox.height,
+        reviewTopGap: actionBox.top - reviewBox.top,
+        reviewBottomGap: reviewBox.bottom - actionBox.bottom,
+        actionRows: tops.size,
+        actionColumns: lefts.size,
+        tableScrollbarWidth: getComputedStyle(table).scrollbarWidth,
+        kindFontSize: font("#localizationPanel .localization-kind-name"),
+        valueFontSize: font("#localizationPanel .localization-value"),
+        sourceFontSize: font("#localizationPanel .localization-source"),
+        actionFontSize: font("#localizationGenerateMissing"),
+        reviewValueFontSize: font("#localizationPanel .localization-review-values strong"),
+        reviewHeadFontSize: font("#localizationPanel .localization-review-head strong")
+      };
+    });
+
+    expect(layout.actionsInSummary).toBe(true);
+    expect(layout.summaryActionHeight).toBeGreaterThanOrEqual(24);
+    expect(layout.summaryActionHeight).toBeLessThanOrEqual(26);
+    expect(layout.toolbarPaddingBottom).toBe("3px");
+    expect(layout.reviewButtonCount).toBe(4);
+    expect(layout.actionGridWidth).toBeGreaterThan(50);
+    expect(Math.abs(layout.actionGridWidth - layout.actionGridHeight)).toBeLessThan(5);
+    expect(Math.abs(layout.reviewTopGap - layout.reviewBottomGap)).toBeLessThan(3);
+    expect(layout.actionRows).toBe(2);
+    expect(layout.actionColumns).toBe(2);
+    expect(layout.tableScrollbarWidth).toBe("none");
+    expect(layout.kindFontSize).toBeGreaterThanOrEqual(15);
+    expect(layout.valueFontSize).toBeGreaterThanOrEqual(14);
+    expect(layout.sourceFontSize).toBeGreaterThanOrEqual(13);
+    expect(layout.actionFontSize).toBeGreaterThanOrEqual(12);
+    expect(layout.reviewValueFontSize).toBeGreaterThanOrEqual(13);
+    expect(layout.reviewHeadFontSize).toBeGreaterThanOrEqual(15);
   });
 
   test("is operable at 480px with batch previews, undo and no horizontal overflow", async ({ page }) => {
@@ -45,6 +111,9 @@ test.describe("deep localization", () => {
         panelScrollWidth: panel.scrollWidth,
         dialogLeft: dialogBox.left,
         dialogRight: dialogBox.right,
+        summaryVisible: Boolean(panel.querySelector(".localization-summary")),
+        reviewVisible: Boolean(panel.querySelector(".localization-review")),
+        tableOverflow: getComputedStyle(panel.querySelector(".localization-table-shell")!).overflow,
         rowOverflow: Array.from(panel.querySelectorAll<HTMLElement>(".localization-row")).some(
           row => row.scrollWidth > row.clientWidth + 1
         )
@@ -56,6 +125,9 @@ test.describe("deep localization", () => {
     expect(metrics.dialogRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
     expect(metrics.panelScrollWidth).toBeLessThanOrEqual(metrics.panelClientWidth + 1);
     expect(metrics.rowOverflow).toBe(false);
+    expect(metrics.summaryVisible).toBe(true);
+    expect(metrics.reviewVisible).toBe(true);
+    expect(metrics.tableOverflow).toBe("auto");
     fs.mkdirSync(".cache/t06", { recursive: true });
     fs.writeFileSync(".cache/t06/narrow-viewport.json", JSON.stringify(metrics, null, 2));
   });
