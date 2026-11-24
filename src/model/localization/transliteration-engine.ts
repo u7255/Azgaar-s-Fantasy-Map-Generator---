@@ -137,13 +137,13 @@ function addDictionaryEntries(target: Map<string, string>, values: Readonly<Reco
 
 function createRuntimeDictionary(
   extension: ChineseNameDictionaryExtension | undefined,
-  style: ChineseNameStyle,
-  includeStyleWords: boolean
+  style: ChineseNameStyle
 ): RuntimeDictionary {
   const names = new Map(Object.entries(COMPLETE_NAME_DICTIONARY));
   const words = new Map(Object.entries(WORD_TRANSLATIONS));
   const typePhrases = new Map(Object.entries(TYPE_PHRASE_TRANSLATIONS));
-  if (includeStyleWords) addDictionaryEntries(words, style.words);
+  addDictionaryEntries(words, style.words);
+  addDictionaryEntries(typePhrases, style.typePhrases);
   addDictionaryEntries(names, extension?.names);
   addDictionaryEntries(words, extension?.words);
   addDictionaryEntries(typePhrases, extension?.typePhrases);
@@ -537,6 +537,25 @@ function preferredSuffix(source: ChineseNameSource, run: SuggestionRun): string 
   return suffixes[stableIndex(key, suffixes.length)];
 }
 
+const ROLE_ENDINGS: Readonly<Partial<Record<ChineseNameEntityType, readonly string[]>>> = {
+  state: ["国", "邦", "帝国", "王国", "公国", "共和国", "联邦"],
+  province: ["省", "州", "郡", "府", "县", "区", "领"],
+  burg: ["城", "镇", "堡", "村", "港", "寨", "关", "驿", "市"],
+  river: ["河", "江", "溪", "川", "渠"],
+  route: ["道", "路", "街", "桥", "关", "线"],
+  feature: ["山", "湖", "谷", "林", "峰", "原", "湾", "岛", "海", "洋", "丘", "岭", "崖", "漠"],
+  marker: ["山", "湖", "谷", "林", "峰", "港", "城", "关", "站", "台", "亭"],
+  zone: ["区", "带", "省", "州", "郡", "边", "地", "境"],
+  journey: ["行记", "远行", "之旅", "远征", "航路", "航线", "之行"],
+  market: ["市", "集", "港市"],
+  religion: ["教会", "教团", "教派", "教", "宗"],
+  regiment: ["团", "军", "营", "卫队", "舰队"]
+};
+
+function hasRoleEnding(text: string, entityType: ChineseNameEntityType): boolean {
+  return Boolean(ROLE_ENDINGS[entityType]?.some(ending => text.endsWith(ending)));
+}
+
 function mixedPrefix(source: ChineseNameSource, run: SuggestionRun): string {
   if (!run.style.hybrid) return "";
   const prefixes = ["临", "云", "青", "白"];
@@ -547,6 +566,29 @@ function appendPreferredSuffix(text: string, source: ChineseNameSource, run: Sug
   if (!text || hasPreferredEnding(text, run)) return text;
   const suffix = preferredSuffix(source, run);
   return suffix ? `${text}${suffix}` : text;
+}
+
+function decorateStyledProperName(text: string, source: ChineseNameSource, run: SuggestionRun): string {
+  if (!text || !run.entityType || !ROLE_ENDINGS[run.entityType]) return text;
+
+  const budget = getChineseNameLengthBudget(run.entityType);
+  if (run.style.hybrid) {
+    const prefixed = `${mixedPrefix(source, run)}${text}`;
+    if (countChineseNameCharacters(prefixed) <= budget.softMax) {
+      addLayer(run.layers, "roots");
+      return prefixed;
+    }
+  }
+
+  if (hasRoleEnding(text, run.entityType)) return text;
+  for (const suffix of preferredSuffixes(run)) {
+    const candidate = `${text}${suffix}`;
+    if (countChineseNameCharacters(candidate) <= budget.softMax) {
+      addLayer(run.layers, "type-phrase");
+      return candidate;
+    }
+  }
+  return text;
 }
 
 function transliterateWordCompact(word: string, maxCharacters: number, run: SuggestionRun): string {
@@ -685,6 +727,7 @@ function buildSuggestion(source: ChineseNameSource, run: SuggestionRun): Localiz
 
   const fullName = cleanText(source.fullName);
   const displayName = buildDisplayName(source, run.dictionary);
+  const typeMatch = parseTypePhrase(displayName, run.dictionary);
   const manual = getManualOverride(run, displayName);
   let text = manual;
 
@@ -696,13 +739,13 @@ function buildSuggestion(source: ChineseNameSource, run: SuggestionRun): Localiz
       if (complete) {
         addLayer(run.layers, "complete-dictionary");
         text = complete;
+      } else if (typeMatch) {
+        addLayer(run.layers, "type-phrase");
+        text = appendTypeName(translateProperPhrase(typeMatch.properName, run), typeMatch);
       } else {
-        const typeMatch = parseTypePhrase(displayName, run.dictionary);
-        if (typeMatch) {
-          addLayer(run.layers, "type-phrase");
-          text = appendTypeName(translateProperPhrase(typeMatch.properName, run), typeMatch);
-        } else {
-          text = translateProperPhrase(displayName, run);
+        text = translateProperPhrase(displayName, run);
+        if (!run.dictionary.typePhrases.has(normalizeSuggestionKey(displayName))) {
+          text = decorateStyledProperName(text, source, run);
         }
       }
     }
@@ -734,7 +777,7 @@ export function suggestChineseNameWithTrace(
 ): ChineseNameSuggestion {
   const style = suggestionStyle(options.style);
   const run: SuggestionRun = {
-    dictionary: createRuntimeDictionary(options.dictionary, style, Boolean(options.entityType)),
+    dictionary: createRuntimeDictionary(options.dictionary, style),
     overrides: createOverrideMap(options.overrides),
     layers: [],
     style,
@@ -753,7 +796,7 @@ export function suggestChineseNames(
   options: ChineseNameSuggestionOptions = {}
 ): LocalizedName[] {
   const style = suggestionStyle(options.style);
-  const dictionary = createRuntimeDictionary(options.dictionary, style, Boolean(options.entityType));
+  const dictionary = createRuntimeDictionary(options.dictionary, style);
   const overrides = createOverrideMap(options.overrides);
   return sources.map(source =>
     buildSuggestion(normalizeSource(source), {

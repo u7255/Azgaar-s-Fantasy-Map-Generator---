@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { CHINESE_NAME_STYLES } from "./chinese-name-styles";
 import { getLocalizedNameSourceHash, resolveLocalizedName } from "./localized-names";
 import { assessChineseNameLength } from "./name-length-budget";
 import {
@@ -162,6 +163,58 @@ describe("manual review overrides", () => {
 });
 
 describe("T12-C styles and short-name budgets", () => {
+  it("makes every style meaningfully affect ordinary names, geography and routes", () => {
+    const burgs = CHINESE_NAME_STYLES.map(
+      style => suggestChineseName({ name: "Frostmere" }, { entityType: "burg", style }).text
+    );
+    expect(new Set(burgs).size).toBeGreaterThanOrEqual(7);
+    expect(burgs[0]).toBe("霜湖堡");
+    expect(burgs[1]).toMatch(/港$/u);
+    expect(burgs[2]).toContain("池");
+    expect(burgs[3]).toMatch(/市$/u);
+    expect(burgs[4]).toBe("霜泽城");
+    expect(burgs[7]).toMatch(/^[临云青白].*霜湖/u);
+
+    const rivers = CHINESE_NAME_STYLES.map(
+      style => suggestChineseName({ name: "Lietersbach", type: "River" }, { entityType: "river", style }).text
+    );
+    expect(new Set(rivers).size).toBeGreaterThanOrEqual(4);
+    expect(rivers[0]).toMatch(/河$/u);
+    expect(rivers[1]).toMatch(/江$/u);
+    expect(rivers[2]).toMatch(/渠$/u);
+    expect(rivers[4]).toMatch(/川$/u);
+
+    const routes = CHINESE_NAME_STYLES.map(
+      style => suggestChineseName({ name: "Silberwolfsweg route" }, { entityType: "route", style }).text
+    );
+    expect(new Set(routes).size).toBeGreaterThanOrEqual(6);
+    expect(routes[1]).toMatch(/驿路$/u);
+    expect(routes[2]).toMatch(/铁路$/u);
+    expect(routes[3]).toMatch(/公路$/u);
+    expect(routes[4]).toMatch(/道$/u);
+  });
+
+  it("uses style-specific political type phrases for the same source title", () => {
+    expect(
+      suggestChineseName(
+        { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
+        { entityType: "state", style: "western-early-modern" }
+      ).text
+    ).toMatch(/共主王国$/u);
+    expect(
+      suggestChineseName(
+        { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
+        { entityType: "state", style: "chinese-classical" }
+      ).text
+    ).toMatch(/上国$/u);
+    expect(
+      suggestChineseName(
+        { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
+        { entityType: "state", style: "western-modern" }
+      ).text
+    ).toMatch(/联合王国$/u);
+  });
+
   it.each([
     ["state", { name: "Soroughia", fullName: "Grand Duchy of Soroughia" }, 6],
     ["province", { name: "Orporland", fullName: "Orporland County" }, 6],

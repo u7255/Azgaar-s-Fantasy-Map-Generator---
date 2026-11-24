@@ -25,6 +25,16 @@ describe("T12-C naming style registry", () => {
     });
   });
 
+  it("ships substantive roots and type translations for every usable style", () => {
+    for (const style of CHINESE_NAME_STYLES) {
+      expect(Object.keys(style.words).length, style.id).toBeGreaterThanOrEqual(18);
+    }
+    expect(Object.keys(resolveChineseNameStyle("chinese-classical").typePhrases)).not.toHaveLength(0);
+    expect(Object.keys(resolveChineseNameStyle("chinese-early-modern").typePhrases)).not.toHaveLength(0);
+    expect(Object.keys(resolveChineseNameStyle("chinese-modern").typePhrases)).not.toHaveLength(0);
+    expect(Object.keys(resolveChineseNameStyle("mixed-chinese-slavic").typePhrases)).not.toHaveLength(0);
+  });
+
   it("keeps mixed style optional and resolves unknown values to the default", () => {
     expect(CHINESE_NAME_STYLES.filter(style => style.hybrid).map(style => style.id)).toEqual(["mixed-chinese-slavic"]);
     expect(resolveChineseNameStyle("future-style").id).toBe(DEFAULT_CHINESE_NAME_STYLE_ID);

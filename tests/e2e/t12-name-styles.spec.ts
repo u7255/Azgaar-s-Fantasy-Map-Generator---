@@ -107,8 +107,9 @@ test.describe("T12-C naming styles and budgets", () => {
     await page.locator("#localizationFilter").selectOption("long");
     const row = page.locator(`#localizationPanel .localization-row[data-key="state:${stateId}"]`);
     await expect(row).toBeVisible();
-    await expect(row.locator(".localization-length.is-hard")).toBeVisible();
-    await expect(row.locator(".localization-badge-long")).toBeVisible();
+    const review = page.locator(`#localizationPanel .localization-review[data-key="state:${stateId}"]`);
+    await expect(review.locator(".localization-length.is-hard")).toBeVisible();
+    await expect(review.locator(".localization-badge-long")).toBeVisible();
 
     await page.locator("#localizationApplyPreviews").click();
     await expect(page.locator("#localizationPanelStatus")).toContainText("hard limit");
@@ -120,10 +121,7 @@ test.describe("T12-C naming styles and budgets", () => {
       "这是一个超过八个汉字的国家名称"
     );
 
-    await page
-      .locator(`#localizationPanel .localization-row[data-key="state:${stateId}"]`)
-      .locator('[data-action="clear"]')
-      .click();
+    await review.locator('[data-action="clear"]').click();
     expect(await page.evaluate(id => FMG.pack.states[id].localizedNames, stateId)).toBeUndefined();
   });
 });
