@@ -28,6 +28,7 @@ import { Military } from "@/model/political/military-generator";
 import { States } from "@/model/political/states-generator";
 import { Zones } from "@/model/political/zones-generator";
 import { Cultures } from "@/model/society/cultures-generator";
+import { NameBases } from "@/model/society/names/name-bases";
 import { Population } from "@/model/society/population-generator";
 import { Religions } from "@/model/society/religions-generator";
 import type { LayerId } from "@/renderers/layers";
@@ -45,6 +46,7 @@ import { isCtrlClick } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { gauss } from "@/utils/probability-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 export interface MapCommand {
   id: string;
@@ -251,6 +253,13 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.EmblemsEditor.openDefault()
   },
   {
+    id: "openChronicleButton",
+    name: t("Chronicle"),
+    link: true,
+    aliases: "history events wars battles alliances relations timeline",
+    run: () => Controllers.Chronicle.open()
+  },
+  {
     id: "editNotesButton",
     name: t("Notes Editor"),
     link: true,
@@ -266,10 +275,10 @@ export const MAP_COMMANDS: MapCommand[] = [
   },
   {
     id: "editNamesBaseButton",
-    name: t("Namesbase Editor"),
+    name: t("Namesbases Overview"),
     link: true,
     aliases: "names language",
-    run: () => Controllers.NamesbaseEditor.open()
+    run: () => Controllers.NamesbasesOverview.open()
   },
   {
     id: "editUnitsButton",
@@ -499,13 +508,7 @@ export const MAP_COMMANDS: MapCommand[] = [
     aliases: "faith beliefs origins tree",
     run: () => Controllers.ReligionsEditor.showHierarchy()
   },
-  {
-    id: "showRelationsHistory",
-    name: t("Relations history"),
-    link: true,
-    aliases: "diplomacy chronicle wars",
-    run: () => Controllers.DiplomacyOverview.showHistory()
-  },
+
   {
     id: "regenerateStates",
     name: `${t("Regenerate")}: ${t("States")}`,
@@ -584,7 +587,7 @@ export const MAP_COMMANDS: MapCommand[] = [
     id: "regenerateMilitary",
     name: `${t("Regenerate")}: ${t("Military")}`,
     aliases: "generate armies regiments",
-    run: () => confirmRegeneration("regenerateMilitary", regenerateMilitary)
+    run: () => openMilitaryRegeneration()
   },
   {
     id: "regeneratePopulation",
@@ -712,6 +715,12 @@ export const MAP_COMMANDS: MapCommand[] = [
     run: () => Controllers.BiomesEditor.exportCsv()
   },
   {
+    id: "exportCsvChronicle",
+    name: `${t("Export to CSV")}: ${t("Chronicle")}`,
+    aliases: "download table history events wars battles",
+    run: () => Controllers.Chronicle.exportCsv()
+  },
+  {
     id: "exportCsvRelations",
     name: `${t("Export to CSV")}: ${t("Relations")}`,
     aliases: "download table diplomacy matrix",
@@ -801,8 +810,8 @@ function isQuestion(text: string): boolean {
   return query.includes("?") || QUESTION_START.test(query);
 }
 
-function applyRegeneration(action: () => void): void {
-  action();
+async function applyRegeneration(action: () => unknown): Promise<void> {
+  await action();
   closeEntityDialogs();
   refreshEditors();
 }
@@ -818,7 +827,7 @@ const regenerationMessage = (
   </div>`;
 
 /** "Do not ask again" covers this regeneration alone, for the session */
-function confirmRegeneration(id: string, action: () => void): void {
+function confirmRegeneration(id: string, action: () => unknown): void {
   const key = `regenerateDontAsk-${id}`;
   if (sessionStorage.getItem(key)) return void applyRegeneration(action);
 
@@ -887,6 +896,51 @@ export function openEconomyRegeneration(preset: EconomyPart[]): void {
     rebuilds.addEventListener("change", sync);
     sync();
   }
+}
+
+/** Asks how to recalculate the forces, each time: of one state or of all, after the `units` changed or of every unit */
+export function openMilitaryRegeneration({ units, stateId }: { units?: string[]; stateId?: number } = {}): void {
+  const state = stateId ? pack.states[stateId] : undefined;
+  const stateIds = state ? [state.i] : undefined;
+  const run = (action: () => void) => () =>
+    applyRegeneration(() => {
+      action();
+      if (findEl("regimentEditor")) Dialog.close("regimentEditor"); // its regiment may be gone
+      Layers.draw("military");
+    });
+
+  const choices = [
+    {
+      label: t("Update"),
+      tip: t("Update troop numbers in existing regiments. New regiments form only where a state has none nearby"),
+      onClick: run(() => Military.raiseUnits(units ?? options.map.military.units.map(({ name }) => name), stateIds))
+    },
+    {
+      label: t("Regenerate"),
+      tip: t("Regenerate regiments from scratch. Manual changes to them will be lost"),
+      onClick: run(() => Military.regenerate(stateIds))
+    },
+    units
+      ? {
+          label: t("Keep"),
+          tip: t("Change nothing now. The new settings apply at the next recalculation")
+        }
+      : { label: t("Cancel"), tip: "" }
+  ];
+  const subject = units
+    ? t("Units are saved. Troops of changed units are not updated yet: {{units}}", { units: units.join(", ") })
+    : state
+      ? t("Recalculate military forces of {{state}}?", { state: escapeHtml(state.name) })
+      : t("Are you sure you want to recalculate military forces for all states?");
+
+  Dialog.message({
+    title: t("Recalculate military"),
+    message: [subject, ...choices.filter(({ tip }) => tip).map(({ label, tip }) => `<b>${label}</b>: ${tip}`)].join(
+      "<br><br>"
+    ),
+    width: "32em",
+    buttons: choices
+  });
 }
 
 function regenerateStateLabels(): void {
@@ -979,14 +1033,11 @@ function regenerateReligions(): void {
   Layers.draw("religions", "goods");
 }
 
-function regenerateCultures(): void {
+async function regenerateCultures(): Promise<void> {
   Cultures.regenerate();
+  await NameBases.loadUsed();
+  Cultures.defineNames();
   Layers.draw("cultures", "goods");
-}
-
-function regenerateMilitary(): void {
-  Military.regenerate();
-  Layers.draw("military");
 }
 
 function regenerateIce(): void {
