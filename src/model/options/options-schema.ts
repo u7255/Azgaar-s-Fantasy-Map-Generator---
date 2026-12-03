@@ -12,6 +12,7 @@ import { CHINESE_MAP_FONT_IDS } from "@/model/localization/map-fonts";
 import type { LayerId } from "@/renderers/layers";
 import type { Good } from "@/types/economy";
 import type { HeraldicEmblem } from "@/types/emblems";
+import { DEFAULT_UI_VARIANT, UI_VARIANT_IDS } from "@/ui/ui-variants";
 import { DEBUG_MODES, log } from "@/utils/logger";
 import { count, degrees, hexColor, ids, nonNegative, percent, positive, ratio } from "@/utils/schema-utils";
 
@@ -279,6 +280,7 @@ export const optionsSchema = z.strictObject({
     viewport: z.strictObject({ width: positive, height: positive }).nullable(),
     autosave: z.strictObject({ interval: count, remind: z.boolean() }), // interval in minutes, 0 is off
     ui: z.strictObject({
+      variant: z.enum(UI_VARIANT_IDS).catch(DEFAULT_UI_VARIANT),
       size: positive.nullable(), // null until the user picks one: the interface follows the extent
       tooltipSize: positive,
       themeColor: hexColor,

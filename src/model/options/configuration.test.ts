@@ -676,3 +676,49 @@ describe("a preference nobody has set is null", () => {
     expect(JSON.parse(localStorage.getItem("fmg-options")!).app.viewport).toEqual({ width: 900, height: 600 });
   });
 });
+
+describe("the interface variant is an app preference", () => {
+  it("defaults to refined", () => {
+    expect(Options.getDefaultOptions().app.ui.variant).toBe("refined");
+  });
+
+  it("fills refined when an older stored configuration has no variant", () => {
+    const stored = Options.getDefaultOptions();
+    stored.app.ui.tooltipSize = 21;
+    delete (stored.app.ui as Partial<typeof stored.app.ui>).variant;
+    localStorage.setItem("fmg-options", JSON.stringify(stored));
+
+    Options.restore();
+
+    expect(options.app.ui.variant).toBe("refined");
+    expect(options.app.ui.tooltipSize).toBe(21);
+  });
+
+  it("falls back only an unknown variant without losing other interface preferences", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const stored = Options.getDefaultOptions();
+    stored.app.ui.variant = "future-ui" as never;
+    stored.app.ui.tooltipSize = 22;
+    localStorage.setItem("fmg-options", JSON.stringify(stored));
+
+    Options.restore();
+
+    expect(options.app.ui.variant).toBe("refined");
+    expect(options.app.ui.tooltipSize).toBe(22);
+  });
+
+  it("persists the variant in app settings and never in the map", () => {
+    Options.set(o => (o.app.ui.variant = "classic"));
+    Options.persist();
+
+    expect(JSON.parse(localStorage.getItem("fmg-options")!).app.ui.variant).toBe("classic");
+    expect(JSON.parse(JSON.stringify(options.map))).not.toHaveProperty("app");
+    expect(JSON.stringify(options.map)).not.toContain('"variant":"classic"');
+  });
+
+  it("keeps the selected variant when a map is loaded", () => {
+    options.app.ui.variant = "classic";
+    load(savedFile(map => (map.lore.name = "another interface's map")));
+    expect(options.app.ui.variant).toBe("classic");
+  });
+});

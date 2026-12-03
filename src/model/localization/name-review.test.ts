@@ -123,7 +123,25 @@ describe("T06 review model", () => {
     expect(JSON.stringify(pack.states[1])).not.toContain('"zh":');
   });
 
-  it("applies previews only after review and skips conflicts", () => {
+  it("reserves confirmed names while generating missing previews", () => {
+    pack.burgs = [
+      0,
+      {
+        i: 1,
+        name: "Frostmere",
+        localizedNames: { zh: localized("霜湖堡", "Frostmere") }
+      },
+      { i: 2, name: "Frostmere" }
+    ] as never;
+
+    const store = new NameReviewStore();
+    store.generateMissing();
+
+    expect(pack.burgs[1].localizedNames?.zh?.text).toBe("霜湖堡");
+    expect(pack.burgs[2].localizedNames?.zhPreview?.text).not.toBe("霜湖堡");
+  });
+
+  it("applies previews only after review and allows cross-type soft conflicts", () => {
     pack.states[1].localizedNames = { zhPreview: localized("共同名", "Ardenia", "preview") };
     pack.burgs[1].localizedNames = { zhPreview: localized("共同名", "Ravenhold", "preview") };
     pack.provinces[1].localizedNames = { zhPreview: localized("渡鸦郡", "Ravenshire", "preview") };
@@ -134,11 +152,60 @@ describe("T06 review model", () => {
     expect(filterNameReviewRows(rows, "conflict")).toHaveLength(2);
 
     const result = store.applyPreviews(rows);
-    expect(result.changed).toBe(1);
+    expect(result.changed).toBe(3);
     expect(pack.provinces[1].localizedNames?.zh).toMatchObject({ text: "渡鸦郡", status: "confirmed" });
     expect(pack.provinces[1].localizedNames?.zhPreview).toBeUndefined();
+    expect(pack.states[1].localizedNames?.zh).toMatchObject({ text: "共同名", status: "confirmed" });
+    expect(pack.burgs[1].localizedNames?.zh).toMatchObject({ text: "共同名", status: "confirmed" });
+  });
+
+  it("keeps unresolved same-type conflicts out of batch apply", () => {
+    pack.states[1].localizedNames = { zhPreview: localized("共同国名", "Ardenia", "preview") };
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      fullName: "Kingdom of Otherland",
+      localizedNames: { zhPreview: localized("共同国名", "Otherland", "preview") }
+    } as never);
+
+    const store = new NameReviewStore();
+    const rows = store.rows();
+    expect(store.applyPreviews(rows)).toMatchObject({ changed: 0 });
     expect(pack.states[1].localizedNames?.zh).toBeUndefined();
-    expect(pack.burgs[1].localizedNames?.zh).toBeUndefined();
+    expect(pack.states[2].localizedNames?.zh).toBeUndefined();
+  });
+
+  it("treats different native suffixes on the same state stem as a hard conflict", () => {
+    options.map.localization.nameStyle = "chinese-modern";
+    pack.states[1].localizedNames = { zhPreview: localized("新安国", "Ardenia", "preview") };
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      fullName: "Republic of Otherland",
+      localizedNames: { zhPreview: localized("新安共和国", "Otherland", "preview") }
+    } as never);
+
+    const store = new NameReviewStore();
+    const rows = store.rows();
+    expect(rows.filter(row => row.isConflict).map(row => row.key)).toEqual(["state:1", "state:2"]);
+    expect(rows.filter(row => row.isConflict).every(row => row.conflictSeverity === "hard")).toBe(true);
+    expect(store.applyPreviews(rows)).toMatchObject({ changed: 0 });
+  });
+
+  it("rechecks the current map before applying a stale preview snapshot", () => {
+    pack.states[1].localizedNames = { zhPreview: localized("共同国名", "Ardenia", "preview") };
+    const store = new NameReviewStore();
+    const staleRows = store.rows();
+
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      fullName: "Kingdom of Otherland",
+      localizedNames: { zhPreview: localized("共同国名", "Otherland", "preview") }
+    } as never);
+
+    expect(store.applyPreviews(staleRows)).toMatchObject({ changed: 0 });
+    expect(pack.states[1].localizedNames?.zh).toBeUndefined();
   });
 
   it("uses the selected style for previews and never changes an existing confirmed name", () => {
@@ -154,6 +221,34 @@ describe("T06 review model", () => {
     options.map.localization.nameStyle = "chinese-classical";
     expect(store.rows().find(row => row.key === "state:1")?.currentText).toBe("阿登尼亚");
     expect(pack.states[1].localizedNames?.zh?.text).toBe("阿登尼亚");
+  });
+
+  it("regenerates only unconfirmed previews when the selected style changes", () => {
+    pack.states[1].localizedNames = { zh: localized("阿登尼亚", "Ardenia") };
+    pack.burgs[1].localizedNames = {
+      zhPreview: { ...localized("鸦堡", "Ravenhold", "preview"), styleId: "western-medieval" }
+    };
+    options.map.localization.nameStyle = "western-modern";
+
+    const store = new NameReviewStore();
+    const result = store.regenerateStylePreviews();
+
+    expect(result.changed).toBe(1);
+    expect(pack.states[1].localizedNames?.zh?.text).toBe("阿登尼亚");
+    expect(pack.burgs[1].localizedNames?.zhPreview).toMatchObject({
+      text: "鸦城",
+      styleId: "western-modern",
+      status: "preview"
+    });
+  });
+
+  it("uses native Chinese ethnonyms for culture previews", () => {
+    options.map.localization.nameStyle = "chinese-classical";
+    const store = new NameReviewStore();
+    store.generateMissing();
+
+    expect(pack.cultures[1].localizedNames?.zhPreview?.text).toMatch(/[人民族部]$/u);
+    expect(pack.cultures[1].localizedNames?.zhPreview?.text).not.toMatch(/[川省市]$/u);
   });
 
   it("skips hard-limit previews in a batch unless the user explicitly forces them", () => {
@@ -244,6 +339,61 @@ describe("T06 review model", () => {
       slot: "zh",
       status: "confirmed"
     });
+  });
+
+  it("rejects an unresolved same-type hard conflict before accepting", () => {
+    pack.states[1].localizedNames = {
+      zhPreview: localized("共同国名", "Ardenia", "preview")
+    };
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      fullName: "Kingdom of Otherland",
+      localizedNames: {
+        zhPreview: localized("共同国名", "Otherland", "preview")
+      }
+    } as never);
+
+    const store = new NameReviewStore();
+    const row = store.rows().find(candidate => candidate.key === "state:1")!;
+    expect(row).toMatchObject({
+      isConflict: true,
+      conflictSeverity: "hard",
+      conflictKeys: ["state:1", "state:2"]
+    });
+    expect(store.accept(row)).toBe(false);
+    expect(pack.states[1].localizedNames?.zh).toBeUndefined();
+  });
+
+  it("allows a cross-type soft conflict but rechecks current map conflicts before accepting", () => {
+    pack.states[1].localizedNames = {
+      zhPreview: localized("共同名", "Ardenia", "preview")
+    };
+    pack.burgs[1].localizedNames = {
+      zhPreview: localized("共同名", "Ravenhold", "preview")
+    };
+
+    const store = new NameReviewStore();
+    let row = store.rows().find(candidate => candidate.key === "state:1")!;
+    expect(row).toMatchObject({ isConflict: true, conflictSeverity: "soft" });
+    expect(store.accept(row)).toBe(true);
+
+    delete pack.states[1].localizedNames?.zh;
+    pack.states[1].localizedNames = {
+      zhPreview: localized("旧译名", "Ardenia", "preview")
+    };
+    row = store.rows().find(candidate => candidate.key === "state:1")!;
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      fullName: "Kingdom of Otherland",
+      localizedNames: {
+        zhPreview: localized("旧译名", "Otherland", "preview")
+      }
+    } as never);
+
+    expect(store.accept(row)).toBe(false);
+    expect(pack.states[1].localizedNames?.zh).toBeUndefined();
   });
 
   it("reviews the map/Lore title without changing the source title", () => {

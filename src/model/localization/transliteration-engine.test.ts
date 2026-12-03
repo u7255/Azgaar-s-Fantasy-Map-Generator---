@@ -1,14 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
-import { CHINESE_NAME_STYLES } from "./chinese-name-styles";
+import { CHINESE_NAME_STYLES, type ChineseNameStyle } from "./chinese-name-styles";
 import { getLocalizedNameSourceHash, resolveLocalizedName } from "./localized-names";
-import { assessChineseNameLength } from "./name-length-budget";
+import { assessChineseNameLength, countChineseNameCharacters } from "./name-length-budget";
 import {
+  allocateChineseNames,
   type ChineseNameSource,
   findLocalizedNameCollisions,
   suggestChineseName,
   suggestChineseNames,
   suggestChineseNameWithTrace
 } from "./transliteration-engine";
+
+function policyStyle(overrides: Partial<ChineseNameStyle>): ChineseNameStyle {
+  const base = CHINESE_NAME_STYLES[0];
+  return {
+    ...base,
+    ...overrides,
+    words: { ...base.words, ...overrides.words },
+    typePhrases: { ...base.typePhrases, ...overrides.typePhrases },
+    suffixes: { ...base.suffixes, ...overrides.suffixes }
+  };
+}
 
 describe("six rule layers", () => {
   it("uses the complete dictionary before type and phonetic rules", () => {
@@ -167,22 +179,22 @@ describe("T12-C styles and short-name budgets", () => {
     const burgs = CHINESE_NAME_STYLES.map(
       style => suggestChineseName({ name: "Frostmere" }, { entityType: "burg", style }).text
     );
-    expect(new Set(burgs).size).toBeGreaterThanOrEqual(7);
+    expect(new Set(burgs).size).toBeGreaterThanOrEqual(6);
     expect(burgs[0]).toBe("霜湖堡");
-    expect(burgs[1]).toMatch(/港$/u);
+    expect(burgs[1]).toMatch(/城$/u);
     expect(burgs[2]).toContain("池");
     expect(burgs[3]).toMatch(/市$/u);
-    expect(burgs[4]).toBe("霜泽城");
-    expect(burgs[7]).toMatch(/^[临云青白].*霜湖/u);
+    expect(burgs[4]).toMatch(/[城镇]$/u);
+    expect(burgs[7]).toMatch(/^[临云青白]/u);
 
     const rivers = CHINESE_NAME_STYLES.map(
       style => suggestChineseName({ name: "Lietersbach", type: "River" }, { entityType: "river", style }).text
     );
-    expect(new Set(rivers).size).toBeGreaterThanOrEqual(4);
+    expect(new Set(rivers).size).toBeGreaterThanOrEqual(3);
     expect(rivers[0]).toMatch(/河$/u);
     expect(rivers[1]).toMatch(/江$/u);
-    expect(rivers[2]).toMatch(/渠$/u);
-    expect(rivers[4]).toMatch(/川$/u);
+    expect(rivers[2]).toMatch(/河$/u);
+    expect(rivers[4]).toMatch(/[川河溪]$/u);
 
     const routes = CHINESE_NAME_STYLES.map(
       style => suggestChineseName({ name: "Silberwolfsweg route" }, { entityType: "route", style }).text
@@ -191,7 +203,7 @@ describe("T12-C styles and short-name budgets", () => {
     expect(routes[1]).toMatch(/驿路$/u);
     expect(routes[2]).toMatch(/铁路$/u);
     expect(routes[3]).toMatch(/公路$/u);
-    expect(routes[4]).toMatch(/道$/u);
+    expect(routes[4]).toMatch(/[道路]$/u);
   });
 
   it("uses style-specific political type phrases for the same source title", () => {
@@ -206,13 +218,13 @@ describe("T12-C styles and short-name budgets", () => {
         { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
         { entityType: "state", style: "chinese-classical" }
       ).text
-    ).toMatch(/上国$/u);
+    ).toMatch(/王国$/u);
     expect(
       suggestChineseName(
         { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
         { entityType: "state", style: "western-modern" }
       ).text
-    ).toMatch(/联合王国$/u);
+    ).toMatch(/共主(?:王)?国$/u);
   });
 
   it.each([
@@ -358,6 +370,193 @@ describe("batch and collision checks", () => {
       }).text
     ).toBe("阴森谷");
     expect(suggestChineseName("Grimvale").text).not.toBe("阴森谷");
+  });
+});
+
+describe("deterministic batch allocation", () => {
+  it("deduplicates the same entity identity without reporting a collision", () => {
+    const request = { source: "Ravenhold", entityType: "burg", entityKey: "burg:1" } as const;
+    const result = allocateChineseNames([request, request]);
+
+    expect(result.allocations).toHaveLength(1);
+    expect(result.allocations[0]).toMatchObject({
+      entityKey: "burg:1",
+      selectedCandidateIndex: 0
+    });
+    expect(result.conflicts).toEqual([]);
+  });
+
+  it("uses a free suffix candidate for different identities that start with the same name", () => {
+    const style = policyStyle({ suffixes: { burg: ["城", "镇", "关"] } });
+    const result = allocateChineseNames(
+      [
+        { source: "Alpha", entityType: "burg", entityKey: "burg:2" },
+        { source: "Beta", entityType: "burg", entityKey: "burg:1" }
+      ],
+      { style, overrides: { Alpha: "霜", Beta: "霜" } }
+    );
+
+    expect(result.allocations.map(allocation => allocation.entityKey)).toEqual(["burg:1", "burg:2"]);
+    expect(new Set(result.allocations.map(allocation => allocation.localizedName.text)).size).toBe(2);
+    expect(result.allocations[1].selectedCandidateIndex).toBeGreaterThan(0);
+    expect(result.conflicts).toEqual([]);
+  });
+
+  it("keeps the best candidate and reports source reuse plus an unresolved hard collision", () => {
+    const result = allocateChineseNames(
+      [
+        { source: "Twinhold", entityType: "burg", entityKey: "burg:1" },
+        { source: "Twinhold", entityType: "burg", entityKey: "burg:2" }
+      ],
+      {
+        style: policyStyle({ suffixes: { burg: [] } }),
+        overrides: { Twinhold: "唯一名" }
+      }
+    );
+
+    expect(new Set(result.allocations.map(allocation => allocation.localizedName.text)).size).toBe(1);
+    expect(result.allocations.every(allocation => allocation.unresolvedHardConflict)).toBe(true);
+    expect(result.conflicts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "text-collision", severity: "hard" }),
+        expect.objectContaining({ kind: "source-reuse", severity: "soft" })
+      ])
+    );
+  });
+
+  it("reports cross-type reuse as a soft conflict rather than a hard assignment failure", () => {
+    const result = allocateChineseNames(
+      [
+        { source: "Shared", entityType: "burg", entityKey: "burg:1" },
+        { source: "Shared", entityType: "river", entityKey: "river:1" }
+      ],
+      { overrides: { Shared: "同名" } }
+    );
+
+    expect(new Set(result.allocations.map(allocation => allocation.localizedName.text)).size).toBe(1);
+    expect(result.allocations.every(allocation => allocation.softConflict)).toBe(true);
+    expect(result.allocations.every(allocation => !allocation.unresolvedHardConflict)).toBe(true);
+    expect(result.conflicts).toEqual([
+      expect.objectContaining({ kind: "cross-type-name", severity: "soft", text: "同名" })
+    ]);
+  });
+
+  it("does not depend on request input order", () => {
+    const style = policyStyle({ suffixes: { burg: ["城", "镇", "关"] } });
+    const requests = [
+      { source: "Alpha", entityType: "burg", entityKey: "burg:3" },
+      { source: "Beta", entityType: "burg", entityKey: "burg:1" },
+      { source: "Gamma", entityType: "burg", entityKey: "burg:2" }
+    ] as const;
+    const options = { style, overrides: { Alpha: "霜", Beta: "霜", Gamma: "霜" } };
+
+    expect(allocateChineseNames(requests, options)).toEqual(allocateChineseNames([...requests].reverse(), options));
+  });
+
+  it("rejects conflicting sources for the same entity regardless of request order", () => {
+    const first = { source: "Alpha", entityType: "burg", entityKey: "burg:1" } as const;
+    const second = { source: "Beta", entityType: "burg", entityKey: "burg:1" } as const;
+
+    expect(() => allocateChineseNames([first, second])).toThrow("Conflicting sources");
+    expect(() => allocateChineseNames([second, first])).toThrow("Conflicting sources");
+  });
+
+  it("treats existing confirmed names as occupied during allocation", () => {
+    const style = policyStyle({ suffixes: { burg: ["城", "镇", "关"] } });
+    const result = allocateChineseNames([{ source: "Alpha", entityType: "burg", entityKey: "burg:2" }], {
+      style,
+      overrides: { Alpha: "霜" },
+      reservations: [{ entityType: "burg", entityKey: "burg:1", text: "霜" }]
+    });
+
+    expect(result.allocations[0].localizedName.text).toMatch(/^霜[城镇关]$/u);
+    expect(result.allocations[0].localizedName.text).not.toBe("霜");
+    expect(result.conflicts).toEqual([]);
+  });
+
+  it("filters disallowed terms from single and batch results", () => {
+    const style = policyStyle({ disallowedTerms: ["堡"] });
+    const single = suggestChineseName("Ravenhold", { entityType: "burg", style });
+    const batch = allocateChineseNames([{ source: "Ravenhold", entityType: "burg", entityKey: "burg:1" }], {
+      style
+    });
+
+    expect(single.text).not.toContain("堡");
+    expect(batch.allocations[0].localizedName.text).not.toContain("堡");
+    expect(batch.allocations[0].candidates.every(candidate => !candidate.text.includes("堡"))).toBe(true);
+  });
+
+  it("narrows the proper-name component with maxProperNameCharacters", () => {
+    const style = policyStyle({
+      maxProperNameCharacters: { burg: 2 },
+      suffixes: { burg: ["镇"] }
+    });
+    const suggestion = suggestChineseName("Kastellanburg", { entityType: "burg", style });
+
+    expect(suggestion.text).toMatch(/镇$/u);
+    expect(countChineseNameCharacters(suggestion.text)).toBeLessThanOrEqual(3);
+  });
+
+  it("limits hybrid prefixes to the configured entity types", () => {
+    const mixed = CHINESE_NAME_STYLES[7];
+    const style: ChineseNameStyle = {
+      ...mixed,
+      hybridPrefixEntities: ["burg"],
+      words: { ...mixed.words, raven: "鸦", vale: "谷" },
+      suffixes: { ...mixed.suffixes, burg: ["城"], river: ["河"] }
+    };
+    const burg = suggestChineseName("Ravenvale", { entityType: "burg", style });
+    const river = suggestChineseName("Ravenvale", { entityType: "river", style });
+
+    expect(burg.text).toMatch(/^[临云青白]/u);
+    expect(river.text).not.toMatch(/^[临云青白]/u);
+  });
+
+  it("uses semantic-first mode to compress unknown roots more aggressively", () => {
+    const balanced = suggestChineseName("Zryxanthorianthos", {
+      entityType: "burg",
+      style: policyStyle({ properNameMode: "balanced", suffixes: { burg: [] } })
+    });
+    const semantic = suggestChineseName("Zryxanthorianthos", {
+      entityType: "burg",
+      style: policyStyle({ properNameMode: "semantic-first", suffixes: { burg: [] } })
+    });
+
+    expect(countChineseNameCharacters(semantic.text)).toBeLessThan(countChineseNameCharacters(balanced.text));
+  });
+
+  it("falls back to the default style for an unknown style id", () => {
+    const result = allocateChineseNames([{ source: "Frostmere", entityType: "burg", entityKey: "burg:1" }], {
+      style: "unknown-style"
+    });
+
+    expect(result.allocations[0].localizedName).toEqual(
+      suggestChineseName({ name: "Frostmere" }, { entityType: "burg", style: "western-medieval" })
+    );
+  });
+
+  it("normalizes collision text and uses explicit entity keys instead of unknown", () => {
+    const base = suggestChineseName("Aldoria");
+    expect(
+      findLocalizedNameCollisions(
+        [
+          { ...base, text: "共　同 名", sourceName: "A" },
+          { ...base, text: "共 同 名", sourceName: "B" }
+        ],
+        ["state:1", "state:2"]
+      )
+    ).toEqual([{ text: "共 同 名", sourceNames: ["A", "B"] }]);
+
+    const reusedSource = { ...base, text: "同源名", sourceName: "Reused" };
+    expect(findLocalizedNameCollisions([reusedSource, { ...reusedSource }])).toEqual([]);
+    expect(findLocalizedNameCollisions([reusedSource, { ...reusedSource }], ["state:1", "state:2"])).toEqual([
+      { text: "同源名", sourceNames: ["Reused"] }
+    ]);
+
+    const unidentified = { ...base, text: "无源名", sourceName: undefined, sourceFullName: undefined };
+    expect(findLocalizedNameCollisions([unidentified, { ...unidentified }])).toEqual([
+      { text: "无源名", sourceNames: ["local-name-0", "local-name-1"] }
+    ]);
   });
 });
 

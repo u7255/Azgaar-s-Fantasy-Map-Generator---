@@ -1,8 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui-variant="refined">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        const variants = ["classic", "refined"];
+        let variant = "refined";
+        try {
+          const stored = JSON.parse(localStorage.getItem("fmg-options") || "{}");
+          const saved = stored?.app?.ui?.variant;
+          if (variants.includes(saved)) variant = saved;
+        } catch {
+          // Blocked or malformed storage keeps the refined default.
+        }
+        document.documentElement.dataset.uiVariant = variant;
+      })();
+    </script>
     <title>Azgaar's Fantasy Map Generator</title>
     <meta name="application-name" content="Azgaar's Fantasy Map Generator" />
     <meta name="author" content="Azgaar" />

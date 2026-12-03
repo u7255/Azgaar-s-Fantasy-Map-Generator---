@@ -352,7 +352,12 @@ function updateBurgValues(): void {
   cultures.forEach(
     c =>
       void cultureSelect.options.add(
-        new Option(MapEntities.getName({ type: "culture", id: c.i }), String(c.i), false, c.i === b.culture)
+        new Option(
+          c.i === 0 ? t("Wildlands") : MapEntities.getName({ type: "culture", id: c.i }),
+          String(c.i),
+          false,
+          c.i === b.culture
+        )
       )
   );
 

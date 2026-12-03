@@ -155,6 +155,16 @@ describe("options tab bindings", () => {
     expect(Pins.all()).toEqual({});
   });
 
+  it("applies and persists the interface variant immediately", () => {
+    const variant = control("uiVariant");
+    edit(variant, "classic");
+    variant.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(options.app.ui.variant).toBe("classic");
+    expect(document.documentElement.dataset.uiVariant).toBe("classic");
+    expect(JSON.parse(localStorage.getItem("fmg-options")!).app.ui.variant).toBe("classic");
+  });
+
   it("leaves the default voice selected while no voice preference is set", () => {
     const select = control("speakerVoice") as unknown as HTMLSelectElement;
     select.options.add(new Option("Albert", "0"));

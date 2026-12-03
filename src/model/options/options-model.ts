@@ -28,6 +28,7 @@ import { Development } from "@/model/society/development-generator";
 import { Names } from "@/model/society/names-generator";
 import { Transports } from "@/model/story/journeys/transports-generator";
 import { LocalDB } from "@/services/local-db";
+import { DEFAULT_UI_VARIANT } from "@/ui/ui-variants";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { notify } from "@/utils/notices";
@@ -122,6 +123,7 @@ class OptionsModel {
         viewport: null,
         autosave: { interval: 15, remind: true },
         ui: {
+          variant: DEFAULT_UI_VARIANT,
           size: null,
           tooltipSize: 14,
           themeColor: DEFAULT_THEME_COLOR,

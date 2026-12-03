@@ -17,7 +17,13 @@ import {
   type ChineseNameEntityType,
   type ChineseNameLengthAssessment
 } from "./name-length-budget";
-import { findLocalizedNameCollisions, suggestChineseName } from "./transliteration-engine";
+import {
+  allocateChineseNames,
+  type ChineseNameConflictSeverity,
+  type ChineseNameSourceContext,
+  getChineseNameStem,
+  suggestChineseName
+} from "./transliteration-engine";
 
 export const REVIEW_ENTITY_TYPES = [
   "state",
@@ -54,6 +60,7 @@ export interface NameReviewRow {
   type: NameReviewType;
   kind: string;
   sourceFields: LocalizedNameSourceFields & { type?: string };
+  context?: ChineseNameSourceContext;
   sourceLabel: string;
   originalText: string;
   currentText: string;
@@ -63,6 +70,8 @@ export interface NameReviewRow {
   candidateStatus?: LocalizedNameStatus;
   staleSlots: ReviewSlot[];
   conflictSources: string[];
+  conflictKeys: string[];
+  conflictSeverity?: ChineseNameConflictSeverity;
   hasLocalizedName: boolean;
   isStale: boolean;
   isConflict: boolean;
@@ -89,8 +98,13 @@ export interface NameReviewBatchResult {
 
 interface ReviewEntity extends LocalizedNameSourceFields {
   i: number;
+  capital?: number;
+  centerBurgId?: number;
+  culture?: number;
+  n?: number;
   name?: string;
   fullName?: string;
+  port?: number;
   type?: string;
   label?: { text?: string };
   localizedNames?: LocalizedNames;
@@ -132,11 +146,45 @@ function sourceNameFor(fields: LocalizedNameSourceFields): string | undefined {
 }
 
 function suggestionSource(
-  fields: LocalizedNameSourceFields & { type?: string }
-): { name: string; fullName?: string; type?: string } | undefined {
+  fields: LocalizedNameSourceFields & { type?: string },
+  context?: ChineseNameSourceContext
+): { name: string; fullName?: string; type?: string; context?: ChineseNameSourceContext } | undefined {
   const name = clean(fields.name) || clean(fields.labelText) || clean(fields.fallbackText);
   if (!name) return undefined;
-  return { name, fullName: clean(fields.fullName), type: clean(fields.type) };
+  return { name, fullName: clean(fields.fullName), type: clean(fields.type), context };
+}
+
+function generationContext(
+  ref: EntityRef | undefined,
+  type: NameReviewType,
+  entity: ReviewEntity,
+  fields: LocalizedNameSourceFields & { type?: string }
+): ChineseNameSourceContext {
+  const sourceType = clean(fields.type);
+  if (type === "burg") {
+    const isCapital = Boolean(
+      ref && pack.states.some(state => state.i > 0 && !state.removed && state.capital === ref.id)
+    );
+    return {
+      role: entity.port ? "port" : isCapital ? "capital" : "inland",
+      sourceType
+    };
+  }
+  if (type === "state") {
+    return {
+      role: "state",
+      sourceType,
+      form: clean((entity as ReviewEntity & { form?: string }).form)
+    };
+  }
+  if (type === "regiment") {
+    return { role: entity.n ? "fleet" : "regiment", sourceType };
+  }
+  if (type === "market") return { role: "market", sourceType };
+  if (type === "route") return { role: "route", sourceType };
+  if (type === "river") return { role: "river", sourceType };
+  if (type === "religion" || type === "culture") return { role: sourceType, sourceType };
+  return { sourceType };
 }
 
 function generationOptions(row: NameReviewRow) {
@@ -197,6 +245,7 @@ function buildRows(): NameReviewRow[] {
     for (const target of MapEntities.collect(type as EntityType)) {
       const entity = target.entity as ReviewEntity;
       const fields = sourceFieldsOf(target.ref);
+      const context = generationContext(target.ref, type, entity, fields);
       const localizedNames = parseLocalizedNames(entity.localizedNames);
       const candidate = candidateFor(localizedNames, fields);
       const stored = firstStoredCandidate(localizedNames);
@@ -211,6 +260,7 @@ function buildRows(): NameReviewRow[] {
         type,
         kind: MapEntities.getDisplay(target.ref).kind,
         sourceFields: fields,
+        context,
         sourceLabel: clean(fields.name) || clean(fields.fullName) || clean(fields.labelText) || "",
         originalText,
         currentText,
@@ -220,10 +270,11 @@ function buildRows(): NameReviewRow[] {
         candidateStatus: stored?.name.status,
         staleSlots,
         conflictSources: [],
+        conflictKeys: [],
         hasLocalizedName: Boolean(stored),
         isStale: staleSlots.length > 0,
         isConflict: false,
-        canRegenerate: Boolean(suggestionSource(fields)),
+        canRegenerate: Boolean(suggestionSource(fields, context)),
         length,
         isOverlong: Boolean(candidate && length.overSoft)
       });
@@ -252,6 +303,7 @@ function buildLoreRow(): NameReviewRow | undefined {
     type: "lore",
     kind: t("Map"),
     sourceFields: fields,
+    context: { role: "lore", sourceType: "lore" },
     sourceLabel: lore.name,
     originalText,
     currentText,
@@ -261,6 +313,7 @@ function buildLoreRow(): NameReviewRow | undefined {
     candidateStatus: stored?.name.status,
     staleSlots,
     conflictSources: [],
+    conflictKeys: [],
     hasLocalizedName: Boolean(stored),
     isStale: staleSlots.length > 0,
     isConflict: false,
@@ -270,15 +323,82 @@ function buildLoreRow(): NameReviewRow | undefined {
   };
 }
 
-function markConflicts(rows: NameReviewRow[]): NameReviewRow[] {
-  const candidates = rows.flatMap(row => (row.candidate ? [row.candidate.name] : []));
-  const collisions = findLocalizedNameCollisions(candidates);
-  if (!collisions.length) return rows;
+function normalizedConflictText(value: string): string {
+  return value.normalize("NFKC").trim().replace(/\s+/gu, " ");
+}
 
-  const sourcesByText = new Map(collisions.map(collision => [collision.text.trim(), collision.sourceNames]));
+function markConflicts(rows: NameReviewRow[]): NameReviewRow[] {
+  const candidateRows = rows.flatMap(row =>
+    row.candidate ? [{ row, text: normalizedConflictText(row.candidate.name.text) }] : []
+  );
+  if (!candidateRows.length) return rows;
+
+  const style = resolveChineseNameStyle(options.map.localization.nameStyle);
+  const byTypeAndText = new Map<string, typeof candidateRows>();
+  const byTypeAndStem = new Map<string, typeof candidateRows>();
+  const byText = new Map<string, typeof candidateRows>();
+  const byTypeAndSource = new Map<string, typeof candidateRows>();
+  for (const candidate of candidateRows) {
+    const typeKey = `${candidate.row.type}\u0000${candidate.text}`;
+    byTypeAndText.set(typeKey, [...(byTypeAndText.get(typeKey) ?? []), candidate]);
+    const stem =
+      candidate.row.type === "lore" ? undefined : getChineseNameStem(candidate.text, candidate.row.type, style);
+    if (stem) {
+      const stemKey = `${candidate.row.type}\u0000${stem}`;
+      byTypeAndStem.set(stemKey, [...(byTypeAndStem.get(stemKey) ?? []), candidate]);
+    }
+    byText.set(candidate.text, [...(byText.get(candidate.text) ?? []), candidate]);
+    const source = candidate.row.sourceLabel.trim();
+    if (source) {
+      const sourceKey = `${candidate.row.type}\u0000${source}`;
+      byTypeAndSource.set(sourceKey, [...(byTypeAndSource.get(sourceKey) ?? []), candidate]);
+    }
+  }
+
+  const hardKeys = new Set<string>();
+  const softKeys = new Set<string>();
+  const relatedKeys = new Map<string, Set<string>>();
+  const sourcesByKey = new Map<string, Set<string>>();
+
+  const includeGroup = (group: typeof candidateRows, severity: ChineseNameConflictSeverity) => {
+    const keys = new Set(group.map(candidate => candidate.row.key));
+    for (const candidate of group) {
+      const related = relatedKeys.get(candidate.row.key) ?? new Set<string>();
+      for (const key of keys) related.add(key);
+      relatedKeys.set(candidate.row.key, related);
+      const sources = sourcesByKey.get(candidate.row.key) ?? new Set<string>();
+      for (const source of group) {
+        if (source.row.sourceLabel) sources.add(source.row.sourceLabel);
+      }
+      sourcesByKey.set(candidate.row.key, sources);
+      if (severity === "hard") hardKeys.add(candidate.row.key);
+      else if (!hardKeys.has(candidate.row.key)) softKeys.add(candidate.row.key);
+    }
+  };
+
+  for (const group of byTypeAndText.values()) {
+    if (group.length > 1) includeGroup(group, "hard");
+  }
+  for (const group of byTypeAndStem.values()) {
+    if (group.length > 1) includeGroup(group, "hard");
+  }
+  for (const group of byText.values()) {
+    if (new Set(group.map(candidate => candidate.row.type)).size > 1) includeGroup(group, "soft");
+  }
+  for (const group of byTypeAndSource.values()) {
+    if (group.length > 1) includeGroup(group, "soft");
+  }
+
   return rows.map(row => {
-    const sources = row.candidate ? sourcesByText.get(row.candidate.name.text.trim()) : undefined;
-    return sources ? { ...row, conflictSources: sources, isConflict: true } : row;
+    const severity = hardKeys.has(row.key) ? "hard" : softKeys.has(row.key) ? "soft" : undefined;
+    if (!severity) return row;
+    return {
+      ...row,
+      conflictSources: [...(sourcesByKey.get(row.key) ?? [])].sort(),
+      conflictKeys: [...(relatedKeys.get(row.key) ?? [])].sort(),
+      conflictSeverity: severity,
+      isConflict: true
+    };
   });
 }
 
@@ -397,16 +517,41 @@ export class NameReviewStore {
     return this.restorePendingBatch();
   }
 
+  private allocateRows(targets: readonly NameReviewRow[], rows: readonly NameReviewRow[]): Map<string, LocalizedName> {
+    const targetKeys = new Set(targets.map(row => row.key));
+    const requests = targets.flatMap(row => {
+      const source = suggestionSource(row.sourceFields, row.context);
+      return source
+        ? [
+            {
+              source,
+              entityType: row.type,
+              entityKey: row.key
+            } as const
+          ]
+        : [];
+    });
+    const result = allocateChineseNames(requests, {
+      reservations: rows.flatMap(row =>
+        !targetKeys.has(row.key) && row.candidate
+          ? [{ entityType: row.type, entityKey: row.key, text: row.candidate.name.text }]
+          : []
+      ),
+      style: resolveChineseNameStyle(options.map.localization.nameStyle)
+    });
+    return new Map(result.allocations.map(allocation => [allocation.entityKey, allocation.localizedName]));
+  }
+
   generateMissing(rows = buildRows()): NameReviewBatchResult {
     const targets = rows.filter(row => !row.hasLocalizedName && row.canRegenerate);
     if (!targets.length) return { changed: 0, skipped: rows.length, skippedLong: 0 };
 
     this.snapshot(targets);
+    const suggestions = this.allocateRows(targets, rows);
     let changed = 0;
     for (const row of targets) {
       const entity = reviewEntityOfRow(row);
-      const source = suggestionSource(row.sourceFields);
-      const suggestion = source ? suggestChineseName(source, generationOptions(row)) : undefined;
+      const suggestion = suggestions.get(row.key);
       if (!entity || !suggestion) continue;
       writeLocalizedNames(entity, {
         ...rawLocalizedNames(entity),
@@ -422,11 +567,31 @@ export class NameReviewStore {
     if (!targets.length) return { changed: 0, skipped: rows.length, skippedLong: 0 };
 
     this.snapshot(targets);
+    const suggestions = this.allocateRows(targets, rows);
     let changed = 0;
     for (const row of targets) {
       const entity = reviewEntityOfRow(row);
-      const source = suggestionSource(row.sourceFields);
-      const suggestion = source ? suggestChineseName(source, generationOptions(row)) : undefined;
+      const suggestion = suggestions.get(row.key);
+      if (!entity || !suggestion) continue;
+      writeLocalizedNames(entity, {
+        ...rawLocalizedNames(entity),
+        zhPreview: candidateWithCurrentSource(suggestion, row.sourceFields, "preview", "transliteration")
+      });
+      changed++;
+    }
+    return { changed, skipped: rows.length - changed, skippedLong: 0 };
+  }
+
+  regenerateStylePreviews(rows = buildRows()): NameReviewBatchResult {
+    const targets = rows.filter(row => row.candidate?.slot === "zhPreview" && row.canRegenerate);
+    if (!targets.length) return { changed: 0, skipped: rows.length, skippedLong: 0 };
+
+    this.snapshot(targets);
+    const suggestions = this.allocateRows(targets, rows);
+    let changed = 0;
+    for (const row of targets) {
+      const entity = reviewEntityOfRow(row);
+      const suggestion = suggestions.get(row.key);
       if (!entity || !suggestion) continue;
       writeLocalizedNames(entity, {
         ...rawLocalizedNames(entity),
@@ -441,7 +606,15 @@ export class NameReviewStore {
     rows = buildRows(),
     { forceLongNames = false }: { forceLongNames?: boolean } = {}
   ): NameReviewBatchResult {
-    const previews = rows.filter(row => row.candidate?.status === "preview" && !row.isConflict && !row.isStale);
+    const requestedKeys = new Set(rows.map(row => row.key));
+    const currentRows = buildRows();
+    const previews = currentRows.filter(
+      row =>
+        requestedKeys.has(row.key) &&
+        row.candidate?.status === "preview" &&
+        row.conflictSeverity !== "hard" &&
+        !row.isStale
+    );
     const targets = forceLongNames ? previews : previews.filter(row => !row.length.overHard);
     const skippedLong = previews.length - targets.length;
     if (!targets.length) return { changed: 0, skipped: rows.length, skippedLong };
@@ -462,13 +635,15 @@ export class NameReviewStore {
   }
 
   accept(row: NameReviewRow, { forceLongNames = false }: { forceLongNames?: boolean } = {}): boolean {
-    const entity = reviewEntityOfRow(row);
-    const candidate = row.candidate;
+    const currentRow = buildRows().find(candidate => candidate.key === row.key);
+    const entity = currentRow ? reviewEntityOfRow(currentRow) : undefined;
+    const candidate = currentRow?.candidate;
     if (!entity || !candidate || candidate.status === "stale") return false;
-    if (row.length.overHard && !forceLongNames) return false;
+    if (currentRow.isConflict && currentRow.conflictSeverity !== "soft") return false;
+    if (currentRow.length.overHard && !forceLongNames) return false;
 
     const raw = rawLocalizedNames(entity);
-    raw.zh = candidateWithCurrentSource(candidate.name, row.sourceFields, "confirmed");
+    raw.zh = candidateWithCurrentSource(candidate.name, currentRow.sourceFields, "confirmed");
     if (candidate.slot === "zhPreview") delete raw.zhPreview;
     writeLocalizedNames(entity, raw);
     this.pendingBatch = undefined;
@@ -484,7 +659,7 @@ export class NameReviewStore {
 
   regenerate(row: NameReviewRow): boolean {
     const entity = reviewEntityOfRow(row);
-    const source = suggestionSource(row.sourceFields);
+    const source = suggestionSource(row.sourceFields, row.context);
     if (!entity || !source) return false;
     const suggestion = suggestChineseName(source, generationOptions(row));
     writeLocalizedNames(entity, {

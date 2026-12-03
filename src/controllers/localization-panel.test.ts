@@ -23,6 +23,7 @@ import { LocalizationPanel } from "./localization-panel";
 
 beforeEach(() => {
   document.body.innerHTML = '<div id="dialogs"></div><svg id="viewbox"></svg>';
+  document.documentElement.dataset.uiVariant = "refined";
   document.head.querySelector("#localizationPanelStyles")?.remove();
   globalThis.options = {
     map: {
@@ -109,6 +110,27 @@ describe("deep localization panel", () => {
     expect(mocks.drawLabels).not.toHaveBeenCalled();
   });
 
+  it("groups current styles under classic and keeps other naming styles empty", () => {
+    LocalizationPanel.open();
+    const category = document.getElementById("localizationNameStyleCategory") as HTMLSelectElement;
+    let style = document.getElementById("localizationNameStyle") as HTMLSelectElement;
+
+    expect(category.options).toHaveLength(2);
+    expect(category.value).toBe("classic");
+    expect(style.options).toHaveLength(8);
+
+    category.value = "other";
+    category.dispatchEvent(new Event("change", { bubbles: true }));
+    const refreshedCategory = document.getElementById("localizationNameStyleCategory") as HTMLSelectElement;
+    style = document.getElementById("localizationNameStyle") as HTMLSelectElement;
+
+    expect(refreshedCategory.value).toBe("other");
+    expect(style.disabled).toBe(true);
+    expect(style.options).toHaveLength(1);
+    expect(style.options[0].value).toBe("");
+    expect(options.map.localization.nameStyle).toBe("western-medieval");
+  });
+
   it("generates missing names through the review store and offers batch undo", () => {
     LocalizationPanel.open();
     (document.getElementById("localizationGenerateMissing") as HTMLButtonElement).click();
@@ -141,6 +163,35 @@ describe("deep localization panel", () => {
     row!.click();
     expect(main?.querySelector(".localization-review")?.getAttribute("data-key")).toBe(row!.dataset.key);
     expect(row!.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("renders the classic flat table with the current naming controls and safe row actions", () => {
+    document.documentElement.dataset.uiVariant = "classic";
+    LocalizationPanel.open();
+    const panel = document.getElementById("localizationPanel")!;
+    const row = panel.querySelector<HTMLElement>(".localization-row");
+
+    expect(panel.classList.contains("layout-classic")).toBe(true);
+    expect(panel.querySelector(".localization-summary")).toBeNull();
+    expect(panel.querySelector(".localization-review")).toBeNull();
+    expect(panel.querySelector(".localization-stats")).not.toBeNull();
+    expect(panel.querySelector(".localization-actions")).not.toBeNull();
+    expect(panel.querySelectorAll(".localization-row .localization-actions button")).toHaveLength(4);
+    expect(document.getElementById("localizationNameStyleCategory")).not.toBeNull();
+    expect(row).not.toBeNull();
+  });
+
+  it("switches an open panel between classic and refined shells", () => {
+    LocalizationPanel.open();
+    expect(document.getElementById("localizationPanel")?.classList.contains("layout-refined")).toBe(true);
+
+    document.documentElement.dataset.uiVariant = "classic";
+    window.dispatchEvent(new CustomEvent("ui:variant-changed", { detail: "classic" }));
+    expect(document.getElementById("localizationPanel")?.classList.contains("layout-classic")).toBe(true);
+
+    document.documentElement.dataset.uiVariant = "refined";
+    window.dispatchEvent(new CustomEvent("ui:variant-changed", { detail: "refined" }));
+    expect(document.getElementById("localizationPanel")?.classList.contains("layout-refined")).toBe(true);
   });
 
   it("redraws an active 3D view after a font change", () => {

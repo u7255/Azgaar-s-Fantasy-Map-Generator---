@@ -1,9 +1,14 @@
 import { Controllers } from "@/controllers";
 import { NovelGazetteer } from "@/controllers/novel-gazetteer";
 import {
-  CHINESE_NAME_STYLES,
+  CHINESE_NAME_STYLE_CATEGORIES,
+  CHINESE_NAME_STYLE_CATEGORY_LABELS,
+  type ChineseNameStyleCategory,
   DEFAULT_CHINESE_NAME_STYLE_ID,
-  isChineseNameStyleId
+  getChineseNameStylesByCategory,
+  isChineseNameStyleCategory,
+  isChineseNameStyleId,
+  resolveChineseNameStyle
 } from "@/model/localization/chinese-name-styles";
 import { LOCALIZED_NAME_DISPLAY_MODES, type LocalizedNameDisplayMode } from "@/model/localization/localized-names";
 import { CHINESE_MAP_FONTS, isChineseMapFontId } from "@/model/localization/map-fonts";
@@ -29,6 +34,207 @@ const PAGE_SIZE = 50;
 
 const FILTERS = ["all", "stale", "conflict", "missing", "long"] as const;
 type ReviewFilter = (typeof FILTERS)[number];
+
+const CLASSIC_LOCALIZATION_STYLE = /* css */ `
+  #localizationPanel.layout-classic {
+    display: block;
+    height: auto;
+    min-height: 0;
+    font: 0.95em/1.35 var(--sans-serif);
+  }
+  #localizationPanel.layout-classic .localization-toolbar {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55em;
+    align-items: end;
+    padding-bottom: 0;
+  }
+  #localizationPanel.layout-classic .localization-control {
+    gap: 0.2em;
+  }
+  #localizationPanel.layout-classic .localization-control > span {
+    font-size: 0.78em;
+    font-weight: 700;
+    line-height: normal;
+  }
+  #localizationPanel.layout-classic select {
+    min-height: 0;
+    padding: 0.28em 0.3em;
+    font-size: 1em;
+    font-weight: 400;
+  }
+  #localizationPanel.layout-classic .localization-stats {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35em;
+    margin: 0.9em 0 0.7em;
+    padding: 0;
+    overflow: visible;
+  }
+  #localizationPanel.layout-classic .localization-stat {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.1em;
+    min-height: 0;
+    padding: 0.4em 0.5em;
+  }
+  #localizationPanel.layout-classic .localization-stat strong {
+    min-width: 0;
+    font-size: 1.2em;
+    text-align: left;
+  }
+  #localizationPanel.layout-classic .localization-stat span {
+    overflow: hidden;
+    font-size: 0.72em;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #localizationPanel.layout-classic .localization-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    margin: 0 0 0.55em;
+    border-top: 0;
+  }
+  #localizationPanel.layout-classic .localization-actions button {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0.35em 0.65em;
+    border: 1px solid #b9b4c3;
+    background: #f7f6f9;
+    box-shadow: none;
+    color: #3e3948;
+    font-size: 1em;
+    font-weight: 400;
+    line-height: normal;
+    text-align: center;
+  }
+  #localizationPanel.layout-classic .localization-actions button:nth-of-type(-n + 3) {
+    background: #f7f6f9;
+    box-shadow: none;
+    color: #3e3948;
+    font-weight: 400;
+  }
+  #localizationPanel.layout-classic .localization-actions button:hover:not(:disabled) {
+    background: #ebe8f1;
+  }
+  #localizationPanel.layout-classic .localization-force {
+    display: inline-flex;
+    height: auto;
+    min-height: 0;
+    gap: 0.3em;
+    padding: 0.25em 0.45em;
+    border: 1px solid var(--localization-line);
+    background: color-mix(in srgb, var(--bg-light) 82%, white);
+    font-size: 0.78em;
+  }
+  #localizationPanel.layout-classic #${STATUS_ID} {
+    margin-bottom: 0.45em;
+    font-size: 0.78em;
+  }
+  #localizationPanel.layout-classic .localization-table-shell {
+    border: 0;
+  }
+  #localizationPanel.layout-classic .localization-table-head,
+  #localizationPanel.layout-classic .localization-row {
+    grid-template-columns:
+      minmax(7em, 1.1fr)
+      minmax(6.5em, 0.85fr)
+      minmax(8em, 1.3fr)
+      minmax(8em, 1.3fr)
+      minmax(8em, 1.3fr)
+      minmax(7.5em, auto);
+    gap: 0.5em;
+    min-width: 0;
+  }
+  #localizationPanel.layout-classic .localization-table-head {
+    padding: 0.3em 0.5em;
+    font-size: 0.72em;
+    text-transform: uppercase;
+  }
+  #localizationPanel.layout-classic .localization-table-body {
+    max-height: min(28em, 52vh);
+    overflow: auto;
+  }
+  #localizationPanel.layout-classic .localization-row {
+    padding: 0.45em 0.5em;
+    cursor: default;
+  }
+  #localizationPanel.layout-classic .localization-row:hover {
+    background: transparent;
+  }
+  #localizationPanel.layout-classic .localization-kind-name {
+    font-size: 1em;
+  }
+  #localizationPanel.layout-classic .localization-value,
+  #localizationPanel.layout-classic .localization-source {
+    font-size: 0.88em;
+    font-weight: 400;
+  }
+  #localizationPanel.layout-classic .localization-key,
+  #localizationPanel.layout-classic .localization-length,
+  #localizationPanel.layout-classic .localization-badge {
+    font-size: 0.72em;
+  }
+  #localizationPanel.layout-classic .localization-row .localization-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 0.15em;
+    margin: 0;
+  }
+  #localizationPanel.layout-classic .localization-row .localization-actions button {
+    padding: 0.2em 0.35em;
+  }
+  #localizationPanel.layout-classic .localization-pagination {
+    padding: 0.55em 0 0.2em;
+    font-size: 0.78em;
+  }
+  @media (max-width: 720px) {
+    #localizationPanel.layout-classic .localization-toolbar {
+      grid-template-columns: 1fr;
+    }
+    #localizationPanel.layout-classic .localization-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #localizationPanel.layout-classic .localization-table-head {
+      display: none;
+    }
+    #localizationPanel.layout-classic .localization-row {
+      grid-template-columns: 1fr;
+      gap: 0.35em;
+      padding: 0.6em 0;
+    }
+    #localizationPanel.layout-classic .localization-cell::before {
+      content: attr(data-label) ": ";
+      flex: 0 0 7.8em;
+      color: #777184;
+      font-size: 0.72em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    #localizationPanel.layout-classic .localization-kind {
+      display: flex;
+      align-items: baseline;
+    }
+    #localizationPanel.layout-classic .localization-kind::before {
+      content: attr(data-label) ": ";
+    }
+    #localizationPanel.layout-classic .localization-row .localization-actions {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 480px) {
+    #localizationPanel.layout-classic .localization-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #localizationPanel.layout-classic .localization-cell::before {
+      flex-basis: 6.5em;
+    }
+  }
+`;
 
 const FONT_LABELS: Record<string, string> = {
   "song-ke": t("Song Seal"),
@@ -131,7 +337,9 @@ function renderReview(row: NameReviewRow | undefined): string {
   if (!row) return `<div class="localization-review is-empty">${t("No names match this filter.")}</div>`;
 
   const status = statusLabel(row);
-  const canAccept = Boolean(row.candidate && row.candidate.status === "preview");
+  const canAccept = Boolean(
+    row.candidate && row.candidate.status === "preview" && row.conflictSeverity !== "hard" && !row.isStale
+  );
   const canClear = row.hasLocalizedName;
   const length = row.hasLocalizedName ? `${row.length.charCount}/${row.length.hardMax}` : "—";
 
@@ -181,11 +389,14 @@ function refreshMap(): void {
 function renderPanel(
   filter: ReviewFilter,
   page: number,
+  nameStyleCategory: ChineseNameStyleCategory,
   message = "",
   forceLongNames = false,
   selectedKey?: string
 ): { page: number; totalPages: number; selectedKey?: string } {
   const root = ensureEl(PANEL_ID);
+  root.classList.remove("layout-classic");
+  root.classList.add("layout-refined");
   const rows = nameReview.rows();
   const stats = nameReview.stats(rows);
   const visibleRows = filterNameReviewRows(rows, filter);
@@ -196,6 +407,10 @@ function renderPanel(
   const mode = getSelectedMode();
   const mapFont = options.map.localization.mapFont;
   const nameStyle = getSelectedNameStyle();
+  const categoryStyles = getChineseNameStylesByCategory(nameStyleCategory);
+  const activeStyleInCategory = categoryStyles.some(style => style.id === nameStyle);
+  const emptyCategory = categoryStyles.length === 0;
+  const categoryPlaceholder = emptyCategory ? t("No other naming styles yet") : t("Select a naming style");
 
   root.innerHTML = /* html */ `
     <div class="localization-toolbar">
@@ -218,12 +433,24 @@ function renderPanel(
         </select>
       </label>
       <label class="localization-control">
-        <span>${t("Name style")}</span>
-        <select id="localizationNameStyle">
-          ${CHINESE_NAME_STYLES.map(
-            style =>
-              `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(t(style.label))}</option>`
+        <span>${t("Name style category")}</span>
+        <select id="localizationNameStyleCategory">
+          ${CHINESE_NAME_STYLE_CATEGORIES.map(
+            category =>
+              `<option value="${category}" ${category === nameStyleCategory ? "selected" : ""}>${escapeHtml(t(CHINESE_NAME_STYLE_CATEGORY_LABELS[category]))}</option>`
           ).join("")}
+        </select>
+      </label>
+      <label class="localization-control">
+        <span>${t("Name style")}</span>
+        <select id="localizationNameStyle" ${emptyCategory ? "disabled" : ""}>
+          ${activeStyleInCategory ? "" : `<option value="" selected disabled>${escapeHtml(categoryPlaceholder)}</option>`}
+          ${categoryStyles
+            .map(
+              style =>
+                `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(t(style.label))}</option>`
+            )
+            .join("")}
         </select>
       </label>
       <label class="localization-control">
@@ -266,6 +493,168 @@ function renderPanel(
     </div>
   `;
   return { page: currentPage, totalPages, selectedKey: selectedRow?.key };
+}
+
+function renderClassicRow(row: NameReviewRow): string {
+  const suggestion = row.candidateText || "—";
+  const status = statusLabel(row);
+  const source = row.originalText || "—";
+  const current = row.currentText || "—";
+  const canAccept = Boolean(
+    row.candidate && row.candidate.status === "preview" && row.conflictSeverity !== "hard" && !row.isStale
+  );
+  const canClear = row.hasLocalizedName;
+  const length = row.hasLocalizedName
+    ? `<span class="localization-length ${row.length.overHard ? "is-hard" : row.length.overSoft ? "is-soft" : ""}">${row.length.charCount}/${row.length.hardMax}</span>`
+    : "";
+  const conflict = row.isConflict
+    ? `<span class="localization-row-note">${escapeHtml(t("Shared with {{sources}}", { sources: row.conflictSources.join(", ") }))}</span>`
+    : "";
+
+  return /* html */ `
+    <div class="localization-row ${row.isStale ? "is-stale" : ""} ${row.isConflict ? "is-conflict" : ""}" data-key="${escapeHtml(row.key)}">
+      <div class="localization-cell localization-kind" data-label="${t("Kind")}">
+        <span class="localization-kind-name">${escapeHtml(row.kind)}</span>
+        <span class="localization-key">${escapeHtml(row.key)}</span>
+      </div>
+      <div class="localization-cell" data-label="${t("Status")}">
+        <span class="localization-badge localization-badge-${row.isConflict ? "conflict" : row.isStale ? "stale" : row.isOverlong ? "long" : row.candidate?.status || "empty"}">${escapeHtml(status)}</span>
+        ${conflict}
+      </div>
+      <div class="localization-cell" data-label="${t("Current display")}">
+        <span class="localization-value">${escapeHtml(current)}</span>
+      </div>
+      <div class="localization-cell" data-label="${t("Original")}">
+        <span class="localization-source">${escapeHtml(source)}</span>
+      </div>
+      <div class="localization-cell" data-label="${t("Suggestion")}">
+        <span class="localization-value">${escapeHtml(suggestion)}</span>
+        ${length}
+      </div>
+      <div class="localization-cell localization-actions" data-label="${t("Actions")}">
+        <button type="button" class="icon-check-empty sideButton" data-action="accept" data-key="${escapeHtml(row.key)}" data-tip="${t("Accept")}" aria-label="${t("Accept")}" ${canAccept ? "" : "disabled"}></button>
+        <button type="button" class="icon-pencil sideButton" data-action="edit" data-key="${escapeHtml(row.key)}" data-tip="${t("Edit")}" aria-label="${t("Edit")}"></button>
+        <button type="button" class="icon-cw sideButton" data-action="regenerate" data-key="${escapeHtml(row.key)}" data-tip="${t("Regenerate")}" aria-label="${t("Regenerate")}" ${row.canRegenerate ? "" : "disabled"}></button>
+        <button type="button" class="icon-trash-empty sideButton" data-action="clear" data-key="${escapeHtml(row.key)}" data-tip="${t("Clear")}" aria-label="${t("Clear")}" ${canClear ? "" : "disabled"}></button>
+      </div>
+    </div>
+  `;
+}
+
+function renderClassicTable(rows: NameReviewRow[]): string {
+  if (!rows.length) return `<div class="localization-empty">${t("No names match this filter.")}</div>`;
+  return /* html */ `
+    <div class="localization-table-shell">
+      <div class="localization-table-head" aria-hidden="true">
+        <span>${t("Kind")}</span>
+        <span>${t("Status")}</span>
+        <span>${t("Current display")}</span>
+        <span>${t("Original")}</span>
+        <span>${t("Suggestion")}</span>
+        <span>${t("Actions")}</span>
+      </div>
+      <div class="localization-table-body">${rows.map(renderClassicRow).join("")}</div>
+    </div>
+  `;
+}
+
+function renderClassicPanel(
+  filter: ReviewFilter,
+  page: number,
+  nameStyleCategory: ChineseNameStyleCategory,
+  message = "",
+  forceLongNames = false
+): { page: number; totalPages: number } {
+  const root = ensureEl(PANEL_ID);
+  const rows = nameReview.rows();
+  const stats = nameReview.stats(rows);
+  const visibleRows = filterNameReviewRows(rows, filter);
+  const totalPages = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const pageRows = visibleRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const mode = getSelectedMode();
+  const mapFont = options.map.localization.mapFont;
+  const nameStyle = getSelectedNameStyle();
+  const categoryStyles = getChineseNameStylesByCategory(nameStyleCategory);
+  const activeStyleInCategory = categoryStyles.some(style => style.id === nameStyle);
+  const emptyCategory = categoryStyles.length === 0;
+  const categoryPlaceholder = emptyCategory ? t("No other naming styles yet") : t("Select a naming style");
+
+  root.classList.remove("layout-refined");
+  root.classList.add("layout-classic");
+  root.innerHTML = /* html */ `
+    <div class="localization-toolbar">
+      <label class="localization-control">
+        <span>${t("Display mode")}</span>
+        <select id="localizationDisplayMode">
+          ${LOCALIZED_NAME_DISPLAY_MODES.map(
+            value =>
+              `<option value="${value}" ${value === mode ? "selected" : ""}>${escapeHtml(displayModeLabel(value))}</option>`
+          ).join("")}
+        </select>
+      </label>
+      <label class="localization-control">
+        <span>${t("Map font")}</span>
+        <select id="localizationMapFont">
+          ${CHINESE_MAP_FONTS.map(
+            font =>
+              `<option value="${font.id}" ${font.id === mapFont ? "selected" : ""}>${escapeHtml(FONT_LABELS[font.id] || font.label)}</option>`
+          ).join("")}
+        </select>
+      </label>
+      <label class="localization-control">
+        <span>${t("Name style category")}</span>
+        <select id="localizationNameStyleCategory">
+          ${CHINESE_NAME_STYLE_CATEGORIES.map(
+            category =>
+              `<option value="${category}" ${category === nameStyleCategory ? "selected" : ""}>${escapeHtml(t(CHINESE_NAME_STYLE_CATEGORY_LABELS[category]))}</option>`
+          ).join("")}
+        </select>
+      </label>
+      <label class="localization-control">
+        <span>${t("Name style")}</span>
+        <select id="localizationNameStyle" ${emptyCategory ? "disabled" : ""}>
+          ${activeStyleInCategory ? "" : `<option value="" selected disabled>${escapeHtml(categoryPlaceholder)}</option>`}
+          ${categoryStyles
+            .map(
+              style =>
+                `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(t(style.label))}</option>`
+            )
+            .join("")}
+        </select>
+      </label>
+      <label class="localization-control">
+        <span>${t("Filter")}</span>
+        <select id="localizationFilter">
+          <option value="all" ${filter === "all" ? "selected" : ""}>${t("All")}</option>
+          <option value="stale" ${filter === "stale" ? "selected" : ""}>${t("Stale")}</option>
+          <option value="conflict" ${filter === "conflict" ? "selected" : ""}>${t("Conflict")}</option>
+          <option value="missing" ${filter === "missing" ? "selected" : ""}>${t("No suggestion")}</option>
+          <option value="long" ${filter === "long" ? "selected" : ""}>${t("Long")}</option>
+        </select>
+      </label>
+    </div>
+    <div class="localization-stats">${renderStats(stats)}</div>
+    <div class="localization-actions">
+      <button type="button" id="localizationGenerateMissing">${t("Generate missing")}</button>
+      <button type="button" id="localizationRegenerateLong">${t("Regenerate long names")}</button>
+      <button type="button" id="localizationApplyPreviews">${t("Apply previews")}</button>
+      <button type="button" id="localizationUndo" ${nameReview.canUndo() ? "" : "disabled"}>${t("Undo last batch")}</button>
+      <button type="button" id="localizationGazetteer" data-tip="${t("Export a gazetteer for a novel, game or world bible")}">${t("Novel Gazetteer")}</button>
+      <label class="localization-force">
+        <input class="native" id="localizationForceLongNames" type="checkbox" ${forceLongNames ? "checked" : ""} />
+        <span>${t("Force long names")}</span>
+      </label>
+    </div>
+    <div id="${STATUS_ID}" role="status" aria-live="polite">${escapeHtml(message)}</div>
+    ${renderClassicTable(pageRows)}
+    <div class="localization-pagination">
+      <button type="button" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>${t("Previous")}</button>
+      <span>${t("Page {{page}} of {{total}}", { page: currentPage, total: totalPages })}</span>
+      <button type="button" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>${t("Next")}</button>
+    </div>
+  `;
+  return { page: currentPage, totalPages };
 }
 
 function bindStyle(): void {
@@ -765,7 +1154,7 @@ function bindStyle(): void {
         flex-basis: 6.5em;
       }
     }
-  `;
+  ${CLASSIC_LOCALIZATION_STYLE}`;
   document.head.append(style);
 }
 
@@ -773,6 +1162,7 @@ class LocalizationPanelController {
   private filter: ReviewFilter = "all";
   private page = 1;
   private forceLongNames = false;
+  private nameStyleCategory?: ChineseNameStyleCategory;
   private selectedKey?: string;
   private root?: HTMLElement;
   private abortController?: AbortController;
@@ -791,6 +1181,7 @@ class LocalizationPanelController {
     }
     this.page = 1;
     this.selectedKey = undefined;
+    this.nameStyleCategory = resolveChineseNameStyle(options.map.localization.nameStyle).category;
     this.render();
     Dialog.open(PANEL_ID, {
       title: t("Deep Localization"),
@@ -798,7 +1189,7 @@ class LocalizationPanelController {
       height: Math.max(240, Math.min(700, window.innerHeight - 40)),
       resizable: true,
       closeOnEscape: true,
-      className: "localization-dialog",
+      className: document.documentElement.dataset.uiVariant === "classic" ? "" : "localization-dialog",
       onClose: () => {
         this.abortController?.abort();
         this.abortController = undefined;
@@ -809,6 +1200,14 @@ class LocalizationPanelController {
 
   close(): void {
     Dialog.close(PANEL_ID);
+  }
+
+  refreshVariant(): void {
+    if (!this.root?.isConnected) return;
+    const classic = document.documentElement.dataset.uiVariant === "classic";
+    this.root.closest(".dialog-window")?.classList.toggle("localization-dialog", !classic);
+    this.selectedKey = undefined;
+    this.render();
   }
 
   private bindEvents(): void {
@@ -834,10 +1233,23 @@ class LocalizationPanelController {
           Options.save();
           refreshMap();
           this.render(t("Map font updated"));
+        } else if (target.id === "localizationNameStyleCategory" && isChineseNameStyleCategory(target.value)) {
+          this.nameStyleCategory = target.value;
+          this.page = 1;
+          this.selectedKey = undefined;
+          this.render(getChineseNameStylesByCategory(target.value).length ? "" : t("No other naming styles yet"));
         } else if (target.id === "localizationNameStyle" && isChineseNameStyleId(target.value)) {
           options.map.localization.nameStyle = target.value;
+          this.nameStyleCategory = resolveChineseNameStyle(target.value).category;
           Options.save();
-          this.render(t("Name style updated. Existing names were not changed."));
+          const previewCount = nameReview.rows().filter(row => row.candidate?.slot === "zhPreview").length;
+          if (previewCount) {
+            const result = nameReview.regenerateStylePreviews();
+            if (result.changed) refreshMap();
+            this.render(t("Generated {{count}} previews", { count: result.changed }));
+          } else {
+            this.render(t("Name style updated. Existing names were not changed."));
+          }
         } else if (target.id === "localizationFilter" && FILTERS.includes(target.value as ReviewFilter)) {
           this.filter = target.value as ReviewFilter;
           this.page = 1;
@@ -859,7 +1271,7 @@ class LocalizationPanelController {
           return;
         }
         const row = (event.target as Element).closest<HTMLElement>(".localization-row");
-        if (row?.dataset.key) {
+        if (row?.dataset.key && this.root?.classList.contains("layout-refined")) {
           this.selectedKey = row.dataset.key;
           this.render();
           return;
@@ -895,7 +1307,22 @@ class LocalizationPanelController {
 
   private render(message = ""): void {
     if (!this.root?.isConnected) return;
-    const result = renderPanel(this.filter, this.page, message, this.forceLongNames, this.selectedKey);
+    this.nameStyleCategory ??= resolveChineseNameStyle(options.map.localization.nameStyle).category;
+    if (document.documentElement.dataset.uiVariant === "classic") {
+      const result = renderClassicPanel(this.filter, this.page, this.nameStyleCategory, message, this.forceLongNames);
+      this.page = result.page;
+      this.selectedKey = undefined;
+      return;
+    }
+
+    const result = renderPanel(
+      this.filter,
+      this.page,
+      this.nameStyleCategory,
+      message,
+      this.forceLongNames,
+      this.selectedKey
+    );
     this.page = result.page;
     this.selectedKey = result.selectedKey;
   }
@@ -972,5 +1399,6 @@ class LocalizationPanelController {
 }
 
 window.addEventListener("map:generated", () => nameReview.discardPendingBatch());
+window.addEventListener("ui:variant-changed", () => LocalizationPanel.refreshVariant());
 
 export const LocalizationPanel = new LocalizationPanelController();

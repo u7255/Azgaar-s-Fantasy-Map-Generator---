@@ -14,7 +14,7 @@ const MAINTAINER = {
   qqGroup: "1128535442"
 };
 
-const TEMPLATE = /* html */ `
+const EDITION_TEMPLATE = /* html */ `
   <section class="editionCard">
     <div class="editionLogo">
       <img src="images/icons/icon_x512.png" alt="" loading="lazy" />
@@ -31,6 +31,9 @@ const TEMPLATE = /* html */ `
     <p><strong>QQ 交流群：</strong>${MAINTAINER.qqGroup}</p>
     <p>${t("This edition keeps the upstream MIT license and credits.")}</p>
   </section>
+`;
+
+const TEMPLATE = /* html */ `
   <div class="aboutActions">
     <button
       id="startTourButton"
@@ -159,7 +162,13 @@ const TEMPLATE = /* html */ `
   </ul>
 `;
 
-ensureEl("aboutContent").innerHTML = TEMPLATE;
+function renderAbout(): void {
+  const refined = document.documentElement.dataset.uiVariant !== "classic";
+  ensureEl("aboutContent").innerHTML = `${refined ? EDITION_TEMPLATE : ""}${TEMPLATE}`;
+  ensureEl("startTourButton").addEventListener("click", () => Services.UiTour.start());
+  ensureEl("getAppButton").addEventListener("click", () => Services.AppOffer.open());
+  ensureEl("supportersLink").addEventListener("click", showSupporters);
+}
 
 /** The list of Patreon supporters, updated by hand with each release */
 function showSupporters(): void {
@@ -174,6 +183,5 @@ function showSupporters(): void {
   });
 }
 
-ensureEl("startTourButton").addEventListener("click", () => Services.UiTour.start());
-ensureEl("getAppButton").addEventListener("click", () => Services.AppOffer.open());
-ensureEl("supportersLink").addEventListener("click", showSupporters);
+renderAbout();
+window.addEventListener("ui:variant-changed", renderAbout);
