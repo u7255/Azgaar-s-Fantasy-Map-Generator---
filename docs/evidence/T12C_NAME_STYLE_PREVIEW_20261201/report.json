@@ -1,0 +1,1138 @@
+[
+  {
+    "style": "western-medieval",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期69冲突194无建议305偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "拉姆瓦神权国",
+        "suggestion": "拉姆瓦神权国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "卡恩大公国",
+        "suggestion": "卡恩大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "塞罗拉亲王国",
+        "suggestion": "塞罗拉亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "拉米共和国",
+        "suggestion": "拉米共和国",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "多内西王国",
+        "suggestion": "多内西王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "博特斯亲王国",
+        "suggestion": "博特斯亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "梅恩特神权国",
+        "suggestion": "梅恩特神权国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "克拉奥卡公国",
+        "suggestion": "克拉奥卡公国",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "内王国",
+        "suggestion": "内王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "德赫阿哈里发国",
+        "suggestion": "德赫阿哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "贝雷蒂沙皇国",
+        "suggestion": "贝雷蒂沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "波恩塔亲王国",
+        "suggestion": "波恩塔亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "利蒂王国",
+        "suggestion": "利蒂王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "阿布克比尔卡王国",
+        "suggestion": "阿布克比尔卡王国",
+        "source": "Protectorate of Abkbirka",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "基尔大公国",
+        "suggestion": "基尔大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "拉杜加神权国",
+        "suggestion": "拉杜加神权国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "纳恩蒂亲王国",
+        "suggestion": "纳恩蒂亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "western-early-modern",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期101冲突194无建议211偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "拉姆瓦教权国",
+        "suggestion": "拉姆瓦教权国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "卡恩大公国",
+        "suggestion": "卡恩大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "塞罗拉亲王国",
+        "suggestion": "塞罗拉亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "拉米共和国",
+        "suggestion": "拉米共和国",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "多内西王国",
+        "suggestion": "多内西王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "博特斯亲王国",
+        "suggestion": "博特斯亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "梅恩特教权国",
+        "suggestion": "梅恩特教权国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "克拉奥卡公国",
+        "suggestion": "克拉奥卡公国",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "内弗拉阿王国",
+        "suggestion": "内弗拉阿王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "德赫阿哈里发国",
+        "suggestion": "德赫阿哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "贝雷蒂沙皇国",
+        "suggestion": "贝雷蒂沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "波恩塔亲王国",
+        "suggestion": "波恩塔亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "利蒂王国",
+        "suggestion": "利蒂王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "阿布克保护国",
+        "suggestion": "阿布克保护国",
+        "source": "Protectorate of Abkbirka",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "基尔大公国",
+        "suggestion": "基尔大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "拉杜加教权国",
+        "suggestion": "拉杜加教权国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "纳恩蒂亲王国",
+        "suggestion": "纳恩蒂亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "western-industrial",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期96冲突194无建议130偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "拉姆瓦教权国",
+        "suggestion": "拉姆瓦教权国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "卡恩大公国",
+        "suggestion": "卡恩大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "塞罗拉亲王国",
+        "suggestion": "塞罗拉亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "拉米共和国",
+        "suggestion": "拉米共和国",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "多内西王国",
+        "suggestion": "多内西王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "博特斯亲王国",
+        "suggestion": "博特斯亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "梅恩特教权国",
+        "suggestion": "梅恩特教权国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "克拉奥卡共和国",
+        "suggestion": "克拉奥卡共和国",
+        "source": "Divine Empire of Clauca",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "内弗拉阿王国",
+        "suggestion": "内弗拉阿王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "德赫阿哈里发国",
+        "suggestion": "德赫阿哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "贝雷蒂沙皇国",
+        "suggestion": "贝雷蒂沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "波恩塔亲王国",
+        "suggestion": "波恩塔亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "利蒂王国",
+        "suggestion": "利蒂王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "阿布克比联邦",
+        "suggestion": "阿布克比联邦",
+        "source": "Protectorate of Abkbirka",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "基尔大公国",
+        "suggestion": "基尔大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "拉杜加教权国",
+        "suggestion": "拉杜加教权国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "纳恩蒂亲王国",
+        "suggestion": "纳恩蒂亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "western-modern",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期95冲突194无建议139偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "拉姆瓦神权国",
+        "suggestion": "拉姆瓦神权国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "卡恩大公国",
+        "suggestion": "卡恩大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "塞罗拉亲王国",
+        "suggestion": "塞罗拉亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "拉米共和国",
+        "suggestion": "拉米共和国",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "多内西王国",
+        "suggestion": "多内西王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "博特斯亲王国",
+        "suggestion": "博特斯亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "梅恩特神权国",
+        "suggestion": "梅恩特神权国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "克拉奥卡帝国",
+        "suggestion": "克拉奥卡帝国",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "内弗拉阿王国",
+        "suggestion": "内弗拉阿王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "德赫阿哈里发国",
+        "suggestion": "德赫阿哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "贝雷蒂沙皇国",
+        "suggestion": "贝雷蒂沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "波恩塔亲王国",
+        "suggestion": "波恩塔亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "利蒂王国",
+        "suggestion": "利蒂王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "阿布克比共和国",
+        "suggestion": "阿布克比共和国",
+        "source": "Protectorate of Abkbirka",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "基尔大公国",
+        "suggestion": "基尔大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "拉杜加神权国",
+        "suggestion": "拉杜加神权国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "纳恩蒂亲王国",
+        "suggestion": "纳恩蒂亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "chinese-classical",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期181冲突194无建议6偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "桂阳教国",
+        "suggestion": "桂阳教国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "京兆公国",
+        "suggestion": "京兆公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "云中亲王国",
+        "suggestion": "云中亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "江都共和邦",
+        "suggestion": "江都共和邦",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "江都国",
+        "suggestion": "江都国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "长沙亲王国",
+        "suggestion": "长沙亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "敦煌教国",
+        "suggestion": "敦煌教国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "高阳邦",
+        "suggestion": "高阳邦",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "扶风国",
+        "suggestion": "扶风国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "云中哈里发国",
+        "suggestion": "云中哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "永宁沙皇国",
+        "suggestion": "永宁沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "酒泉亲王国",
+        "suggestion": "酒泉亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "清河国",
+        "suggestion": "清河国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "桂阳国",
+        "suggestion": "桂阳国",
+        "source": "Protectorate of Abkbirka",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "常山公国",
+        "suggestion": "常山公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "河东教国",
+        "suggestion": "河东教国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "京兆亲王国",
+        "suggestion": "京兆亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "chinese-early-modern",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期184冲突194无建议68偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "江宁教权国",
+        "suggestion": "江宁教权国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "凉州大公国",
+        "suggestion": "凉州大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "漳州亲王国",
+        "suggestion": "漳州亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "贵阳共和国",
+        "suggestion": "贵阳共和国",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "韶州王国",
+        "suggestion": "韶州王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "宁波亲王国",
+        "suggestion": "宁波亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "成都教权国",
+        "suggestion": "成都教权国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "荆州共和国",
+        "suggestion": "荆州共和国",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "淮安王国",
+        "suggestion": "淮安王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "扬州哈里发国",
+        "suggestion": "扬州哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "开封沙皇国",
+        "suggestion": "开封沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "兰州亲王国",
+        "suggestion": "兰州亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "荆州王国",
+        "suggestion": "荆州王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "云南保护国",
+        "suggestion": "云南保护国",
+        "source": "Protectorate of Abkbirka",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "济南大公国",
+        "suggestion": "济南大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "襄阳教权国",
+        "suggestion": "襄阳教权国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "广州亲王国",
+        "suggestion": "广州亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "chinese-modern",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期164冲突194无建议343偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "玉泉神权国",
+        "suggestion": "玉泉神权国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "新安大公国",
+        "suggestion": "新安大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "青川亲王国",
+        "suggestion": "青川亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "金阳共和国",
+        "suggestion": "金阳共和国",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "东平王国",
+        "suggestion": "东平王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "万山亲王国",
+        "suggestion": "万山亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "清源神权国",
+        "suggestion": "清源神权国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "新河国",
+        "suggestion": "新河国",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "海宁王国",
+        "suggestion": "海宁王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "新河哈里发国",
+        "suggestion": "新河哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "云岭沙皇国",
+        "suggestion": "云岭沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "安平亲王国",
+        "suggestion": "安平亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "北岭王国",
+        "suggestion": "北岭王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "安平联邦",
+        "suggestion": "安平联邦",
+        "source": "Protectorate of Abkbirka",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "云山大公国",
+        "suggestion": "云山大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "临江神权国",
+        "suggestion": "临江神权国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "丰林亲王国",
+        "suggestion": "丰林亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  },
+  {
+    "style": "mixed-chinese-slavic",
+    "errors": [],
+    "stats": "状态 1515总计0已确认1321预览0已过期123冲突194无建议118偏长 生成缺失 重新生成长名 应用预览 撤销上次批处理 小说地名志 强制使用长名",
+    "rows": [
+      {
+        "kind": "国家\n        state:1",
+        "current": "拉姆瓦教国",
+        "suggestion": "拉姆瓦教国",
+        "source": "Ramvarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:2",
+        "current": "卡恩大公国",
+        "suggestion": "卡恩大公国",
+        "source": "Grand Duchy of Kanstad",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:3",
+        "current": "塞罗拉亲王国",
+        "suggestion": "塞罗拉亲王国",
+        "source": "Principality of Seirora",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:4",
+        "current": "拉米共和邦",
+        "suggestion": "拉米共和邦",
+        "source": "Republic of Laumia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:5",
+        "current": "多内西王国",
+        "suggestion": "多内西王国",
+        "source": "Kingdom of Donecia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:6",
+        "current": "博特斯亲王国",
+        "suggestion": "博特斯亲王国",
+        "source": "Principality of Botsvogia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:7",
+        "current": "梅恩特教国",
+        "suggestion": "梅恩特教国",
+        "source": "Menteflanian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:8",
+        "current": "克拉奥卡邦",
+        "suggestion": "克拉奥卡邦",
+        "source": "Divine Empire of Clauca",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:9",
+        "current": "内弗拉阿王国",
+        "suggestion": "内弗拉阿王国",
+        "source": "Kingdom of Nefrawt",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:10",
+        "current": "德赫阿哈里发国",
+        "suggestion": "德赫阿哈里发国",
+        "source": "Dhawian Caliphate",
+        "status": "偏长"
+      },
+      {
+        "kind": "国家\n        state:11",
+        "current": "贝雷蒂沙皇国",
+        "suggestion": "贝雷蒂沙皇国",
+        "source": "Tsardom of Beretia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:12",
+        "current": "波恩塔亲王国",
+        "suggestion": "波恩塔亲王国",
+        "source": "Principality of Pontavadia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:13",
+        "current": "利蒂王国",
+        "suggestion": "利蒂王国",
+        "source": "Kingdom of Litia",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:14",
+        "current": "阿布克比公国",
+        "suggestion": "阿布克比公国",
+        "source": "Protectorate of Abkbirka",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:15",
+        "current": "基尔大公国",
+        "suggestion": "基尔大公国",
+        "source": "Grand Duchy of Kircland",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:16",
+        "current": "拉杜加教国",
+        "suggestion": "拉杜加教国",
+        "source": "Raudugarian Theocracy",
+        "status": "预览"
+      },
+      {
+        "kind": "国家\n        state:17",
+        "current": "纳恩蒂亲王国",
+        "suggestion": "纳恩蒂亲王国",
+        "source": "Principality of Nantiolia",
+        "status": "预览"
+      }
+    ],
+    "viewport": {
+      "width": 1161,
+      "height": 875
+    },
+    "panel": {
+      "clientWidth": 760,
+      "scrollWidth": 760,
+      "clientHeight": 658,
+      "scrollHeight": 658
+    },
+    "dialog": {
+      "left": 199.5,
+      "right": 961.5,
+      "top": 91.25,
+      "bottom": 783.75
+    }
+  }
+]

@@ -1,5 +1,6 @@
 import Alea from "alea";
 import { polygonArea } from "d3";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Names } from "@/model/society/names-generator";
 import { TYPED_ARRAY_MAX } from "@/utils/array-utils";
 import { clipPoly } from "@/utils/common-utils";
@@ -32,6 +33,7 @@ export interface Feature {
   flux: number;
   evaporation: number;
   name: string;
+  localizedNames?: LocalizedNames;
 
   // River related
   inlets?: number[];
@@ -328,7 +330,9 @@ class FeatureModule {
 
   /** Rename a geographical feature: an island, lake or ocean */
   rename(featureId: number, name: string): void {
-    this.living(featureId).name = requireName(name);
+    const feature = this.living(featureId);
+    feature.name = requireName(name);
+    refreshEntityLocalizedNames(feature, { name: feature.name });
   }
 
   /** Set a feature's subtype within its type: a lake's freshwater, salt, dry…, an island's continent, island or isle, an ocean's ocean, sea or gulf. Generators read it on their next run */

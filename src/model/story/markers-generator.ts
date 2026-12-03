@@ -45,6 +45,7 @@ import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import type { Burg } from "@/model/political/burgs-generator";
 import { States } from "@/model/political/states-generator";
 import { Names } from "@/model/society/names-generator";
@@ -100,6 +101,7 @@ export interface Marker {
   lock?: boolean;
   pinned?: boolean;
   name: string;
+  localizedNames?: LocalizedNames;
   note?: string;
   tags?: string[];
 }
@@ -221,6 +223,7 @@ class MarkersModule {
     const marker = pack.markers.find(m => m.i === markerId);
     if (!marker) throw new Error(`Marker ${markerId} does not exist`);
     marker.name = requireName(name);
+    refreshEntityLocalizedNames(marker, { name: marker.name });
   }
 
   /** Set a marker's icon: an emoji or an icon id */

@@ -1,6 +1,8 @@
 // Pick which entities (biomes, states, cultures, religions) something is limited to; an empty list allows all
 
+import type { EntityType } from "@/model/map-entities";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName } from "@/ui/entity-name";
 
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
@@ -21,10 +23,25 @@ const ROWS_PER_COLUMN = 20; // longer lists, such as goods, flow into up to four
 /** the entities a limitation can name: id 0 (marine, neutrals, no religion) and removed ones never */
 const choices = (items: readonly LimitationItem[]) => items.filter(item => item.i && !item.removed);
 
+function itemName(item: LimitationItem, entityType?: EntityType): string {
+  const { fullName, name: sourceName } = item;
+  const original = fullName || sourceName || "";
+  return entityType ? currentEntityName({ type: entityType, id: item.i }, original) : original;
+}
+
 /** "all" for no limitation, else the allowed names */
-export function limitationTip(allowed: readonly number[] | undefined, items: readonly LimitationItem[]): string {
+export function limitationTip(
+  allowed: readonly number[] | undefined,
+  items: readonly LimitationItem[],
+  entityType?: EntityType
+): string {
   if (!allowed?.length) return "all";
-  return allowed.map(i => items.find(item => item.i === i)?.name ?? "").join(", ");
+  return allowed
+    .map(i => {
+      const item = items.find(item => item.i === i);
+      return item ? itemName(item, entityType) : "";
+    })
+    .join(", ");
 }
 
 export function pickLimitation({
@@ -34,7 +51,8 @@ export function pickLimitation({
   allowed,
   onApply,
   exact = false,
-  badge
+  badge,
+  entityType
 }: {
   title: string;
   heading: string;
@@ -43,13 +61,14 @@ export function pickLimitation({
   onApply: (allowed: number[]) => void; // empty when every entity is checked
   exact?: boolean; // a selection, not a limitation: exactly the allowed are checked, and none is a valid choice
   badge?: (item: LimitationItem) => string; // markup drawn before the name instead of the color dot
+  entityType?: EntityType;
 }): void {
   const entries = choices(items);
   const rows = entries.map(
     item => /* html */ `<div style="break-inside: avoid; display: flex; align-items: center; gap: .2em">
       ${badge ? badge(item) : `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>`}
       <input data-i="${item.i}" id="limitation${item.i}" type="checkbox" class="checkbox" ${allowed?.includes(item.i) || (!exact && !allowed?.length) ? "checked" : ""}>
-      <label for="limitation${item.i}" class="checkbox-label">${escapeHtml(item.fullName || item.name)}</label>
+      <label for="limitation${item.i}" class="checkbox-label">${escapeHtml(itemName(item, entityType))}</label>
     </div>`
   );
   const columns = Math.min(4, Math.ceil(entries.length / ROWS_PER_COLUMN));

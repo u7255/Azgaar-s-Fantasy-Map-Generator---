@@ -39,7 +39,12 @@ test.describe("canvas size", () => {
     expect(generated.width).toBe(1000);
 
     await page.setViewportSize({ width: 1400, height: 800 });
-    await page.waitForTimeout(500);
+    await expect
+      .poll(async () => {
+        const view = await readView(page);
+        return `${view.svgWidth}x${view.svgHeight}`;
+      })
+      .toBe("1400x800");
 
     const afterResize = await readView(page);
 

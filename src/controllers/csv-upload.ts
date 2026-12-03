@@ -80,7 +80,8 @@ async function update(
     table.rows.forEach((cells, index) => {
       const id = ids[index];
       const entity = options.find(+id)!;
-      const name = String(entity.name ?? "");
+      const { name: entityName } = entity;
+      const name = String(entityName ?? "");
       const get = (column: string) => cells[column]?.trim() ?? "";
       const record = (column: string, before: unknown, after: unknown, reason?: string) =>
         outcomes.push({ id, name, column, before: String(before ?? ""), after: String(after ?? ""), reason });

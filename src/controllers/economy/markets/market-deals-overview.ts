@@ -27,6 +27,7 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -58,7 +59,14 @@ const tips = tradeColumnTips();
 const marketIncomeTip = sentences(t("Market revenue"), t("Positive when the market sells, negative when it buys"));
 const columns: EditorColumn<MarketDealRow>[] = [
   { key: "icon", width: "2em", permanent: true },
-  { key: "good", label: t("Good"), width: "6.8em", permanent: true, sortBy: row => row.good.name, sortType: "alpha" },
+  {
+    key: "good",
+    label: t("Good"),
+    width: "6.8em",
+    permanent: true,
+    sortBy: row => currentEntityName({ type: "good", id: row.good.i }, row.good.name),
+    sortType: "alpha"
+  },
   {
     key: "side",
     label: t("Type"),
@@ -222,7 +230,7 @@ function getMarketDealRow(deal: Deal): MarketDealRow | null {
     deal,
     good,
     side,
-    burg: pack.burgs[burgId]?.name ?? "",
+    burg: currentEntityName({ type: "burg", id: burgId }, pack.burgs[burgId]?.name),
     units,
     net: split.goodsPrice,
     carriage: split.carriage,
@@ -260,6 +268,7 @@ function renderDealLine(row: MarketDealRow): string {
   const context = getTradeContext(burgId, marketId, goodId, kind, dealCarriage, dealTariff);
   const { isImport } = context;
   const cellTips = tradeCellTips({ good, units, net, carriage, tax, tariff, formula, ...context });
+  const goodName = currentEntityName({ type: "good", id: good.i }, good.name);
   const isSale = side === "sell";
   const isOrder = kind === DEAL_KINDS.order;
   const sideTip = isOrder
@@ -269,11 +278,11 @@ function renderDealLine(row: MarketDealRow): string {
       : t("The market buys the goods from the burg");
   const badge = isOrder ? t("State") : isSale ? t("Sell") : t("Buy");
 
-  return /* html */ `<div class="states marketDeal" data-burg-id="${burgId}" data-good="${escapeHtml(good.name)}" data-side="${side}" data-burg="${escapeHtml(burg)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
+  return /* html */ `<div class="states marketDeal" data-burg-id="${burgId}" data-good="${escapeHtml(goodName)}" data-side="${side}" data-burg="${escapeHtml(burg)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
       <svg data-col="icon" data-tip="${t("Good icon")}" width="1.3em" height="1.3em" class="goodIcon">
         ${goodBadge(good)}
       </svg>
-      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
+      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodName)}</div>
       <div data-col="side" data-tip="${sideTip}"><span class="marketBadge ${isSale ? "positive" : "negative"}">${badge.toUpperCase()}</span></div>
       <div data-col="burg" class="marketDealBurg pointer" data-tip="${t("Click to zoom")}">${escapeHtml(burg)}</div>
       <div data-col="units" data-tip="${cellTips.units}">${rn(units, 2)}</div>
@@ -343,7 +352,7 @@ function downloadDealsCsv(): void {
     return [
       [
         ids.get(deal),
-        good.name,
+        currentEntityName({ type: "good", id: good.i }, good.name),
         side,
         burg,
         rn(units, 2),

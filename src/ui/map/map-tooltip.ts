@@ -140,7 +140,7 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
     const population = si(
       (burg.population || 0) * options.map.units.population.scale * options.map.units.population.urbanization.rate
     );
-    const values = { burg: burg.name, group: burg.group, population };
+    const values = { burg: MapEntities.getName({ type: "burg", id: burg.i }), group: burg.group, population };
     const name = burg.port ? t("{{burg}} {{group}} port", values) : t("{{burg}} {{group}}", values);
     return withHint(sentences(name, `${t("Population")}: ${population}`));
   }
@@ -148,8 +148,10 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
   const labelElement = target.closest<SVGElement>("#labels [data-label-type]");
   if (labelElement) return withHint(escapeHtml(getLabelText(labelElement)));
 
-  if (group === "armies")
-    return withHint(escapeHtml((parent as SVGElement & { dataset: DOMStringMap }).dataset.name ?? ""));
+  if (group === "armies") {
+    const ref = MapEntities.resolveTarget(target);
+    return withHint(escapeHtml(ref ? MapEntities.getName(ref) : (parent.dataset.name ?? "")));
+  }
 
   if (group === "emblems" && target.tagName === "use") return getEmblemTip(target, parent, event);
 
@@ -182,7 +184,7 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
 
   if (group === "lakes" && pack.cells.h[cellId] < 20) {
     const lake = pack.features[Number(target.dataset.f)];
-    const name = lake?.name ? [escapeHtml(lake.name)] : [];
+    const name = lake?.name ? [escapeHtml(MapEntities.getName({ type: "feature", id: lake.i }))] : [];
     const subtype = lake?.subtype || "lake";
     return withHint(sentences(...name, FEATURE_SUBTYPE_LABELS[subtype] ?? subtype));
   }
@@ -190,7 +192,7 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
   if (group === "zones") {
     const zoneId = Number(path[path.length - 8].dataset.id);
     const zone = pack.zones.find(zone => zone.i === zoneId);
-    return zone?.name;
+    return zone ? MapEntities.getName({ type: "zone", id: zone.i }) : undefined;
   }
 
   if (group === "journeys") {
@@ -199,7 +201,7 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
       const journey = pack.journeys?.find(j => j.i === +match[1]);
       const segment = journey?.segments?.find(s => s.i === +match[2]);
       if (journey && segment) {
-        const name = escapeHtml(`${journey.name}: ${segment.name}`);
+        const name = escapeHtml(`${MapEntities.getName({ type: "journey", id: journey.i })}: ${segment.name}`);
         return withHint(segment.note ? sentences(name, `“${escapeHtml(segment.note)}”`) : name);
       }
     }
@@ -232,7 +234,8 @@ function getEmblemTip(target: SVGElement, parent: SVGElement, event: Event): str
   select(target).raise();
   select(parent).raise();
 
-  const name = "fullName" in element ? element.fullName || element.name : element.name;
+  const id = Number(target.dataset.i);
+  const name = MapEntities.getName({ type, id } as Parameters<typeof MapEntities.getName>[0]);
   const emblem =
     type === "burg"
       ? t("{{name}} burg emblem", { name })
@@ -327,7 +330,10 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
       })
       .join(" ");
     return withHint(
-      t("{{burg}} urban production: {{- production}}", { burg: burg.name, production }),
+      t("{{burg}} urban production: {{- production}}", {
+        burg: MapEntities.getName({ type: "burg", id: burg.i }),
+        production
+      }),
       t("Click to view")
     );
   }
@@ -348,12 +354,12 @@ function showLayerTip(point: Point, cellId: number, gridCellId: number, isLand: 
   }
   if (Layers.isOn("biomes") && cells.biome[cellId]) {
     const biomeId = cells.biome[cellId];
-    return void tip(`${t("Biome")}: ${escapeHtml(pack.biomes[biomeId].name)}`);
+    return void tip(`${t("Biome")}: ${escapeHtml(MapEntities.getName({ type: "biome", id: biomeId }))}`);
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];
     const religion = pack.religions[religionId];
-    const name = religion.name;
+    const name = MapEntities.getName({ type: "religion", id: religion.i });
     if (religion.type === "Cult") return void tip(`${t("Cult")}: ${escapeHtml(name)}`);
     if (religion.type === "Heresy") return void tip(`${t("Heresy")}: ${escapeHtml(name)}`);
     if (religion.type === "Folk") return void tip(`${t("Folk religion")}: ${escapeHtml(name)}`);
@@ -362,14 +368,15 @@ function showLayerTip(point: Point, cellId: number, gridCellId: number, isLand: 
   if (cells.state[cellId] && (Layers.isOn("provinces") || Layers.isOn("states"))) {
     const stateId = cells.state[cellId];
     const provinceId = cells.province[cellId];
-    const province = provinceId ? `${pack.provinces[provinceId].fullName}, ` : "";
-    return void tip(province + pack.states[stateId].fullName);
+    const province = provinceId ? `${MapEntities.getName({ type: "province", id: provinceId })}, ` : "";
+    return void tip(province + MapEntities.getName({ type: "state", id: stateId }));
   }
   if (Layers.isOn("cultures") && cells.culture[cellId]) {
     const cultureId = cells.culture[cellId];
     const culture = pack.cultures[cultureId];
     const ancestry = culture?.ancestry?.trim();
-    const name = ancestry ? `${culture.name} (${ancestry})` : culture?.name || "";
+    const cultureName = MapEntities.getName({ type: "culture", id: culture.i });
+    const name = ancestry ? `${cultureName} (${ancestry})` : cultureName;
     return void tip(`${t("Culture")}: ${escapeHtml(name)}`);
   }
   if (Layers.isOn("cells")) return void tip(`${t("Cell")}: ${cellId} (${t("Grid")}: ${gridCellId})`);

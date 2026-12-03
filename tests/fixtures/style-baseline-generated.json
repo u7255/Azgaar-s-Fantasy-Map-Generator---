@@ -501,7 +501,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "6%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.5em)"
   },
@@ -511,7 +511,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "5%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)"
   },
@@ -521,7 +521,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "4%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)"
   },
@@ -531,7 +531,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "3%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)"
   },
@@ -541,7 +541,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "2%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.4em)"
   },
@@ -551,7 +551,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "2%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.5em)"
   },
@@ -561,7 +561,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "2%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.5em)"
   },
@@ -571,7 +571,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "2%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.5em)"
   },
@@ -581,7 +581,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "2%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px; transform: translate(0em, -0.5em)"
   },
@@ -591,7 +591,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "22%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px"
   },
@@ -601,7 +601,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "6%",
-    "font-family": "Cinzel",
+    "font-family": "\"Noto Serif SC\", Cinzel, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px"
   },
@@ -611,7 +611,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "1.5%",
-    "font-family": "Lugrasimo",
+    "font-family": "\"Noto Serif SC\", Lugrasimo, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 1px 6px"
   },
@@ -621,7 +621,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "1.5%",
-    "font-family": "Lugrasimo",
+    "font-family": "\"Noto Serif SC\", Lugrasimo, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 1px 6px"
   },
@@ -631,7 +631,7 @@
     "stroke": "#3a3a3a",
     "stroke-width": "0",
     "font-size": "18%",
-    "font-family": "Almendra SC",
+    "font-family": "\"Noto Serif SC\", Almendra SC, \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
     "letter-spacing": "0",
     "style": "text-shadow: white 0px 0px 4px"
   },

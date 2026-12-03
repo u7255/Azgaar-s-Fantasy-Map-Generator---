@@ -12,7 +12,7 @@ import { Layers } from "@/renderers/layers";
 import { restoreOceanVectors } from "@/renderers/ocean-cache";
 import { viewport, ZOOM_CURVES, type ZoomedLayer, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
-import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
+import { getActiveMapFont, getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
@@ -577,13 +577,18 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     // load fonts
     const usedFonts = getUsedFonts(styles);
-    const fontsToLoad = usedFonts.filter(font => font.src);
+    const activeMapFont = getActiveMapFont();
+    const fontsToLoad = [...usedFonts, ...(activeMapFont ? [activeMapFont] : [])].filter(
+      (font, index, all) =>
+        Boolean(font.src) &&
+        all.findIndex(candidate => candidate.family === font.family && candidate.src === font.src) === index
+    );
     if (fontsToLoad.length) {
       const dataURLfonts = await loadFontsAsDataURI(fontsToLoad);
 
       const fontFaces = dataURLfonts
-        .map(({ family, src, unicodeRange = "", variant = "normal" }) => {
-          return `@font-face {font-family: "${family}"; src: ${src}; unicode-range: ${unicodeRange}; font-variant: ${variant};}`;
+        .map(({ family, src, unicodeRange = "", variant = "normal", weight = "normal" }) => {
+          return `@font-face {font-family: "${family}"; src: ${src}; unicode-range: ${unicodeRange}; font-variant: ${variant}; font-weight: ${weight};}`;
         })
         .join("\n");
 

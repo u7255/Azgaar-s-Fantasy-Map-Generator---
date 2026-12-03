@@ -31,6 +31,7 @@ vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), loadingTip: { start: vi.fn(), en
 vi.mock("@/renderers/draw-goods", () => ({ goodBadge: ({ icon }: { icon: string }) => `<use href="#${icon}"/>` }));
 vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: mocks.image } }));
 
+import { createLocalizedName } from "@/model/localization/localized-names";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import type { Widget } from "@/services/assistant/chats";
 import { AssistantWidgets } from "./widgets";
@@ -220,6 +221,22 @@ it("profiles a state in a card with its emblem, figures and note", () => {
   });
   expect(card.querySelector(".assistantCardNote")?.textContent).toBe("An old realm");
   expect(card.querySelector('[data-action="command"]')?.getAttribute("data-id")).toBe("editStatesButton");
+});
+
+it("profiles a state with localized names in its card", () => {
+  pack.states[1].localizedNames = {
+    zh: createLocalizedName({ text: "奥文王国", sourceName: "Orwin", sourceFullName: "Kingdom of Orwin" })
+  };
+  pack.cultures[1].localizedNames = {
+    zh: createLocalizedName({ text: "奥文文化", sourceName: "Orwish" })
+  };
+  pack.religions[1].localizedNames = {
+    zh: createLocalizedName({ text: "太阳教", sourceName: "Sun Cult" })
+  };
+  const card = dom(AssistantWidgets.html({ type: "card", entity: "state:1" }, at()));
+  expect(card.querySelector("strong")?.textContent).toBe("奥文王国");
+  expect(card.textContent).toContain("奥文文化");
+  expect(card.textContent).toContain("太阳教");
 });
 
 it("keeps a card of another map inert", () => {

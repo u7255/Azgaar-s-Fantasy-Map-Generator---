@@ -1,4 +1,5 @@
 import { mean } from "d3";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import type { ReliefPool } from "@/model/physical/relief-generator";
 import { requireColor } from "@/utils/color-utils";
 import { rn } from "@/utils/number-utils";
@@ -7,6 +8,7 @@ import { requireName } from "@/utils/validation-utils";
 export interface Biome {
   i: number;
   name: string;
+  localizedNames?: LocalizedNames;
   color: string;
   habitability: number;
   development: number; // what the land adds to its people's development, in points: harsh lands hold them back
@@ -195,7 +197,9 @@ class BiomesGenerator {
 
   /** Rename a biome */
   rename(biomeId: number, name: string): void {
-    this.living(biomeId).name = requireName(name);
+    const biome = this.living(biomeId);
+    biome.name = requireName(name);
+    refreshEntityLocalizedNames(biome, { name: biome.name });
   }
 
   /** Set a biome's color */

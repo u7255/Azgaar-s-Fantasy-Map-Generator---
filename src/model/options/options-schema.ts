@@ -6,9 +6,13 @@ import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
 import { LANGUAGE_CODES } from "@/data/languages";
 import { MAX_JITTER, SAMPLINGS } from "@/model/graph/lattice";
 import { Icons } from "@/model/icons";
+import { CHINESE_NAME_STYLE_IDS, DEFAULT_CHINESE_NAME_STYLE_ID } from "@/model/localization/chinese-name-styles";
+import { LOCALIZED_NAME_DISPLAY_MODES, type LocalizedNames } from "@/model/localization/localized-names";
+import { CHINESE_MAP_FONT_IDS } from "@/model/localization/map-fonts";
 import type { LayerId } from "@/renderers/layers";
 import type { Good } from "@/types/economy";
 import type { HeraldicEmblem } from "@/types/emblems";
+import { DEFAULT_UI_VARIANT, UI_VARIANT_IDS } from "@/ui/ui-variants";
 import { DEBUG_MODES, log } from "@/utils/logger";
 import { count, degrees, hexColor, ids, nonNegative, percent, positive, ratio } from "@/utils/schema-utils";
 
@@ -172,6 +176,7 @@ const climate = z.strictObject({
 /** names files, state history and battle reports; the description is the author's own note */
 const lore = z.strictObject({
   name: z.string(),
+  localizedNames: z.custom<LocalizedNames>().optional(),
   description: z.string(),
   calendar: z.strictObject({ year: z.number().int(), era: z.string(), eraShort: z.string() })
 });
@@ -204,6 +209,11 @@ export const mapSchema = z.strictObject({
   style: z.strictObject({ preset: z.string().min(1) }),
   burgs: z.strictObject({ groups: z.array(burgGroup) }),
   labels: z.strictObject({ groups: z.array(labelGroup) }),
+  localization: z.strictObject({
+    displayMode: z.enum(LOCALIZED_NAME_DISPLAY_MODES),
+    mapFont: z.enum(CHINESE_MAP_FONT_IDS),
+    nameStyle: z.enum(CHINESE_NAME_STYLE_IDS).catch(DEFAULT_CHINESE_NAME_STYLE_ID).optional()
+  }),
   military: z.strictObject({ units: z.array(militaryUnit) }),
   transports: z.array(transport),
   eras,
@@ -270,6 +280,7 @@ export const optionsSchema = z.strictObject({
     viewport: z.strictObject({ width: positive, height: positive }).nullable(),
     autosave: z.strictObject({ interval: count, remind: z.boolean() }), // interval in minutes, 0 is off
     ui: z.strictObject({
+      variant: z.enum(UI_VARIANT_IDS).catch(DEFAULT_UI_VARIANT),
       size: positive.nullable(), // null until the user picks one: the interface follows the extent
       tooltipSize: positive,
       themeColor: hexColor,

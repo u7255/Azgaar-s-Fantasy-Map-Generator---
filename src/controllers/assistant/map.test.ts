@@ -19,6 +19,7 @@ vi.mock("@/services/io/emblem-image", () => ({ emblemPng: async () => "data:imag
 const regionImage = vi.hoisted(() => vi.fn(async () => "data:image/jpeg;base64,SlBH"));
 vi.mock("@/services/io/export", () => ({ ExportMap: { getRegionImage: regionImage } }));
 
+import { createLocalizedName } from "@/model/localization/localized-names";
 import { mapHistory } from "@/model/map-history";
 import { Layers } from "@/renderers/layers";
 import { viewport } from "@/renderers/viewport/viewport";
@@ -28,7 +29,8 @@ import { AssistantMap } from "./map";
 const mapOptions = {
   map: {
     seed: "1",
-    lore: { name: "Orwin" },
+    lore: { name: "Orwin", description: "", calendar: { year: 1, era: "Era", eraShort: "E" } },
+    localization: { displayMode: "zh", mapFont: "song-ke" },
     graph: { width: 100, height: 50 },
     units: {
       distance: { scale: 3, unit: "mi" },
@@ -37,7 +39,7 @@ const mapOptions = {
       temperature: { unit: "°C" }
     }
   }
-};
+} as unknown as typeof options;
 const newChat = (): Chat => ({
   id: "1",
   title: "",
@@ -61,6 +63,7 @@ let chat: Chat;
 const mapTool = (name: string) => AssistantMap.tools(chat).find(item => item.definition.name === name)!;
 
 beforeEach(() => {
+  delete mapOptions.map.lore.localizedNames;
   chat = newChat();
   notesEditor.open = { id: "burg:1", name: "Old", legend: "<p>Old</p>" };
   notesEditor.selection = null;
@@ -68,6 +71,13 @@ beforeEach(() => {
   Object.assign(mapHistory, [{ created: 42 }]);
   vi.stubGlobal("options", mapOptions);
   vi.stubGlobal("pack", { cells: { i: [0] }, states: [], burgs: [0, { i: 1, name: "Vel" }, { i: 2, removed: true }] });
+});
+
+it("shows the localized map title in read-only context", async () => {
+  mapOptions.map.lore.localizedNames = {
+    zh: createLocalizedName({ text: "奥文世界", sourceName: "Orwin" })
+  };
+  expect(await AssistantMap.context(chat)).toContain("name: 奥文世界");
 });
 
 it("offers read_map, propose_change, one tool per widget, view_emblem and view_map", () => {
@@ -235,6 +245,23 @@ it("ends a read_map result with the keys of the entities it names, in order of m
   expect(result.content).toBe(
     `"Kami holds Velport; Shan; Gone; Shanty"\n\n# Keys of the names above\nKami: state:2\nVelport: burg:2\nShan: state:1, burg:1`
   );
+});
+
+it("finds entity keys named by their Chinese display name", async () => {
+  vi.stubGlobal("pack", {
+    cells: { i: [0] },
+    states: [
+      { i: 0, name: "Neutrals" },
+      {
+        i: 1,
+        name: "Shan",
+        localizedNames: { zh: createLocalizedName({ text: "山之国", sourceName: "Shan" }) }
+      }
+    ],
+    burgs: [0]
+  });
+  const result = await mapTool("read_map").handle({ code: "return '山之国控制北方'" });
+  expect(result.content).toContain("山之国: state:1");
 });
 
 it("adds no keys to a result that names no entity", async () => {

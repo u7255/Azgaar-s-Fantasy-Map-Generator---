@@ -4,6 +4,7 @@ import { CULTURE_TYPES } from "@/data/culture-types";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
 import { CULTURE_TYPE_LABELS, SHIELD_LABELS } from "@/data/id-labels";
 import { Pack } from "@/model/graph/pack-generator";
+import { MapEntities } from "@/model/map-entities";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { type Culture, Cultures } from "@/model/society/cultures-generator";
@@ -33,6 +34,13 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -76,6 +84,8 @@ let development: (number | undefined)[] = []; // the people's average by culture
 const CSV_COLUMNS = [
   "Id",
   "Name",
+  "Chinese Name",
+  "Original Name",
   "Ancestry",
   "Color",
   "Cells",
@@ -97,9 +107,10 @@ const columns: EditorColumn<Culture>[] = [
     label: t("Culture"),
     width: "10em",
     permanent: true,
-    sortBy: culture => culture.name || "",
+    sortBy: culture => currentEntityName({ type: "culture", id: culture.i }, culture.name),
     sortType: "alpha"
   },
+  localizedNameColumn<Culture>({ getRef: culture => ({ type: "culture", id: culture.i }) }),
   {
     key: "ancestry",
     label: t("Ancestry"),
@@ -190,7 +201,11 @@ function getFilteredCultures(): Culture[] {
   const searchText = filterState?.search?.toLowerCase().trim();
   const cultures = pack.cultures.filter(c => !c.removed);
   if (!searchText) return cultures;
-  return cultures.filter(c => Tags.matches(searchText, c.name, c.tags, [c.ancestry, c.type]));
+  return cultures.filter(c => {
+    const ref = { type: "culture", id: c.i } as const;
+    const { chinese, original } = MapEntities.getNameParts(ref);
+    return Tags.matches(searchText, chinese || original, c.tags, [original, c.name, c.ancestry, c.type]);
+  });
 }
 
 const culturesTable = initEditorTable<Culture>({
@@ -365,9 +380,10 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           <svg width="11" height="11" class="placeholder" data-col="color"></svg>
           <div data-col="name">
             <input data-tip="${sentences(t("Neutral culture name"), t("Click and type to change"))}" class="cultureName italic"
-              value="${c.name}" autocorrect="off" spellcheck="false" />
+              value="${sourceEntityName({ type: "culture", id: c.i })}" autocorrect="off" spellcheck="false" />
             <span class="icon-cw placeholder"></span>
           </div>
+          ${renderLocalizedNameCell({ type: "culture", id: c.i })}
           <div data-col="ancestry"></div>
           <select class="cultureType placeholder" data-col="type">${getTypeOptions(c.type)}</select>
           <div data-col="base">
@@ -419,9 +435,10 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
         <fill-box fill="${c.color}" data-col="color"></fill-box>
         <div data-col="name">
           <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="cultureName"
-            value="${c.name}" autocorrect="off" spellcheck="false" />
+            value="${sourceEntityName({ type: "culture", id: c.i })}" autocorrect="off" spellcheck="false" />
           <span data-tip="${t("Regenerate culture name")}" class="icon-cw hiddenIcon" style="visibility: hidden"></span>
         </div>
+        ${renderLocalizedNameCell({ type: "culture", id: c.i })}
         <div data-col="ancestry">
           <input data-tip="${sentences(t("Ancestry"), t("Culture ancestry or race"), t("Click and type to change"))}" class="cultureAncestry"
             value="${c.ancestry || ""}" autocorrect="off" spellcheck="false" />
@@ -919,7 +936,7 @@ function toggleLegend(): void {
     pack.cultures
       .filter(c => c.i && !c.removed && c.cells)
       .sort((a, b) => (b.area ?? 0) - (a.area ?? 0))
-      .map((c): LegendItem => [c.i, c.color ?? "", c.name]);
+      .map((c): LegendItem => [c.i, c.color ?? "", MapEntities.getName({ type: "culture", id: c.i })]);
   LegendBoxes.toggle(LEGEND_NAME, getItems, t("No cultures to show"));
 }
 
@@ -949,15 +966,20 @@ async function showHierarchy(): Promise<void> {
   if (options.app.mode) return;
 
   const getDescription = (culture: Culture & { shadow?: boolean }) => {
-    if (culture.shadow) return t("{{- ancestry}} ancestry", { ancestry: culture.name });
-    const { name, type, rural, urban } = culture;
+    const cultureName = currentEntityName({ type: "culture", id: culture.i }, culture.name);
+    if (culture.shadow) return t("{{- ancestry}} ancestry", { ancestry: cultureName });
+    const { type, rural, urban } = culture;
 
     const population =
       (rural ?? 0) * options.map.units.population.scale +
       (urban ?? 0) * options.map.units.population.scale * options.map.units.population.urbanization.rate;
     const populationText =
       population > 0 ? t("{{- population}} people", { population: si(rn(population)) }) : t("Extinct");
-    return sentences(t("{{- culture}} culture", { culture: name }), CULTURE_TYPE_LABELS[type] ?? type, populationText);
+    return sentences(
+      t("{{- culture}} culture", { culture: cultureName }),
+      CULTURE_TYPE_LABELS[type] ?? type,
+      populationText
+    );
   };
 
   const getShape = ({ type, shadow }: Culture & { shadow?: boolean }) => {
@@ -1000,7 +1022,7 @@ function openPaintEditor(): void {
       .filter(culture => !culture.removed)
       .map(culture => ({
         id: culture.i,
-        name: culture.name,
+        name: currentEntityName({ type: "culture", id: culture.i }, culture.name),
         color: culture.color || "#ffffff",
         lock: Boolean(culture.lock)
       })),
@@ -1076,10 +1098,13 @@ function downloadCulturesCsv(): void {
     const namesbase = Names.nameBases[c.base].name;
     const originList = (c.origins ?? [])
       .filter((origin): origin is number => Boolean(origin))
-      .map(origin => pack.cultures[origin].name);
+      .map(origin => sourceEntityName({ type: "culture", id: origin }));
+    const [chineseName, originalName] = localizedNameCsv({ type: "culture", id: c.i });
     return [
       c.i,
-      c.name,
+      sourceEntityName({ type: "culture", id: c.i }),
+      chineseName,
+      originalName,
       c.i ? c.ancestry || "" : "",
       c.i ? c.color || "" : "",
       c.cells || 0,
@@ -1108,7 +1133,7 @@ function closeCulturesEditor(): void {
 const originNames = (culture: Culture) =>
   (culture.origins ?? [])
     .filter((origin): origin is number => Boolean(origin))
-    .map(origin => pack.cultures[origin].name)
+    .map(origin => sourceEntityName({ type: "culture", id: origin }))
     .join(", ");
 
 /** Update existing cultures from a CSV in the export format */
@@ -1118,7 +1143,7 @@ async function uploadCulturesCsv(text: string): Promise<void> {
   // a renamed culture keeps its old name in other rows' origins, so they are read by the names as downloaded
   const living = pack.cultures.filter(culture => !culture.removed);
   const origins = new Map(living.map(culture => [culture.i, originNames(culture)]));
-  const ids = new Map(living.map(culture => [culture.name, culture.i]));
+  const ids = new Map(living.map(culture => [sourceEntityName({ type: "culture", id: culture.i }), culture.i]));
   const originId = (name: string) => ids.get(name) ?? Csv.byName(pack.cultures, name).i;
   const updated = await Controllers.CsvUpload.update(
     text,

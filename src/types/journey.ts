@@ -1,3 +1,5 @@
+import type { LocalizedNames } from "@/model/localization/localized-names";
+
 export type JourneyPoint = [number, number, number]; // [x, y, cellId]
 
 export interface JourneySegment {
@@ -25,5 +27,6 @@ export interface Journey {
   segments: JourneySegment[];
   visible?: boolean;
   lock?: boolean;
+  localizedNames?: LocalizedNames;
   note?: string;
 }

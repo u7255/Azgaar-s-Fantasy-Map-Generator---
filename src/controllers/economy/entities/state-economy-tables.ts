@@ -22,6 +22,7 @@ import {
   renderProsperityPercent,
   tone
 } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
@@ -89,7 +90,8 @@ function cleanup(id: string): void {
   Dialog.destroy(id);
 }
 
-const stateName = (stateId: number) => (stateId ? pack.states[stateId].name : t("Neutrals"));
+const stateName = (stateId: number) =>
+  stateId ? currentEntityName({ type: "state", id: stateId }, pack.states[stateId].name) : t("Neutrals");
 const money = (value: number) => formatPrice(rn(value, 2));
 
 export type GoodsKind = "exports" | "imports" | "made";
@@ -109,7 +111,7 @@ function openGoods(stateId: number, kind: GoodsKind): void {
       return [{ goodId, units: count, value, share: (value / total) * 100 }];
     });
   };
-  const name = (row: GoodRow) => Goods.get(row.goodId)?.name ?? "";
+  const name = (row: GoodRow) => (Goods.get(row.goodId) ? currentEntityName({ type: "good", id: row.goodId }) : "");
   const columns: EditorColumn<GoodRow>[] = [
     { key: "good", label: t("Good"), width: "11em", permanent: true, sortBy: name, sortType: "alpha" },
     { key: "units", label: t("Units"), width: "5em", sortBy: row => row.units },
@@ -126,7 +128,7 @@ function openGoods(stateId: number, kind: GoodsKind): void {
     row: row => {
       const good = Goods.get(row.goodId)!;
       const badge = `<svg width="1.4em" height="1.4em">${goodBadge(good)}</svg>`;
-      return `<div data-col="good" style="display: flex; align-items: center; gap: 0.2em">${badge}${escapeHtml(good.name)}</div>
+      return `<div data-col="good" style="display: flex; align-items: center; gap: 0.2em">${badge}${escapeHtml(currentEntityName({ type: "good", id: row.goodId }, good.name))}</div>
         <div data-col="units">${rn(row.units, 2)}</div>
         <div data-col="value">${money(row.value)}</div>
         <div data-col="share">${rn(row.share, 1)}%</div>`;
@@ -197,7 +199,13 @@ function openProsperity(stateId: number): void {
       if (!burg.i || burg.removed || (burg.state || 0) !== stateId) return [];
       const living = Prosperity.getBurg(burg.i);
       if (!living || !burg.population) return [];
-      return [{ name: burg.name!, people: burg.population * scale * urbanization.rate, ...living }];
+      return [
+        {
+          name: currentEntityName({ type: "burg", id: burg.i }, burg.name),
+          people: burg.population * scale * urbanization.rate,
+          ...living
+        }
+      ];
     });
     const living = Accounts.ofState(stateId)?.living.rural;
     const rural = living ? [{ name: t("Rural population"), ...living, people: living.people * scale }] : [];

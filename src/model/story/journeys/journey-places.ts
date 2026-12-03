@@ -1,7 +1,8 @@
+import { MapEntities } from "@/model/map-entities";
 import { t } from "@/utils/i18n";
 
 const NEARBY_BURG_MAX_CELLS = 3;
-type NamedBurg = { name: string; x: number; y: number };
+type NamedBurg = { i: number; name: string; x: number; y: number };
 
 /** What names a cell: the burg on it, the nearest burg within reach, or nothing at all */
 export type CellPlace = { burg: NamedBurg; nearby: boolean } | null;
@@ -11,7 +12,7 @@ const getBurgAtCell = (cellId: number): NamedBurg | undefined => {
   if (!burgId) return undefined;
   const burg = pack.burgs[burgId];
   if (!burg || burg.removed) return undefined;
-  return { name: burg.name || `Burg ${burg.i}`, x: burg.x, y: burg.y };
+  return { i: burg.i, name: burg.name || `Burg ${burg.i}`, x: burg.x, y: burg.y };
 };
 
 /** Find the nearest burg to a cell, within `maxCells` graph steps (BFS) */
@@ -53,7 +54,8 @@ export function cellEndpointLabel(cellId: number | undefined, place?: CellPlace)
   if (cellId === undefined) return t("unset");
   const resolved = place === undefined ? resolveCellPlace(cellId) : place;
   if (!resolved) return t("cell {{- cell}}", { cell: cellId });
-  return resolved.nearby ? t("{{- burg}} vicinity", { burg: resolved.burg.name }) : resolved.burg.name;
+  const name = MapEntities.getName({ type: "burg", id: resolved.burg.i });
+  return resolved.nearby ? t("{{- burg}} vicinity", { burg: name }) : name;
 }
 
 /**

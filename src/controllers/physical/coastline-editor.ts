@@ -7,6 +7,7 @@ import { drawFeaturePath } from "@/renderers/draw-landmass";
 import { Layers } from "@/renderers/layers";
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName } from "@/ui/entity-name";
 
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -283,7 +284,8 @@ function syncScope(): void {
 const featureLabel = (feature: Feature) => {
   const subtype = feature.subtype || feature.type;
   const kind = FEATURE_SUBTYPE_LABELS[subtype] ?? subtype;
-  return `${feature.name ? `${feature.name} • ${kind}` : `${kind} #${feature.i}`}${feature.coastline ? " •" : ""}`;
+  const name = currentEntityName({ type: "feature", id: feature.i }, feature.name);
+  return `${name ? `${name} • ${kind}` : `${kind} #${feature.i}`}${feature.coastline ? " •" : ""}`;
 };
 
 function buildDialogHTML(): string {

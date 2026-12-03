@@ -1,5 +1,7 @@
 import Alea from "alea";
 import { quadtree } from "d3";
+import { resolveEntityDisplayName } from "@/model/localization/entity-display-name";
+import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Market } from "@/types/economy";
 import { getColors, getRandomColor, requireFill } from "@/utils/color-utils";
@@ -277,6 +279,7 @@ export class MarketsModule {
     if (typeof name !== "string") throw new Error("The name must be text");
     if (name.trim()) market.name = name.trim();
     else delete market.name;
+    refreshEntityLocalizedNames(market, { name: this.getSourceName(market) });
   }
 
   /** Set a market's color on the Markets layer */
@@ -292,7 +295,23 @@ export class MarketsModule {
 
   // Display name: the custom name if set, otherwise derived from the center burg.
   public getName(market: Market): string {
-    return market.name || pack.burgs[market.centerBurgId]?.name || `Market ${market.i}`;
+    const source = this.getSourceName(market);
+    const resolved = resolveEntityDisplayName(market, { name: source, fallbackText: source });
+    if (market.name || !["label", "source", "empty"].includes(resolved.tier)) return resolved.text;
+
+    const center = pack.burgs[market.centerBurgId];
+    return center
+      ? resolveEntityDisplayName(center, {
+          name: center.name,
+          labelText: center.label?.text,
+          fallbackText: center.name
+        }).text
+      : resolved.text;
+  }
+
+  /** The editable source that a market's Chinese name is associated with */
+  getSourceName(market: Market): string {
+    return market.name || pack.burgs?.[market.centerBurgId]?.name || `Market ${market.i}`;
   }
 
   addMarket(burgId: number): Market | null {
@@ -331,6 +350,7 @@ export class MarketsModule {
     if (oldCenter) oldCenter.plaza = 0;
 
     market.centerBurgId = newBurgId;
+    if (!market.name) refreshEntityLocalizedNames(market, { name: newCenter.name });
     this.revision++;
     pack.cells.market[newCenter.cell] = marketId;
     newCenter.plaza = 1;

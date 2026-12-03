@@ -4,7 +4,9 @@ import { ColorPicker } from "@/controllers/color-picker";
 import { Deals } from "@/model/economy/deals";
 import { Markets } from "@/model/economy/markets-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { MapEntities } from "@/model/map-entities";
 import type { Burg } from "@/model/political/burgs-generator";
+import { Tags } from "@/model/tags";
 import { formatPrice } from "@/model/units";
 import { highlightMarketOff, highlightMarketOn } from "@/renderers/draw-markets";
 import { Layers } from "@/renderers/layers";
@@ -24,6 +26,7 @@ import {
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import { currentEntityName, localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -33,10 +36,12 @@ import { escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "marketsOverview" as const;
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
+let filterState: { search: string };
 
 type MarketRow = {
   market: Market;
-  name: string;
+  sourceName: string;
+  displayName: string;
   owner: string;
   cells: number;
   burgs: number;
@@ -48,7 +53,15 @@ type MarketRow = {
 
 const columns: EditorColumn<MarketRow>[] = [
   { key: "color", width: "1.6em", permanent: true },
-  { key: "market", label: t("Market"), width: "7em", permanent: true, sortBy: row => row.name, sortType: "alpha" },
+  {
+    key: "market",
+    label: t("Market"),
+    width: "7em",
+    permanent: true,
+    sortBy: row => row.displayName,
+    sortType: "alpha"
+  },
+  localizedNameColumn<MarketRow>({ getRef: row => ({ type: "market", id: row.market.i }) }),
   { key: "owner", label: t("Owner"), width: "7em", sortBy: row => row.owner, sortType: "alpha" },
   { key: "cells", label: t("Cells"), width: "4em", sortBy: row => row.cells },
   { key: "burgs", label: t("Burgs"), width: "6.5em", sortBy: row => row.burgs },
@@ -83,6 +96,7 @@ const marketsTable = initEditorTable<MarketRow>({ dialogId, getData: getMarketsD
 
 function open(): void {
   if (options.app.mode) return;
+  filterState = { search: "" };
   Dialog.closeAll("#marketsOverview, .stable");
   Layers.show("markets");
 
@@ -102,6 +116,9 @@ function renderDialog(): void {
   const editorHtml = /* html */ `<div id="marketsOverview" class="dialog stable editorDialog">
       ${renderEditorHeader({ dialogId, columns })}
       <div id="marketsOverviewBody" class="table" data-type="absolute" style="max-height:40em; cursor:pointer"></div>
+      <div id="marketsOverviewFilters" class="editorFilters">
+        <label for="marketsOverviewSearch" data-tip="${t("Filter by market or owner name")}">${t("Search")}: <input id="marketsOverviewSearch" type="search" /></label>
+      </div>
       <div id="marketsOverviewFooter" class="totalLine">
         <div data-tip="${t("Total number of markets")}" style="margin-left:5px">${t("Markets")}:&nbsp;<span id="marketsOverviewFooterMarkets">0</span></div>
         <div data-tip="${t("Average gross sales revenue per market")}" style="margin-left:12px">${t("Avg Sales")}:&nbsp;<span id="marketsOverviewFooterSales">0</span></div>
@@ -120,6 +137,10 @@ function renderDialog(): void {
       </div>
     </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", editorHtml);
+  ensureEl<HTMLInputElement>("marketsOverviewSearch").addEventListener("input", event => {
+    filterState.search = (event.target as HTMLInputElement).value;
+    marketsTable.reset();
+  });
   bindColumnSorting(dialogId, marketsTable.reset);
   initColumnVisibility({
     dialogId,
@@ -177,9 +198,12 @@ function renderDialog(): void {
 function getMarketsData(): MarketRow[] {
   const rows = pack.markets.map(market => {
     const { sales, buys, value } = getMarketFinancials(market);
+    const ref = { type: "market", id: market.i } as const;
+    const { original } = MapEntities.getNameParts(ref);
     return {
       market,
-      name: Markets.getName(market),
+      sourceName: original,
+      displayName: currentEntityName({ type: "market", id: market.i }, original),
       owner: getOwnerStateName(market),
       cells: getMarketCells(market.i),
       burgs: getMarketBurgs(market.i),
@@ -189,7 +213,12 @@ function getMarketsData(): MarketRow[] {
       value
     };
   });
-  return sortDataByColumns(dialogId, rows, columns);
+  const search = filterState.search.toLowerCase().trim();
+  return sortDataByColumns(
+    dialogId,
+    rows.filter(row => Tags.matches(search, row.displayName, undefined, [row.sourceName, row.owner])),
+    columns
+  );
 }
 
 function renderMarketsPage(view: TableView<MarketRow>): void {
@@ -238,12 +267,17 @@ function renderMarketsPage(view: TableView<MarketRow>): void {
 
 function renderMarketRow(
   row: MarketRow,
-  format: (type: keyof Omit<MarketRow, "market" | "name" | "owner">, value: number, price?: boolean) => string | number
+  format: (
+    type: keyof Omit<MarketRow, "market" | "sourceName" | "displayName" | "owner">,
+    value: number,
+    price?: boolean
+  ) => string | number
 ): string {
-  const { market, name, owner, cells, burgs, stock, sales, buys, value } = row;
+  const { market, displayName, owner, cells, burgs, stock, sales, buys, value } = row;
   return /*html*/ `<div class="states market" data-id="${market.i}">
     <div data-col="color"><fill-box fill="${market.color}"></fill-box></div>
-    <div data-col="market" data-tip="${t("Market name. Click to view details")}" class="marketName">${escapeHtml(name)}</div>
+    <div data-col="market" data-tip="${t("Original market name. Click to view details")}" class="marketName">${escapeHtml(displayName)}</div>
+    ${renderLocalizedNameCell({ type: "market", id: market.i })}
     <div data-col="owner" data-tip="${t("Owning state")}" class="marketOwner">${escapeHtml(owner)}</div>
     <div data-col="cells" data-tip="${t("Number of cells in market territory")}" class="marketCells">${format("cells", cells)}</div>
     <div data-col="burgs" data-tip="${t("Number of burgs in market territory")}" class="marketBurgs">${format("burgs", burgs)}</div>
@@ -265,7 +299,7 @@ function openPaintEditor(): void {
     onClose: open,
     items: [
       { id: 0, name: t("No market"), color: "#ffffff" },
-      ...getMarketsData().map(row => ({ id: row.market.i, name: row.name, color: row.market.color }))
+      ...getMarketsData().map(row => ({ id: row.market.i, name: row.displayName, color: row.market.color }))
     ],
     dontOverrideControl: true,
     getValue: cell => pack.cells.market[cell],
@@ -285,6 +319,7 @@ function renderNoMarketRow(
   return /*html*/ `<div class="states market" data-id="0">
     <div data-col="color"><fill-box fill="none" data-tip="${t("Cells assigned to no market")}"></fill-box></div>
     <div data-col="market" data-tip="${t("Cells with no market, outside the economy")}" class="marketName">${t("No market")}</div>
+    <div data-col="chineseName" class="localizedName">—</div>
     <div data-col="owner" class="marketOwner">—</div>
     <div data-col="cells" data-tip="${t("Number of cells with no market")}" class="marketCells">${format("cells", cells)}</div>
     <div data-col="burgs" data-tip="${t("Number of burgs with no market")}" class="marketBurgs">${format("burgs", burgs)}</div>
@@ -432,15 +467,18 @@ function getOwnerStateName(market: Market): string {
   const center = pack.burgs[market.centerBurgId];
   if (!center) return t("Unknown");
   if (!center.state) return t("Independent");
-  return pack.states[center.state]?.name || `State ${center.state}`;
+  return pack.states[center.state] ? MapEntities.getName({ type: "state", id: center.state }) : `State ${center.state}`;
 }
 
 function downloadMarketsCsv(): void {
   const rows = pack.markets.map(market => {
     const { sales, buys, value } = getMarketFinancials(market);
     const stock = rn(getMarketTotalStock(market), 2);
+    const [chineseName, originalName] = localizedNameCsv({ type: "market", id: market.i });
     return [
       Markets.getName(market),
+      chineseName,
+      originalName,
       getOwnerStateName(market),
       getMarketCells(market.i),
       getMarketBurgs(market.i),
@@ -450,7 +488,18 @@ function downloadMarketsCsv(): void {
       value
     ];
   });
-  const headers = ["Market", "Owner", "Cells", "Burgs", "Total Stock", "Sales", "Buys", "Value"];
+  const headers = [
+    "Market",
+    "Chinese Name",
+    "Original Name",
+    "Owner",
+    "Cells",
+    "Burgs",
+    "Total Stock",
+    "Sales",
+    "Buys",
+    "Value"
+  ];
   Csv.download("Markets_Overview", headers, rows);
 }
 

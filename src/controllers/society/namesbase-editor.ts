@@ -145,8 +145,8 @@ function closeNamesbaseEditor(): void {
 function createBasesList(): void {
   const select = ensureEl<HTMLSelectElement>("namesbaseSelect");
   select.innerHTML = "";
-  Names.nameBases.forEach((b, i) => {
-    select.options.add(new Option(b.name, String(i)));
+  Names.nameBases.forEach(({ name }, i) => {
+    select.options.add(new Option(name, String(i)));
   });
 }
 

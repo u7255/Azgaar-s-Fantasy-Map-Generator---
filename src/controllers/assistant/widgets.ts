@@ -194,7 +194,7 @@ function cardHtml(widget: Of<"card">, live: boolean): string {
     <div class="assistantCardHead">
       ${emblemSvg(`stateCOA${state.i}`, state.coa)}
       <div>
-        <strong>${escapeHtml(state.fullName || state.name)}</strong>
+        <strong>${escapeHtml(MapEntities.getName(ref))}</strong>
         <small>${escapeHtml(state.formName || state.form || "State")}</small>
       </div>
     </div>

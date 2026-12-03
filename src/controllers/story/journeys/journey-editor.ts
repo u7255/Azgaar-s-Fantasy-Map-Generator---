@@ -1,4 +1,5 @@
 import { Controllers } from "@/controllers";
+import { MapEntities } from "@/model/map-entities";
 import {
   type CellPlace,
   cellEndpointLabel,
@@ -24,6 +25,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { currentEntityName, sourceEntityName } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -95,7 +97,7 @@ function open(journeyId: number): void {
   segmentsTable.reset();
 
   Dialog.open(dialogId, {
-    title: t("Edit Journey"),
+    title: t("Edit Journey: {{journey}}", { journey: MapEntities.getName({ type: "journey", id: journey.i }) }),
     width: "fit-content",
     position: findEl("journeysOverview") ? OVERVIEW_POSITION : MAP_POSITION,
     onClose: onClose
@@ -116,6 +118,12 @@ function getSegment(id: number): JourneySegment | undefined {
   return getJourney()?.segments.find(segment => segment.i === id);
 }
 
+/** Segment names are source-only fields, not map entity names */
+function segmentLabel(segment: JourneySegment): string {
+  const { name } = segment;
+  return name || "";
+}
+
 const getLineSegment = (el: HTMLElement): JourneySegment | undefined => getSegment(getRowId(el));
 
 function renderDialog(journey: Journey): void {
@@ -127,7 +135,7 @@ function renderDialog(journey: Journey): void {
     <div id="journeyControls" class="editorFilters" style="flex-direction: row; align-items: center">
       <input id="journeyColor" type="color" value="${journey.color}" style="flex: none; width: 1.2em; height: 1.2em; padding: 0" data-tip="${sentences(t("Journey color"), t("Click to change"))}" />
       <label for="journeyName" data-tip="${t("Name")}" style="flex: 1; grid-template-columns: 3.2em 1fr">${t("Name")}:
-        <input id="journeyName" type="text" value="${escapeHtml(journey.name)}" />
+        <input id="journeyName" type="text" value="${escapeHtml(sourceEntityName({ type: "journey", id: journey.i }))}" />
       </label>
       <label for="journeyType" data-tip="${t("Kind of travel this is: a quest, a caravan, a campaign")}"
         style="flex: 0 1 14em; grid-template-columns: 3.2em 1fr">${t("Type")}:
@@ -244,7 +252,7 @@ function renderSegmentLine(journey: Journey, segment: JourneySegment): string {
       <input class="segColor" type="color" value="${segment.color || journey.color}" style="flex: none; width: 1em; height: 1em; padding: 0" data-tip="${sentences(t("Segment color"), t("Click to change"))}" />
     </div>
     <div data-col="name" style="width: 95%; overflow: hidden">
-      <input class="segName" value="${escapeHtml(segment.name)}" data-tip="${t("Segment name: {{segment}}", { segment: segment.name })}" />
+      <input class="segName" value="${escapeHtml(segmentLabel(segment))}" data-tip="${t("Segment name: {{segment}}", { segment: segmentLabel(segment) })}" />
     </div>
     ${renderEndpointCell("from", segment)}
     ${renderEndpointCell("to", segment)}
@@ -320,8 +328,10 @@ function cellEndpointTooltip(cellId: number | undefined, place: CellPlace): stri
   const what = !place
     ? t("Cell {{- cell}}", { cell: cellId })
     : place.nearby
-      ? t("{{- burg}} vicinity", { burg: place.burg.name })
-      : place.burg.name;
+      ? t("{{- burg}} vicinity", {
+          burg: currentEntityName({ type: "burg", id: place.burg.i }, place.burg.name)
+        })
+      : currentEntityName({ type: "burg", id: place.burg.i }, place.burg.name);
   return t("{{- place}}, click to pick a different cell", { place: what });
 }
 
@@ -439,7 +449,7 @@ function onSegTransportChange(this: HTMLSelectElement): void {
       message: t(
         "Segment “{{segment}}” has a custom-drawn path that {{transport}} can't follow. Replace it with the pathfinder's route?",
         {
-          segment: segment.name,
+          segment: segmentLabel(segment),
           transport: newType.name
         }
       ),
@@ -549,7 +559,7 @@ function onSegReset(this: HTMLElement): void {
   Dialog.confirm({
     title: t("Overwrite custom path?"),
     message: sentences(
-      t("Segment “{{segment}}” has a custom-drawn path", { segment: segment.name }),
+      t("Segment “{{segment}}” has a custom-drawn path", { segment: segmentLabel(segment) }),
       t("Resetting replaces it with the pathfinder's route"),
       t("Continue?")
     ),
@@ -575,7 +585,7 @@ function onSegDelete(this: HTMLElement): void {
 
   Dialog.confirm({
     title: t("Remove"),
-    message: `${t("Remove segment {{segment}}?", { segment: segment.name })}<br>${t("This action cannot be reverted")}`,
+    message: `${t("Remove segment {{segment}}?", { segment: segmentLabel(segment) })}<br>${t("This action cannot be reverted")}`,
     confirm: t("Remove"),
     onConfirm: () => {
       pathEditor.stopEditing(segment.i);
@@ -662,7 +672,7 @@ function triggerJourneyRemove(): void {
 
   Dialog.confirm({
     title: t("Remove"),
-    message: `${t("Remove journey {{journey}}?", { journey: journey.name })}<br>${t("This action cannot be reverted")}`,
+    message: `${t("Remove journey {{journey}}?", { journey: currentEntityName({ type: "journey", id: journey.i }, journey.name) })}<br>${t("This action cannot be reverted")}`,
     confirm: t("Remove"),
     onConfirm: () => {
       Journeys.remove(journey.i);

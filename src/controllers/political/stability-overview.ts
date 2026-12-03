@@ -4,6 +4,7 @@ import { StateOrders } from "@/model/economy/state-orders";
 import { STABILITY_PARTS, Stability, type StabilityPart } from "@/model/political/stability";
 import { Dialog } from "@/ui/dialog/dialog";
 import { ECONOMY_COLORS, EconomyTerms, tone } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -44,7 +45,7 @@ function open(stateId: number): void {
     /* html */ `<div id="${id}" class="dialog stable stabilityDialog">${STYLE}${renderParts(stateId)} ${renderProvinces(stateId)}</div>`
   );
   Dialog.open(id, {
-    title: t("Stability of {{- state}}", { state: state.fullName || state.name }),
+    title: t("Stability of {{- state}}", { state: currentEntityName({ type: "state", id: stateId }, state.name) }),
     width: "fit-content",
     onClose: () => Dialog.destroy(id),
     position: { my: "right top", at: "right-10 top+10", of: "svg" }
@@ -88,7 +89,9 @@ function renderProvinces(stateId: number): string {
   const rows = provinces
     .toSorted((a, b) => a.stability - b.stability)
     .map(({ province, stability }) => {
-      const name = province.id ? escapeHtml(pack.provinces[province.id]?.name ?? "—") : "—";
+      const name = province.id
+        ? escapeHtml(currentEntityName({ type: "province", id: province.id }, pack.provinces[province.id]?.name))
+        : "—";
       const corruption = Corruption.ofProvince(state, province, state.economy.collected);
       return `<tr><td>${name}</td><td>${percent(province.share)}</td><td>${percent(province.remoteness)}</td><td>${percent(province.diversity)}</td><td>${rn(corruption)}%</td><td>${percent(infrastructure.get(province.id) ?? 0)}</td><td><b>${percent(stability)}</b></td></tr>`;
     })

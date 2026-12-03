@@ -8,6 +8,7 @@
 /playwright-report
 /blob-report
 /test-results
+/.cache
 /_bmad
 /_bmad-output
 /memory

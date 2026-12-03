@@ -1,4 +1,5 @@
 import type { LabelGroup, LabelType } from "@/model/annotations/labels-generator";
+import { getConfiguredMapFontFamily } from "@/model/localization/map-fonts";
 import type { StylesData } from "@/types/styles";
 import { log } from "@/utils/logger";
 
@@ -27,7 +28,9 @@ function renderLabelGroup(labels: SVGGElement, groupOptions: LabelGroup): SVGGEl
 export function writeGroupStyle(group: SVGGElement, groupStyle: LabelGroupStyle): void {
   for (const [attribute, value] of Object.entries(groupStyle.attrs)) {
     if (value !== null) {
-      group.setAttribute(attribute, String(value));
+      const renderedValue =
+        attribute === "font-family" ? getConfiguredMapFontFamily(value) : String(value);
+      group.setAttribute(attribute, renderedValue);
     } else {
       group.removeAttribute(attribute);
     }

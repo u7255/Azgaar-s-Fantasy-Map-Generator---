@@ -1,6 +1,7 @@
 import { Goods } from "@/model/economy/goods-generator";
 import { convertTemperature, getHeight } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { list } from "@/utils/language-utils";
@@ -381,7 +382,7 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
       summary.className = "ded-picker-summary";
       const refreshBiomeSummary = () => {
         summary.textContent = cond.biomeIds.length
-          ? cond.biomeIds.map(id => pack.biomes[id]?.name || `Biome ${id}`).join(", ")
+          ? cond.biomeIds.map(id => currentEntityName({ type: "biome", id }, pack.biomes[id]?.name)).join(", ")
           : "none";
       };
       refreshBiomeSummary();
@@ -787,7 +788,10 @@ function interpretDistribution(dist: string): string {
 
   return dist
     .replace(/biome\(([^)]+)\)/g, (_, args) => {
-      const names = args.split(",").map((a: string) => pack.biomes[parseInt(a.trim(), 10)]?.name);
+      const names = args.split(",").map((a: string) => {
+        const id = parseInt(a.trim(), 10);
+        return currentEntityName({ type: "biome", id }, pack.biomes[id]?.name);
+      });
       return names.length === 1 ? names[0] : `${list(names)}`;
     })
     .replace(/minHeight\((-?\d+(?:\.\d+)?)\)/g, (_, h) => t("min height {{- height}}", { height: getHeight(+h) }))

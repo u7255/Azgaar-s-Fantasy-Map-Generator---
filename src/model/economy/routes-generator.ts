@@ -4,6 +4,7 @@ import Delaunator from "delaunator";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -191,6 +192,7 @@ export interface Route {
   length?: number;
   lock?: boolean;
   label?: Label;
+  localizedNames?: LocalizedNames;
   note?: string;
   tags?: string[];
 }
@@ -219,6 +221,7 @@ class RoutesModule {
     route.name = requireName(name);
     if (route.label?.text)
       route.label.text = replaceWholeWord(route.label.text, old ?? "", route.name) ?? route.label.text;
+    refreshEntityLocalizedNames(route, { name: route.name });
   }
 
   regenerate(): void {

@@ -2,6 +2,7 @@ import Alea from "alea";
 import { max } from "d3";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Emblems } from "@/model/political/emblems-generator";
 import { Names } from "@/model/society/names-generator";
 import { Population } from "@/model/society/population-generator";
@@ -29,6 +30,7 @@ export interface Province {
   coa: Emblem;
   pole?: [number, number];
   label?: Label;
+  localizedNames?: LocalizedNames;
   // statistics computed by the provinces editor
   area?: number;
   rural?: number;
@@ -350,6 +352,7 @@ class ProvinceModule {
       (province.formName ? `${province.name} ${province.formName}` : province.name);
     if (province.label?.text)
       province.label.text = replaceWholeWord(province.label.text, old, province.name) ?? province.label.text;
+    refreshEntityLocalizedNames(province, { name: province.name, fullName: province.fullName });
   }
 
   /** Set a province's color */
@@ -359,7 +362,9 @@ class ProvinceModule {
 
   /** Set a province's full name, such as "County of Vel" */
   setFullName(provinceId: number, fullName: string): void {
-    this.living(provinceId).fullName = requireName(fullName);
+    const province = this.living(provinceId);
+    province.fullName = requireName(fullName);
+    refreshEntityLocalizedNames(province, { name: province.name, fullName: province.fullName });
   }
 
   /** Set a province's form, such as County or Duchy; empty clears it. The full name is rebuilt from it */
@@ -368,6 +373,7 @@ class ProvinceModule {
     if (typeof formName !== "string") throw new Error("The form name must be text");
     province.formName = formName.trim();
     province.fullName = province.formName ? `${province.name} ${province.formName}` : province.name;
+    refreshEntityLocalizedNames(province, { name: province.name, fullName: province.fullName });
   }
 
   /** Make a burg inside a province its capital */

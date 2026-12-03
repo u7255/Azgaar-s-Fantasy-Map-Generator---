@@ -3,6 +3,8 @@ import { color, shuffler } from "d3";
 import { CULTURE_TYPES } from "@/data/culture-types";
 import { type ENTITY_MULTIPLIERS, GOODS_DATA, GOODS_ICON_SET } from "@/data/goods";
 import { Icons } from "@/model/icons";
+import { resolveEntityDisplayName } from "@/model/localization/entity-display-name";
+import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Options } from "@/model/options/options-model";
 import { Tags } from "@/model/tags";
 import type { Good } from "@/types/economy";
@@ -180,9 +182,16 @@ export class GoodsModule {
     return this.goodById[i];
   }
 
+  /** The good's display name in the selected localization mode */
+  getName(good: Good): string {
+    return resolveEntityDisplayName(good, { name: good.name, fallbackText: good.name }).text;
+  }
+
   /** Rename a good */
   rename(goodId: number, name: string): void {
-    this.edit(goodId).name = requireName(name);
+    const good = this.edit(goodId);
+    good.name = requireName(name);
+    refreshEntityLocalizedNames(good, { name: good.name });
   }
 
   /** Set a good's icon: an emoji or an icon id */

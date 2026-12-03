@@ -2,6 +2,7 @@ import { type D3DragEvent, drag, easeSinInOut, select, transition } from "d3";
 import { Controllers } from "@/controllers";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
+import { MapEntities } from "@/model/map-entities";
 import type { Regiment } from "@/model/political/military-generator";
 import { Military } from "@/model/political/military-generator";
 import { Tags } from "@/model/tags";
@@ -16,6 +17,7 @@ import { Layers } from "@/renderers/layers";
 import { speak } from "@/services/speech";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { sourceEntityName } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -43,7 +45,9 @@ function editRegiment(selector: string): void {
   drawRotationControl();
 
   Dialog.open("regimentEditor", {
-    title: t("Edit Regiment"),
+    title: t("Edit Regiment: {{regiment}}", {
+      regiment: MapEntities.getName({ type: "regiment", id: regiment.state, sub: regiment.i })
+    }),
     onClose: closeEditor,
     position: { my: "left top", at: "left+10 top+10", of: "#map" }
   });
@@ -141,7 +145,11 @@ function getRegiment(): Regiment | undefined {
 
 function updateRegimentData(regiment: Regiment): void {
   ensureEl("regimentType").className = regiment.n ? "icon-anchor" : "icon-users";
-  ensureEl<HTMLInputElement>("regimentName").value = regiment.name;
+  ensureEl<HTMLInputElement>("regimentName").value = sourceEntityName({
+    type: "regiment",
+    id: regiment.state,
+    sub: regiment.i
+  });
   ensureEl("regimentIcon").innerHTML = Icons.html(regiment.icon ?? "");
   ensureEl<HTMLInputElement>("regimentTags").value = Tags.format(regiment.tags);
   ensureEl("regimentToggleVisibility").className = regiment.hidden ? "icon-eye-off" : "icon-eye";
@@ -291,7 +299,7 @@ function updateRegimentElement(reg: Regiment, el: SVGGElement): void {
     nameText.setAttribute("x", String(rn(reg.x - size, 2)));
     nameText.setAttribute("y", String(rn(reg.y + size * 2.3, 2)));
     nameText.setAttribute("font-size", `${rn(size * 1.6, 2)}px`);
-    nameText.textContent = reg.name;
+    nameText.textContent = MapEntities.getName({ type: "regiment", id: reg.state, sub: reg.i });
   }
 
   const rotationControl = select<SVGGElement, unknown>("#debug").select("#rotationControl");

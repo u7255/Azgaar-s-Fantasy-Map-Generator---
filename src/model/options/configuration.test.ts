@@ -95,6 +95,59 @@ it("keeps reset defaults independent from edited 3D settings", () => {
 });
 
 describe("a file describes its map", () => {
+  it("defaults localized names to Chinese and round-trips the source display switch", () => {
+    expect(defaults().localization.displayMode).toBe("zh");
+    expect(defaults().localization.mapFont).toBe("song-ke");
+    expect(defaults().localization.nameStyle).toBe("western-medieval");
+
+    load(
+      savedFile(map => {
+        map.localization.displayMode = "source";
+        map.localization.mapFont = "wen-kai";
+        map.localization.nameStyle = "western-industrial";
+      })
+    );
+    expect(options.map.localization.displayMode).toBe("source");
+    expect(options.map.localization.mapFont).toBe("wen-kai");
+    expect(options.map.localization.nameStyle).toBe("western-industrial");
+
+    const older = JSON.parse(savedFile(map => (map.seed = "before-localization"))) as MapData;
+    delete (older as Partial<MapData>).localization;
+    load(JSON.stringify(older));
+    expect(options.map.localization.displayMode).toBe("zh");
+    expect(options.map.localization.mapFont).toBe("song-ke");
+    expect(options.map.localization.nameStyle).toBe("western-medieval");
+  });
+
+  it("fills the default style when an older localization block has no nameStyle", () => {
+    const older = JSON.parse(savedFile(map => (map.seed = "before-name-style"))) as MapData;
+    delete older.localization?.nameStyle;
+    load(JSON.stringify(older));
+    expect(options.map.localization.nameStyle).toBe("western-medieval");
+  });
+
+  it("falls back only the unknown name style without resetting display mode or font", () => {
+    const future = JSON.parse(savedFile(map => (map.seed = "future-name-style"))) as MapData;
+    future.localization.displayMode = "source";
+    future.localization.mapFont = "wen-kai";
+    future.localization.nameStyle = "future-style" as never;
+    load(JSON.stringify(future));
+    expect(options.map.localization).toMatchObject({
+      displayMode: "source",
+      mapFont: "wen-kai",
+      nameStyle: "western-medieval"
+    });
+  });
+
+  it("round-trips the bilingual display mode", () => {
+    load(
+      savedFile(map => {
+        map.localization.displayMode = "bilingual";
+      })
+    );
+    expect(options.map.localization.displayMode).toBe("bilingual");
+  });
+
   it("round-trips: load, save, load again is a fixed point", () => {
     const file = savedFile(map => {
       map.seed = "12345";
@@ -621,5 +674,51 @@ describe("a preference nobody has set is null", () => {
     load(savedFile(map => (map.lore.name = "another map")));
     expect(options.app.viewport).toEqual({ width: 900, height: 600 });
     expect(JSON.parse(localStorage.getItem("fmg-options")!).app.viewport).toEqual({ width: 900, height: 600 });
+  });
+});
+
+describe("the interface variant is an app preference", () => {
+  it("defaults to refined", () => {
+    expect(Options.getDefaultOptions().app.ui.variant).toBe("refined");
+  });
+
+  it("fills refined when an older stored configuration has no variant", () => {
+    const stored = Options.getDefaultOptions();
+    stored.app.ui.tooltipSize = 21;
+    delete (stored.app.ui as Partial<typeof stored.app.ui>).variant;
+    localStorage.setItem("fmg-options", JSON.stringify(stored));
+
+    Options.restore();
+
+    expect(options.app.ui.variant).toBe("refined");
+    expect(options.app.ui.tooltipSize).toBe(21);
+  });
+
+  it("falls back only an unknown variant without losing other interface preferences", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const stored = Options.getDefaultOptions();
+    stored.app.ui.variant = "future-ui" as never;
+    stored.app.ui.tooltipSize = 22;
+    localStorage.setItem("fmg-options", JSON.stringify(stored));
+
+    Options.restore();
+
+    expect(options.app.ui.variant).toBe("refined");
+    expect(options.app.ui.tooltipSize).toBe(22);
+  });
+
+  it("persists the variant in app settings and never in the map", () => {
+    Options.set(o => (o.app.ui.variant = "classic"));
+    Options.persist();
+
+    expect(JSON.parse(localStorage.getItem("fmg-options")!).app.ui.variant).toBe("classic");
+    expect(JSON.parse(JSON.stringify(options.map))).not.toHaveProperty("app");
+    expect(JSON.stringify(options.map)).not.toContain('"variant":"classic"');
+  });
+
+  it("keeps the selected variant when a map is loaded", () => {
+    options.app.ui.variant = "classic";
+    load(savedFile(map => (map.lore.name = "another interface's map")));
+    expect(options.app.ui.variant).toBe("classic");
   });
 });

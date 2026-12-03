@@ -25,6 +25,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { EconomyTerms } from "@/ui/economy-view";
+import { currentEntityName, sourceEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { wiki } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -171,7 +172,7 @@ function getMilitaryColumns(): EditorColumn<MilitaryRow>[] {
       label: t("State"),
       width: "7em",
       permanent: true,
-      sortBy: row => row.state.name || "",
+      sortBy: row => currentEntityName({ type: "state", id: row.state.i }, row.state.name),
       sortType: "alpha"
     },
     ...unitColumns,
@@ -300,9 +301,11 @@ function renderMilitaryPage(view: TableView<MilitaryRow>): void {
           return `<div data-col="${`unit:${unit.name}`}" data-tip="${t("{{unit}} units number", { unit: unit.name })}">${percentage ? percent(value, totals.units[unit.name] || 0) : Military.getTroops(value)}</div>`;
         })
         .join("");
+      const stateName = currentEntityName({ type: "state", id: row.state.i }, row.state.name);
+      const sourceState = sourceEntityName({ type: "state", id: row.state.i });
       return /* html */ `<div class="states" data-id="${row.state.i}">
-        <fill-box data-col="color" data-tip="${row.state.fullName}" fill="${row.state.color}" disabled></fill-box>
-        <input data-col="state" data-tip="${row.state.fullName}" value="${row.state.name}" readonly />
+        <fill-box data-col="color" data-tip="${sourceState}" fill="${row.state.color}" disabled></fill-box>
+        <input data-col="state" data-tip="${sourceState}" value="${stateName}" readonly />
         ${unitCells}
         <div data-col="total" data-tip="${t("Total military personnel (considering crew)")}" style="font-weight: bold">${percentage ? percent(row.total, totals.total) : si(Military.getTroops(row.total))}</div>
         <div data-col="population" data-tip="${t("State population")}">${percentage ? percent(row.population, totals.population) : si(row.population)}</div>
@@ -461,12 +464,12 @@ function militaryCustomize(): void {
 
     if (type === "biomes") {
       const biomes = pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }));
-      selectLimitation(el, biomes);
+      selectLimitation(el, biomes, "biome");
       return;
     }
-    if (type === "states") return selectLimitation(el, pack.states);
-    if (type === "cultures") return selectLimitation(el, pack.cultures);
-    if (type === "religions") return selectLimitation(el, pack.religions);
+    if (type === "states") return selectLimitation(el, pack.states, "state");
+    if (type === "cultures") return selectLimitation(el, pack.cultures, "culture");
+    if (type === "religions") return selectLimitation(el, pack.religions, "religion");
     if (type === "goods") return selectGoods(el);
   });
 
@@ -484,8 +487,12 @@ function militaryCustomize(): void {
     return attr?.length ? "some" : "all";
   }
 
-  function getLimitTip(attr: number[] | undefined, items: readonly LimitationItem[]): string {
-    return attr?.length ? limitationTip(attr, items) : "";
+  function getLimitTip(
+    attr: number[] | undefined,
+    items: readonly LimitationItem[],
+    entityType?: "biome" | "state" | "culture" | "religion"
+  ): string {
+    return attr?.length ? limitationTip(attr, items, entityType) : "";
   }
 
   function addUnitLine(unit: MilitaryUnit): void {
@@ -498,7 +505,7 @@ function militaryCustomize(): void {
       return `<button
           data-tip="${LIMIT_TIPS[attr]}"
           data-type="${attr}"
-          title="${escapeHtml(getLimitTip(unit[attr], data))}"
+          title="${escapeHtml(getLimitTip(unit[attr], data, attr.slice(0, -1) as "biome" | "state" | "culture" | "religion"))}"
           data-value="${getLimitValue(unit[attr])}">
           ${getLimitText(unit[attr])}
         </button>`;
@@ -549,7 +556,7 @@ function militaryCustomize(): void {
   }
 
   function getGoodsTitle(goods?: number[]): string {
-    return goods?.length ? limitationTip(goods, options.map.goods) : t("none");
+    return goods?.length ? limitationTip(goods, options.map.goods, "good") : t("none");
   }
 
   function getGoodsBadges(goods?: number[]): string {
@@ -566,6 +573,7 @@ function militaryCustomize(): void {
       items: options.map.goods,
       allowed: el.dataset.value ? el.dataset.value.split(",").map(Number) : [],
       exact: true,
+      entityType: "good",
       badge: item =>
         `<svg width="1.4em" height="1.4em" style="vertical-align: middle">${goodBadge(item as Good)}</svg>`,
       onApply: goods => {
@@ -576,12 +584,17 @@ function militaryCustomize(): void {
     });
   }
 
-  function selectLimitation(el: HTMLElement, items: LimitationItem[]): void {
+  function selectLimitation(
+    el: HTMLElement,
+    items: LimitationItem[],
+    entityType: "biome" | "state" | "culture" | "religion"
+  ): void {
     const type = el.dataset.type!;
     pickLimitation({
       title: t("Limit unit"),
       heading: t("Limit unit by {{type}}", { type }),
       items,
+      entityType,
       allowed: el.dataset.value ? el.dataset.value.split(",").map(Number) : [],
       onApply: allowed => {
         el.dataset.value = allowed.join(",");

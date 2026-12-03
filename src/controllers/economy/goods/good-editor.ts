@@ -4,6 +4,7 @@ import { CULTURE_TYPE_LABELS, DEMAND_CATEGORY_LABELS } from "@/data/id-labels";
 import { DEMAND_CATEGORY_ICONS, DEMAND_PRIORITY } from "@/model/economy/demand";
 import { DEFAULT_CARRIAGE, Goods } from "@/model/economy/goods-generator";
 import { Icons } from "@/model/icons";
+import { MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { Tags } from "@/model/tags";
 import { getDecima, getDistance, getMoneyUnit } from "@/model/units";
@@ -15,6 +16,7 @@ import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { sourceEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { getRandomColor } from "@/utils/color-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -37,7 +39,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
   const biomeOutputSummary = (): string => {
     const entries = Object.entries(biomeOutputState).filter(([, v]) => (v ?? 0) > 0);
     if (!entries.length) return t("None");
-    return entries.map(([id, v]) => `${pack.biomes[Number(id)].name}: ${v}`).join(", ");
+    return entries.map(([id, v]) => `${MapEntities.getName({ type: "biome", id: Number(id) })}: ${v}`).join(", ");
   };
 
   const multipliers: { [K in MultiplierDimKey]?: Partial<Record<string, number>> } = {
@@ -71,7 +73,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
 
   Dialog.open("goodEditor", {
     width: "36em",
-    title: editedGood ? t("Edit good") : t("Add"),
+    title: editedGood ? t("Edit good: {{good}}", { good: Goods.getName(editedGood) }) : t("Add"),
     footer: economyWikiButton("goodEditorWiki"),
     buttons: [
       {
@@ -127,7 +129,11 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
               if (!good) errors.push(t("Recipe references unknown good id: {{- id}}", { id }));
               const amount = Number(ingredientAmount);
               if (Number.isNaN(amount) || !Number.isFinite(amount) || amount <= 0)
-                errors.push(t("Invalid recipe amount for good {{- good}}", { good: good?.name }));
+                errors.push(
+                  t("Invalid recipe amount for good {{- good}}", {
+                    good: good ? Goods.getName(good) : undefined
+                  })
+                );
             }
 
             if (!Object.keys(recipe).length) errors.push(t("Each recipe must have at least one ingredient"));
@@ -251,7 +257,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         <div class="ge-section-title">${t("General")}</div>
         <div class="ge-grid">
           <label for="newGoodName">${t("Name")}*</label>
-          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood?.name || "")}" />
+          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood ? sourceEntityName({ type: "good", id: editedGood.i }) : "")}" />
           <span></span>
 
           <label for="newGoodTags">${t("Tags")}</label>
@@ -345,7 +351,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
     const recipeList = ensureEl("newGoodRecipeList");
 
     const defaultGoodId = options.map.goods[0]?.i ?? 0;
-    const sortedGoods = [...options.map.goods].sort((a, b) => a.name.localeCompare(b.name));
+    const sortedGoods = [...options.map.goods].sort((a, b) => Goods.getName(a).localeCompare(Goods.getName(b)));
 
     const isRawProductionEmpty = () =>
       !Object.values(biomeOutputState).some(v => (v ?? 0) > 0) && !findEl("newGoodDistribution")?.textContent?.trim();
@@ -382,7 +388,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
                 .map(
                   ([ingredientId, amount], ingredientIndex) => /*html*/ `
                     <div class="ge-recipe-ing" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">
-                      <select class="recipeGoodSelect" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">${sortedGoods.map(good => `<option value="${good.i}" ${good.i === Number(ingredientId) ? "selected" : ""}>${escapeHtml(good.name)}</option>`).join("")}</select>
+                      <select class="recipeGoodSelect" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">${sortedGoods.map(good => `<option value="${good.i}" ${good.i === Number(ingredientId) ? "selected" : ""}>${escapeHtml(Goods.getName(good))}</option>`).join("")}</select>
                       <input class="recipeAmountInput" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}" type="number" min="1" step="1" value="${amount}" />
                       <span class="recipeRemoveIngredient icon-trash-empty pointer" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}" data-tip="${t("Remove")}" />
                     </div>`
@@ -541,11 +547,11 @@ const MULTIPLIER_LABELS: Record<MultiplierDimKey, string> = {
 
 function getMultiplierEntityName(dim: MultiplierDimKey, id: string): string {
   if (dim === "cultureType") return CULTURE_TYPE_LABELS[id] ?? id;
-  if (dim === "culture") return pack.cultures[+id]?.name ?? `Culture ${id}`;
-  if (dim === "state") return pack.states[+id]?.name ?? `State ${id}`;
-  if (dim === "religion") return pack.religions[+id]?.name ?? `Religion ${id}`;
-  if (dim === "zone") return pack.zones.find(z => z.i === +id)?.name ?? `Zone ${id}`;
-  return pack.biomes[+id]?.name ?? `Biome ${id}`;
+  if (dim === "culture") return MapEntities.getName({ type: "culture", id: +id });
+  if (dim === "state") return MapEntities.getName({ type: "state", id: +id });
+  if (dim === "religion") return MapEntities.getName({ type: "religion", id: +id });
+  if (dim === "zone") return MapEntities.getName({ type: "zone", id: +id });
+  return MapEntities.getName({ type: "biome", id: +id });
 }
 
 function openMultiplierPopup(
@@ -553,51 +559,55 @@ function openMultiplierPopup(
   currentValues: Partial<Record<string, number>>,
   onApply: (values: Partial<Record<string, number>>) => void
 ) {
-  type Entity = { id: string; name: string; color?: string };
+  type Entity = { id: string; label: string; color?: string };
 
   let entities: Entity[];
   let label: string;
 
   switch (dim) {
     case "cultureType":
-      entities = CULTURE_TYPES.map(ct => ({ id: ct, name: CULTURE_TYPE_LABELS[ct] ?? ct }));
+      entities = CULTURE_TYPES.map(ct => ({ id: ct, label: CULTURE_TYPE_LABELS[ct] ?? ct }));
       label = MULTIPLIER_LABELS.cultureType;
       break;
     case "culture":
       entities = pack.cultures
         .filter(c => c.i && !c.removed)
-        .map(c => ({ id: String(c.i), name: c.name, color: c.color }));
+        .map(c => ({ id: String(c.i), label: MapEntities.getName({ type: "culture", id: c.i }), color: c.color }));
       label = MULTIPLIER_LABELS.culture;
       break;
     case "state":
       entities = pack.states
         .filter(s => s.i && !s.removed)
-        .map(s => ({ id: String(s.i), name: s.fullName || s.name, color: s.color }));
+        .map(s => ({ id: String(s.i), label: MapEntities.getName({ type: "state", id: s.i }), color: s.color }));
       label = MULTIPLIER_LABELS.state;
       break;
     case "religion":
       entities = pack.religions
         .filter(r => r.i && !r.removed)
-        .map(r => ({ id: String(r.i), name: r.name, color: r.color }));
+        .map(r => ({ id: String(r.i), label: MapEntities.getName({ type: "religion", id: r.i }), color: r.color }));
       label = MULTIPLIER_LABELS.religion;
       break;
     case "biome":
       entities = pack.biomes
         .filter(biome => !biome.removed)
-        .map(({ i, name, color }) => ({ id: String(i), name, color }));
+        .map(({ i, color }) => ({ id: String(i), label: MapEntities.getName({ type: "biome", id: i }), color }));
       label = MULTIPLIER_LABELS.biome;
       break;
     case "zone":
       // zone colors are hatch pattern refs (url(#...)); fill-box renders them, a plain dot can't
-      entities = pack.zones.map(z => ({ id: String(z.i), name: z.name, color: z.color }));
+      entities = pack.zones.map(z => ({
+        id: String(z.i),
+        label: MapEntities.getName({ type: "zone", id: z.i }),
+        color: z.color
+      }));
       label = MULTIPLIER_LABELS.zone;
       break;
   }
 
   const rows = entities.map(entity => {
     const val = currentValues[entity.id] ?? 1;
-    const box = `<fill-box fill="${entity.color || getRandomColor()}" size="1em" disabled data-tip="${escapeHtml(entity.name)}"></fill-box>`;
-    return `${box}<span>${escapeHtml(entity.name)}</span><input type="number" class="mPopupInput" data-id="${entity.id}" min="0" step="0.1" style="width:5em;" value="${val}" />`;
+    const box = `<fill-box fill="${entity.color || getRandomColor()}" size="1em" disabled data-tip="${escapeHtml(entity.label)}"></fill-box>`;
+    return `${box}<span>${escapeHtml(entity.label)}</span><input type="number" class="mPopupInput" data-id="${entity.id}" min="0" step="0.1" style="width:5em;" value="${val}" />`;
   });
 
   const popupEl = document.createElement("div");
@@ -671,9 +681,9 @@ function openBiomeProductionPopup(
 ) {
   const rows = pack.biomes
     .filter(biome => !biome.removed)
-    .map(({ i, name }) => {
+    .map(({ i }) => {
       const val = currentValues[i] ?? 0;
-      return `<span>${escapeHtml(name)}</span><input type="number" class="bpPopupInput" data-id="${i}" min="0" step="0.01" style="width:5em;" value="${val}" />`;
+      return `<span>${escapeHtml(MapEntities.getName({ type: "biome", id: i }))}</span><input type="number" class="bpPopupInput" data-id="${i}" min="0" step="0.01" style="width:5em;" value="${val}" />`;
     })
     .join("");
 

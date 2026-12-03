@@ -2,6 +2,7 @@ import { Controllers } from "@/controllers";
 import type { Note } from "@/controllers/story/notes-editor";
 import { type EntityType, MapEntities } from "@/model/map-entities";
 import { mapHistory } from "@/model/map-history";
+import { Lore } from "@/model/story/lore";
 import {
   convertTemperature,
   formatPrice,
@@ -40,7 +41,8 @@ function id(): number {
 }
 
 function name(): string {
-  return typeof options === "undefined" ? "Unnamed map" : options.map.lore.name || "Unnamed map";
+  if (typeof options === "undefined") return "Unnamed map";
+  return options.map.lore.name ? Lore.getName() : "Unnamed map";
 }
 
 async function context(chat: Chat): Promise<string> {
@@ -67,7 +69,11 @@ async function context(chat: Chat): Promise<string> {
   const vassals = pack.states.flatMap(state =>
     state.i && !state.removed
       ? (state.diplomacy ?? []).flatMap((relation, j) =>
-          relation === "Vassal" ? [`${state.name} (state:${state.i}) of ${pack.states[j]?.name} (state:${j})`] : []
+          relation === "Vassal"
+            ? [
+                `${MapEntities.getName({ type: "state", id: state.i })} (state:${state.i}) of ${MapEntities.getName({ type: "state", id: j })} (state:${j})`
+              ]
+            : []
         )
       : []
   );
@@ -156,8 +162,11 @@ const NAMED_TYPES: EntityType[] = [
 ];
 const MAX_NAMED_KEYS = 40;
 const WORD_CHAR = /[\p{L}\p{N}]/u;
+const HAN_CHAR = /\p{Script=Han}/u;
 
 function wordIndex(text: string, word: string): number {
+  // Chinese names are generally written inside a sentence without spaces.
+  if (HAN_CHAR.test(word)) return text.indexOf(word);
   for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1))
     if (!WORD_CHAR.test(text[at - 1] ?? "") && !WORD_CHAR.test(text[at + word.length] ?? "")) return at;
   return -1;
@@ -168,13 +177,18 @@ function namedKeys(text: string): string {
   const named = new Map<string, { at: number; keys: string[] }>();
   for (const type of NAMED_TYPES)
     for (const { ref, entity } of MapEntities.collect(type)) {
-      const { name } = entity as { name?: unknown };
-      if (typeof name !== "string" || name.length < 3) continue;
-      const at = named.get(name)?.at ?? wordIndex(text, name);
-      if (at < 0) continue;
-      const entry = named.get(name) ?? { at, keys: [] };
-      entry.keys.push(MapEntities.key(ref));
-      named.set(name, entry);
+      const names = new Set(
+        [MapEntities.getName(ref), (entity as { name?: unknown }).name].filter(
+          (value): value is string => typeof value === "string" && value.length >= (HAN_CHAR.test(value) ? 2 : 3)
+        )
+      );
+      for (const name of names) {
+        const at = named.get(name)?.at ?? wordIndex(text, name);
+        if (at < 0) continue;
+        const entry = named.get(name) ?? { at, keys: [] };
+        entry.keys.push(MapEntities.key(ref));
+        named.set(name, entry);
+      }
     }
   const lines = [...named]
     .sort(([, a], [, b]) => a.at - b.at)

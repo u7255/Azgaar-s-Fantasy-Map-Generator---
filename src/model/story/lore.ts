@@ -1,11 +1,20 @@
 // The map's lore in `options.map.lore`: its name, calendar and the author's description. See docs/architecture/configuration.md
+import { resolveLoreDisplayName } from "@/model/localization/entity-display-name";
+import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Names } from "@/model/society/names-generator";
 import { requireName } from "@/utils/validation-utils";
 
 class LoreModel {
   /** Rename the map; files it is downloaded as take the name */
   rename(name: string): void {
-    options.map.lore.name = requireName(name);
+    const lore = options.map.lore;
+    lore.name = requireName(name);
+    refreshEntityLocalizedNames(lore, { name: lore.name });
+  }
+
+  /** The map title in the selected display mode, never its description */
+  getName(): string {
+    return resolveLoreDisplayName(options.map.lore);
   }
 
   /** Set the current year, a whole number that may be negative; history and battle reports are dated by it */
