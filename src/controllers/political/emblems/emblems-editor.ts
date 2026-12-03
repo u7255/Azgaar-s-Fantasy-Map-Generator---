@@ -15,7 +15,6 @@ import { cloneEmblem, emblemURL, loadEmblemIcons } from "@/services/io/emblem-im
 import { getFileName } from "@/services/io/file-name";
 import type { Emblem, EmblemCharge, HeraldicEmblem } from "@/types/emblems";
 import { Dialog } from "@/ui/dialog/dialog";
-import { currentEntityName } from "@/ui/entity-name";
 
 import { highlightEmblemElement } from "@/ui/map/highlight";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -336,32 +335,24 @@ function updateElementSelectors(): void {
   // update option list and select actual values
   emblemStates.options.length = 0;
   const neutralBurgs = validBurgs.filter(b => !b.state);
-  if (neutralBurgs.length)
-    emblemStates.options.add(
-      new Option(currentEntityName({ type: "state", id: 0 }, pack.states[0].name), "0", false, !state)
-    );
+  if (neutralBurgs.length) emblemStates.options.add(new Option(pack.states[0].name, "0", false, !state));
   const stateList = pack.states.filter(s => s.i && !s.removed);
   stateList.forEach(s => {
-    emblemStates.options.add(
-      new Option(currentEntityName({ type: "state", id: s.i }, s.name), String(s.i), false, s.i === state)
-    );
+    emblemStates.options.add(new Option(s.name, String(s.i), false, s.i === state));
   });
 
   emblemProvinces.options.length = 0;
   emblemProvinces.options.add(new Option("", "0", false, !province));
   const provinceList = pack.provinces.filter(p => !p.removed && p.state === state);
   provinceList.forEach(p => {
-    emblemProvinces.options.add(
-      new Option(currentEntityName({ type: "province", id: p.i }, p.name), String(p.i), false, p.i === province)
-    );
+    emblemProvinces.options.add(new Option(p.name, String(p.i), false, p.i === province));
   });
 
   emblemBurgs.options.length = 0;
   emblemBurgs.options.add(new Option("", "0", false, !burg));
   const burgList = validBurgs.filter(b => (province ? pack.cells.province[b.cell] === province : b.state === state));
   burgList.forEach(b => {
-    const name = currentEntityName({ type: "burg", id: b.i }, b.name);
-    emblemBurgs.options.add(new Option(b.capital ? `👑 ${name}` : name, String(b.i), false, b.i === burg));
+    emblemBurgs.options.add(new Option(b.capital ? `👑 ${b.name}` : b.name, String(b.i), false, b.i === burg));
   });
   emblemBurgs.options[0].disabled = true;
 
@@ -373,7 +364,7 @@ function updateEmblemData(): void {
   const el = currentEl;
   if (!el.coa) return;
   ensureEl("emblemImage").setAttribute("href", `#${currentId}`);
-  let name = currentEntityName({ type: currentType, id: el.i }, el.name);
+  let name = el.fullName || el.name;
   if (currentType === "burg") name = t("Burg of {{- burg}}", { burg: name });
   ensureEl("emblemArmiger").textContent = name ?? "";
 

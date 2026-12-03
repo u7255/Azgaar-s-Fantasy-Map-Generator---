@@ -1,7 +1,6 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
-import { MapEntities } from "@/model/map-entities";
 import {
   type Feature,
   Features,
@@ -10,6 +9,7 @@ import {
   LAKE_SUBTYPES,
   OCEAN_SUBTYPES
 } from "@/model/physical/features-generator";
+import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { getArea, getAreaUnit } from "@/model/units";
 import { Layers } from "@/renderers/layers";
@@ -28,13 +28,6 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import {
-  currentEntityName,
-  localizedNameColumn,
-  localizedNameCsv,
-  renderLocalizedNameCell,
-  sourceEntityName
-} from "@/ui/entity-name";
 import { highlightArea, highlightOutline } from "@/ui/map/highlight";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -43,26 +36,13 @@ import { getVertexPath } from "@/utils/path-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "featuresOverview" as const;
-const CSV_COLUMNS = [
-  "Id",
-  "Name",
-  "Chinese Name",
-  "Original Name",
-  "Type",
-  "Subtype",
-  "Group",
-  "Tags",
-  "Area",
-  "Map area",
-  "Cut by border"
-];
+const CSV_COLUMNS = ["Id", "Name", "Meaning", "Type", "Subtype", "Group", "Tags", "Area", "Map area", "Cut by border"];
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let filterState: { search: string; type: string; subtype: string };
 
 const columns: EditorColumn<Feature>[] = [
   { key: "locate", width: "1.4em", permanent: true },
   { key: "name", label: t("Feature"), width: "9em", permanent: true, sortBy: getName, sortType: "alpha" },
-  localizedNameColumn<Feature>({ getRef: feature => ({ type: "feature", id: feature.i }) }),
   { key: "type", label: t("Type"), width: "9em", sortBy: getTypeLabel, sortType: "alpha" },
   {
     key: "group",
@@ -96,7 +76,7 @@ const SUBTYPES: Record<FeatureType, readonly string[]> = {
 
 const UNNAMED = t("Unnamed");
 function getName(feature: Feature) {
-  return currentEntityName({ type: "feature", id: feature.i }, feature.name) || UNNAMED;
+  return feature.name || UNNAMED;
 }
 
 // a feature cut by the map border continues beyond it: assume it keeps its share of the map over the whole globe
@@ -126,14 +106,7 @@ function getFilteredFeatures(): Feature[] {
     if (filterState.type !== "all" && feature.type !== filterState.type) return false;
     if (filterState.subtype !== "all" && feature.subtype !== filterState.subtype) return false;
     if (!search) return true;
-    const { chinese, original } = MapEntities.getNameParts({ type: "feature", id: feature.i });
-    return Tags.matches(search, chinese || original, feature.tags, [
-      original,
-      getName(feature),
-      feature.type,
-      feature.subtype,
-      feature.group
-    ]);
+    return Tags.matches(search, getName(feature), feature.tags, [feature.type, feature.subtype, feature.group]);
   });
 }
 
@@ -302,8 +275,7 @@ function renderFeaturesPage(view: TableView<Feature>): void {
   for (const feature of view.rows) {
     lines += /* html */ `<div class="states" data-id="${feature.i}">
       <span data-tip="${t("Locate on map")}" data-col="locate" class="icon-target"></span>
-      <input data-tip="${t("Name")}" class="featureName stateName" value="${escapeHtml(sourceEntityName({ type: "feature", id: feature.i }))}" placeholder="${UNNAMED}" data-col="name" />
-      ${renderLocalizedNameCell({ type: "feature", id: feature.i })}
+      <input data-tip="${sentences(t("Name"), t("Click to change"))}" class="featureName stateName pointer" value="${escapeHtml(feature.name || "")}" placeholder="${UNNAMED}" data-col="name" readonly />
       ${renderTypeCell(feature)}
       ${renderGroupCell(feature, Object.keys(styles.lakes.groups))}
       ${renderAreaCell(feature, unit)}
@@ -345,9 +317,9 @@ const rowActions: Record<string, Record<string, (element: HTMLElement) => void>>
     "span.featureGroupStyle": editGroupStyle,
     "span.icon-book": editNote,
     "span.icon-pencil": openLakeEditor,
-    "span.featureCoastline": openCoastlineEditor
+    "span.featureCoastline": openCoastlineEditor,
+    "input.featureName": editName
   },
-  input: { "input.featureName": changeName },
   change: {
     "input.featureTags": changeTags,
     "select.featureSubtype": changeSubtype,
@@ -421,11 +393,13 @@ function zoomToFeature(element: HTMLElement): void {
   highlightArea({ x: minX, y: minY, width: maxX - minX, height: maxY - minY }, 3);
 }
 
-function changeName(input: HTMLElement): void {
-  const feature = getFeature(input);
-  const name = (input as HTMLInputElement).value.trim();
-  if (name) Features.rename(feature.i, name);
-  else feature.name = "";
+function editName(input: HTMLElement): void {
+  void Controllers.NameEditor.openPlace("feature", getFeature(input).i, {
+    owner: dialogId,
+    onApply: () => {
+      featuresTable.refresh();
+    }
+  });
 }
 
 function changeTags(input: HTMLElement): void {
@@ -468,13 +442,12 @@ function openCoastlineEditor(element: HTMLElement): void {
 function downloadFeaturesData(): void {
   const unit = getAreaUnit();
   const headers = CSV_COLUMNS.map(column => (["Area", "Map area"].includes(column) ? `${column} (${unit})` : column));
-  const rows = featuresTable.view().all.map(feature => {
-    const [chineseName, originalName] = localizedNameCsv({ type: "feature", id: feature.i });
-    return [
+  const rows = featuresTable
+    .view()
+    .all.map(feature => [
       feature.i,
       getName(feature),
-      chineseName,
-      originalName,
+      feature.meaning ? Meanings.write(feature.meaning) : "",
       feature.type,
       feature.subtype,
       feature.group,
@@ -482,8 +455,7 @@ function downloadFeaturesData(): void {
       getArea(getCalculatedArea(feature)),
       getArea(feature.area),
       feature.border
-    ];
-  });
+    ]);
   Csv.download("Features", headers, rows);
 }
 
@@ -494,10 +466,16 @@ async function uploadFeaturesCsv(text: string): Promise<void> {
   const updated = await Controllers.CsvUpload.update(
     text,
     CSV_COLUMNS,
-    { find, units, text: ["Name", "Tags"] },
+    { find, units, text: ["Name", "Meaning", "Tags"] },
     (id, row) => {
       const feature = find(id)!;
-      row.apply("Name", name => Features.rename(feature.i, name), getName(feature));
+      const name = getName(feature);
+      if (feature.type === "ocean") {
+        row.apply("Name", name => Features.rename(id, name), name);
+        row.apply("Meaning", () => {
+          throw new Error(t("The name of an ocean has no meaning"));
+        });
+      } else row.named("Name", "feature", { name, meaning: feature.meaning });
       row.apply("Subtype", subtype => Features.setSubtype(feature.i, subtype), feature.subtype);
       row.apply("Group", group => Features.setGroup(feature.i, group), feature.group);
       row.assign("Tags", tags => Tags.set(feature, tags), Tags.format(feature.tags));

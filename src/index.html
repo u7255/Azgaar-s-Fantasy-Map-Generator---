@@ -1,22 +1,8 @@
 <!doctype html>
-<html lang="en" data-ui-variant="refined">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      (() => {
-        const variants = ["classic", "refined"];
-        let variant = "refined";
-        try {
-          const stored = JSON.parse(localStorage.getItem("fmg-options") || "{}");
-          const saved = stored?.app?.ui?.variant;
-          if (variants.includes(saved)) variant = saved;
-        } catch {
-          // Blocked or malformed storage keeps the refined default.
-        }
-        document.documentElement.dataset.uiVariant = variant;
-      })();
-    </script>
     <title>Azgaar's Fantasy Map Generator</title>
     <meta name="application-name" content="Azgaar's Fantasy Map Generator" />
     <meta name="author" content="Azgaar" />
@@ -374,10 +360,6 @@
           </button>
           <button id="layersTab" data-tip="Click to change map layers" class="options active">Layers</button>
           <button id="styleTab" data-tip="Click to open style editor" class="options">Style</button>
-          <button id="localizationTab" data-tip="Open deep localization" class="options">
-            <span class="icon-globe" aria-hidden="true"></span>
-            <span id="localizationTabLabel">Deep Localization</span>
-          </button>
           <button id="optionsTab" data-tip="Click to change generation and UI options" class="options">Options</button>
           <button id="toolsTab" data-tip="Click to open tools menu" class="options">Tools</button>
           <button id="aboutTab" data-tip="Click to see Generator info" class="options">About</button>

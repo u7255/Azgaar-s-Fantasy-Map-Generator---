@@ -2,7 +2,7 @@ import { Controllers } from "@/controllers";
 import type { Note } from "@/controllers/story/notes-editor";
 import { type EntityType, MapEntities } from "@/model/map-entities";
 import { mapHistory } from "@/model/map-history";
-import { Lore } from "@/model/story/lore";
+import { Events } from "@/model/story/events";
 import {
   convertTemperature,
   formatPrice,
@@ -41,8 +41,7 @@ function id(): number {
 }
 
 function name(): string {
-  if (typeof options === "undefined") return "Unnamed map";
-  return options.map.lore.name ? Lore.getName() : "Unnamed map";
+  return typeof options === "undefined" ? "Unnamed map" : options.map.lore.name || "Unnamed map";
 }
 
 async function context(chat: Chat): Promise<string> {
@@ -63,21 +62,24 @@ async function context(chat: Chat): Promise<string> {
     `religions: ${live(pack.religions)}`,
     `rivers: ${pack.rivers?.length ?? 0}`,
     `markers: ${pack.markers?.length ?? 0}`,
-    `chronicle entries: ${pack.states[0]?.diplomacy?.length ?? 0} (\`States.getChronicle()\`: entries as text lines, the first the title; HTML-escaped)`
+    `events: ${pack.events.length} (wars, alliances, vassalages, battles and the user's own; \`Events.list({ type, state, against, parent, regiment, ongoing })\`)`
   ];
   // The only one-sided relation; models read a bare "Vassal" the wrong way round
   const vassals = pack.states.flatMap(state =>
     state.i && !state.removed
       ? (state.diplomacy ?? []).flatMap((relation, j) =>
-          relation === "Vassal"
-            ? [
-                `${MapEntities.getName({ type: "state", id: state.i })} (state:${state.i}) of ${MapEntities.getName({ type: "state", id: j })} (state:${j})`
-              ]
-            : []
+          relation === "Vassal" ? [`${state.name} (state:${state.i}) of ${pack.states[j]?.name} (state:${j})`] : []
         )
       : []
   );
   if (vassals.length) facts.push(`vassals: ${vassals.join("; ")}`);
+  const sides = (ids: number[]) => ids.map(id => `${pack.states[id]?.name ?? "former state"} (state:${id})`).join(", "); // English, as the model reads it
+  const wars = Events.list({ type: "war", ongoing: true }).map(
+    war => `${war.name} (event:${war.i}): ${sides(war.attackers)} against ${sides(war.defenders) || "a vanished foe"}`
+  );
+  if (wars.length) facts.push(`wars going on: ${wars.join("; ")}`);
+  const battles = Events.list({ type: "battle" }).length;
+  if (battles) facts.push(`battles in the history: ${battles}`);
   const sections = [
     `# Current map\n\n${facts.map(fact => `- ${fact}`).join("\n")}`,
     await noteContext(),
@@ -162,11 +164,8 @@ const NAMED_TYPES: EntityType[] = [
 ];
 const MAX_NAMED_KEYS = 40;
 const WORD_CHAR = /[\p{L}\p{N}]/u;
-const HAN_CHAR = /\p{Script=Han}/u;
 
 function wordIndex(text: string, word: string): number {
-  // Chinese names are generally written inside a sentence without spaces.
-  if (HAN_CHAR.test(word)) return text.indexOf(word);
   for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1))
     if (!WORD_CHAR.test(text[at - 1] ?? "") && !WORD_CHAR.test(text[at + word.length] ?? "")) return at;
   return -1;
@@ -177,18 +176,13 @@ function namedKeys(text: string): string {
   const named = new Map<string, { at: number; keys: string[] }>();
   for (const type of NAMED_TYPES)
     for (const { ref, entity } of MapEntities.collect(type)) {
-      const names = new Set(
-        [MapEntities.getName(ref), (entity as { name?: unknown }).name].filter(
-          (value): value is string => typeof value === "string" && value.length >= (HAN_CHAR.test(value) ? 2 : 3)
-        )
-      );
-      for (const name of names) {
-        const at = named.get(name)?.at ?? wordIndex(text, name);
-        if (at < 0) continue;
-        const entry = named.get(name) ?? { at, keys: [] };
-        entry.keys.push(MapEntities.key(ref));
-        named.set(name, entry);
-      }
+      const { name } = entity as { name?: unknown };
+      if (typeof name !== "string" || name.length < 3) continue;
+      const at = named.get(name)?.at ?? wordIndex(text, name);
+      if (at < 0) continue;
+      const entry = named.get(name) ?? { at, keys: [] };
+      entry.keys.push(MapEntities.key(ref));
+      named.set(name, entry);
     }
   const lines = [...named]
     .sort(([, a], [, b]) => a.at - b.at)

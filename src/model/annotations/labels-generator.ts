@@ -1,4 +1,3 @@
-import type { LocalizedNames } from "@/model/localization/localized-names";
 import type { LayerId } from "@/renderers/layers";
 import type { Point } from "@/types/global";
 import { safeParseJSON } from "@/utils/string-utils";
@@ -218,7 +217,7 @@ export class LabelsModule {
   }
 
   getEntity(type: LabelType, id: number) {
-    const entities: Record<LabelType, { i: number; label?: Label; localizedNames?: LocalizedNames }[]> = {
+    const entities: Record<LabelType, { i: number; label?: Label }[]> = {
       state: pack.states,
       province: pack.provinces,
       burg: pack.burgs,
@@ -227,16 +226,6 @@ export class LabelsModule {
       added: pack.addedLabels
     };
     return entities[type].find(entity => entity.i === id);
-  }
-
-  getLocalizedNames(type: LabelType, id: number): LocalizedNames | undefined {
-    return this.getEntity(type, id)?.localizedNames;
-  }
-
-  setLocalizedNames(type: LabelType, id: number, localizedNames: LocalizedNames | null): void {
-    const entity = this.requireEntity(type, id);
-    if (localizedNames) entity.localizedNames = localizedNames;
-    else delete entity.localizedNames;
   }
 
   /** Move a label to a label group, which sets its style and when it shows */

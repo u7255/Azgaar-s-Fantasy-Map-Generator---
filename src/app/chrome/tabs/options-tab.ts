@@ -37,12 +37,10 @@ import { applyZoomExtent, fitMapToScreen, setViewport } from "@/ui/map/canvas";
 import { constrainZoom, setMapZoom, setTranslateExtent, setZoomExtent } from "@/ui/map/zoom";
 import { bindPinIcons } from "@/ui/pin-icons";
 import { tip } from "@/ui/tooltips";
-import { applyUiVariant, resolveUiVariant, UI_VARIANTS, type UiVariantId } from "@/ui/ui-variants";
 import { Catalog, sentences, t } from "@/utils/i18n";
 import { DEBUG_MODES, log } from "@/utils/logger";
 import { applyOption, ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
-import { escapeHtml } from "@/utils/string-utils";
 
 interface OptionBinding {
   read: (config: OptionsData) => string | number | null;
@@ -120,6 +118,11 @@ const OPTION_BINDINGS: Record<string, OptionBinding> = {
     pin: "culturesSet",
     effect: syncCultures
   }),
+  namesMode: option({
+    read: o => o.map.names.mode,
+    write: (o, value) => (o.map.names.mode = value),
+    parse: value => value as OptionsData["map"]["names"]["mode"]
+  }),
   statesNumber: option({
     read: o => o.generation.states.limit,
     write: (o, value) => (o.generation.states.limit = value),
@@ -180,12 +183,6 @@ const OPTION_BINDINGS: Record<string, OptionBinding> = {
     read: o => o.app.ui.speakerVoice || null, // unset keeps the default voice loadVoices picked
     write: (o, value) => (o.app.ui.speakerVoice = value),
     parse: String
-  }),
-  uiVariant: option({
-    read: o => o.app.ui.variant,
-    write: (o, value) => (o.app.ui.variant = value),
-    parse: value => resolveUiVariant(value),
-    effect: changeUiVariant
   }),
   emblemShape: option({
     read: o => o.app.emblems.shape,
@@ -313,13 +310,25 @@ const TEMPLATE = /* html */ `
       <td>
         <select id="culturesSet" data-option="culturesSet">
           <option value="world" data-max="32" selected>${t("All-world")}</option>
-          <option value="european" data-max="15">${t("European")}</option>
-          <option value="oriental" data-max="13">${t("Oriental")}</option>
+          <option value="european" data-max="21">${t("European")}</option>
+          <option value="oriental" data-max="17">${t("Oriental")}</option>
           <option value="english" data-max="10">${t("English")}</option>
           <option value="antique" data-max="10">${t("Antique")}</option>
-          <option value="highFantasy" data-max="17">${t("High Fantasy")}</option>
+          <option value="highFantasy" data-max="20">${t("High Fantasy")}</option>
           <option value="darkFantasy" data-max="18">${t("Dark Fantasy")}</option>
           <option value="random" data-max="100">${t("Random")}</option>
+        </select>
+      </td>
+      <td></td>
+    </tr>
+    <tr data-tip="${t("How places are named: with meanings, or plain names generated or picked from the name base lists")}">
+      <td></td>
+      <td>${t("Names")}</td>
+      <td>
+        <select id="namesMode" data-option="namesMode">
+          <option value="semantic">${t("Semantic")}</option>
+          <option value="chain">${t("Generated")}</option>
+          <option value="pick">${t("Picked")}</option>
         </select>
       </td>
       <td></td>
@@ -374,19 +383,6 @@ const TEMPLATE = /* html */ `
         <select id="interfaceLanguage">
           ${LANGUAGE_OPTIONS.map(
             ([code, name]) => `<option value="${code}" ${code === Catalog.language ? "selected" : ""}>${name}</option>`
-          ).join("")}
-        </select>
-      </td>
-      <td></td>
-    </tr>
-    <tr data-tip="${t("Choose the interface style. The change applies immediately")}">
-      <td></td>
-      <td>${t("Interface style")}</td>
-      <td>
-        <select id="interfaceVariant" data-option="uiVariant">
-          ${UI_VARIANTS.map(
-            variant =>
-              `<option value="${variant.id}" ${variant.id === options.app.ui.variant ? "selected" : ""}>${escapeHtml(t(variant.label))}</option>`
           ).join("")}
         </select>
       </td>
@@ -545,7 +541,6 @@ ensureEl("dialogs").insertAdjacentHTML("beforeend", getAdvancedOptionsHTML());
 addListeners();
 loadVoices();
 onPerformanceChange(() => syncOption("performancePreset")); // the preset follows the fields, wherever they change
-window.addEventListener("resize", () => changeUiSize(options.app.ui.size ?? defaultUiSize()));
 
 function addListeners(): void {
   for (const root of [ensureEl("options"), ensureEl(ADVANCED_OPTIONS_ID)]) {
@@ -799,18 +794,10 @@ function changeUiSize(value: number): void {
 
   optionInput("uiSize").value = String(size);
   document.body.style.fontSize = `${rn(size * 10, 2)}px`;
-  const width = Math.min(size * uiBaseWidth(), window.innerWidth - 20);
-  ensureEl("options").style.width = `${Math.max(width, 200)}px`;
+  ensureEl("options").style.width = `${size * 300}px`;
 }
 
-function changeUiVariant(value: UiVariantId): void {
-  applyUiVariant(value);
-  changeUiSize(options.app.ui.size ?? defaultUiSize());
-  window.dispatchEvent(new CustomEvent("ui:variant-changed", { detail: value }));
-}
-
-const uiBaseWidth = () => (document.documentElement.dataset.uiVariant === "classic" ? 300 : 480);
-const maxUiSize = () => rn(Math.min(window.innerHeight / 465, window.innerWidth / (uiBaseWidth() + 2)), 1);
+const maxUiSize = () => rn(Math.min(window.innerHeight / 465, window.innerWidth / 302), 1);
 
 function changeTooltipSize(value: number): void {
   ensureEl("tooltip").style.fontSize = `calc(${value}px + 0.5vw)`;
@@ -992,7 +979,6 @@ export function restoreUi(): void {
   // something the moment they are read back. See docs/architecture/configuration.md
   const { ui, emblems } = options.app;
 
-  applyUiVariant(ui.variant);
   Emblems.setShape(emblems.shape);
   changeTooltipSize(ui.tooltipSize);
 

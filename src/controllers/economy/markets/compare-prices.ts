@@ -16,7 +16,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { currentEntityName } from "@/ui/entity-name";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -175,7 +174,7 @@ function togglePercentageMode(): void {
 
 function downloadCsv(): void {
   const good = activeGoodId >= 0 ? Goods.get(activeGoodId) : undefined;
-  const goodName = good ? currentEntityName({ type: "good", id: good.i }, good.name) : "Unknown";
+  const goodName = good?.name ?? "Unknown";
   const rows = pack.markets.map(market => {
     const goodData = good ? market.goods[good.i] : undefined;
     return [Markets.getName(market), rn(goodData?.stock ?? 0, 2), rn(goodData?.price ?? 0, 2)];
@@ -186,16 +185,9 @@ function downloadCsv(): void {
 function rebuildGoodSelect(): void {
   const select = ensureEl<HTMLSelectElement>("marketsGoodCompareSelect");
   const prev = activeGoodId >= 0 ? activeGoodId : +select.value;
-  const sortedGoods = [...options.map.goods].sort((a, b) =>
-    currentEntityName({ type: "good", id: a.i }, a.name).localeCompare(
-      currentEntityName({ type: "good", id: b.i }, b.name)
-    )
-  );
+  const sortedGoods = [...options.map.goods].sort((a, b) => a.name.localeCompare(b.name));
   select.innerHTML = sortedGoods
-    .map(
-      good =>
-        `<option value="${good.i}" ${good.i === prev ? "selected" : ""}>${escapeHtml(currentEntityName({ type: "good", id: good.i }, good.name))}</option>`
-    )
+    .map(g => `<option value="${g.i}" ${g.i === prev ? "selected" : ""}>${escapeHtml(g.name)}</option>`)
     .join("");
   if (prev >= 0 && Goods.get(prev)) {
     activeGoodId = prev;

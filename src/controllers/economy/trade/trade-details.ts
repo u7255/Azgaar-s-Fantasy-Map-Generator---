@@ -31,7 +31,6 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
-import { currentEntityName } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -214,7 +213,7 @@ function getTradeDetails(): TradeDetailRow[] {
     const split = splitDealPrice({ units, price: perUnit(paid), tax, tariff, carriage: perUnit(carriage) }, isSale);
     return {
       goodId,
-      good: currentEntityName({ type: "good", id: good.i }, good.name),
+      good: good.name,
       units,
       price: split.goodsPrice,
       carriage: split.carriage,
@@ -246,12 +245,11 @@ function renderTradeDetailsPage(view: TableView<TradeDetailRow>): void {
   const zoom = (target: string) =>
     `<span class="icon-dot-circled pointer" data-zoom="${target}" data-tip="${t("Click to zoom")}"></span>`;
   ensureEl("tradeDetailsSummary").innerHTML = /* html */ `
-    <span><b>${t("Burg")}</b>: ${escapeHtml(currentEntityName({ type: "burg", id: burgId }, burg?.name))} ${zoom("burg")}</span>
+    <span><b>${t("Burg")}</b>: ${escapeHtml(burg?.name ?? "")} ${zoom("burg")}</span>
     <span style="margin-left:5px" data-tip="${carriageDistance(context.decimas)}"><b>${isSale ? t("Sells to market") : isImport ? t("Imports from market") : t("Buys from market")}</b>: ${market ? escapeHtml(Markets.getName(market)) : ""} ${zoom("market")}</span>`;
 
   const html = view.rows.map(({ goodId, units, price, carriage, tax, tariff, income, formula }) => {
     const good = Goods.get(goodId)!;
-    const goodName = currentEntityName({ type: "good", id: goodId }, good.name);
     const cellTips = tradeCellTips({
       good,
       units,
@@ -262,11 +260,11 @@ function renderTradeDetailsPage(view: TableView<TradeDetailRow>): void {
       formula,
       ...getTradeContext(burgId, marketId, goodId, kind, carriage, tariff)
     });
-    return /* html */ `<div class="states tradeDeal" data-good="${escapeHtml(goodName)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
+    return /* html */ `<div class="states tradeDeal" data-good="${escapeHtml(good.name)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
     <svg data-col="icon" data-tip="${t("Good icon")}" width="2em" height="2em" class="goodIcon">
       ${goodBadge(good)}
     </svg>
-    <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodName)}</div>
+    <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
     <div data-col="units" data-tip="${cellTips.units}">${rn(units, 2)}</div>
     <div data-col="net" data-tip="${cellTips.net}">${money(price, isSale)}</div>
     <div data-col="carriage" data-tip="${cellTips.carriage}">${money(carriage, false)}</div>

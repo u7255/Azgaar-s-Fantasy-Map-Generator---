@@ -6,13 +6,6 @@ import { pathToFileURL } from "node:url";
 import type { MenuItemConstructorOptions } from "electron";
 import { app, BrowserWindow, dialog, Menu, nativeImage, net, protocol, screen, shell } from "electron";
 import { initUpdater } from "./updater";
-import {
-  createDefaultWindowState,
-  fitWindowStateToWorkArea,
-  makeWindowState,
-  normalizeWindowState,
-  type WindowState
-} from "./window-state";
 
 const SCHEME = "app";
 const HOST = "fmg";
@@ -27,12 +20,7 @@ const DISCORD_URL = "https://discord.gg/X7E84HU";
  * The app is named after `productName`, but its data stays in the folder the name would have
  * produced before, so a rename never strands the maps stored in localStorage and IndexedDB
  */
-app.setPath(
-  "userData",
-  process.env.FMG_USER_DATA_DIR
-    ? path.resolve(process.env.FMG_USER_DATA_DIR)
-    : path.join(app.getPath("appData"), "fantasy-map-generator")
-);
+app.setPath("userData", path.join(app.getPath("appData"), "fantasy-map-generator"));
 
 app.setAboutPanelOptions({
   applicationName: app.name,
@@ -41,35 +29,49 @@ app.setAboutPanelOptions({
   copyright: "MIT License. Azgaar and Team, 2017-2026"
 });
 
+type WindowState = { width: number; height: number; x?: number; y?: number; maximized: boolean; fullscreen: boolean };
+
+// the map only reads well at size, so a first run takes the whole screen; later runs honour what the user left
+const DEFAULT_STATE: WindowState = { width: 1440, height: 900, maximized: false, fullscreen: true };
+
 const stateFile = () => path.join(app.getPath("userData"), "window-state.json");
 
 function readState(): WindowState {
-  const primaryWorkArea = screen.getPrimaryDisplay().workArea;
   try {
-    const state = normalizeWindowState(JSON.parse(fs.readFileSync(stateFile(), "utf8")), primaryWorkArea);
-    return fitWindowStateToWorkArea(state, screen.getDisplayMatching(state.bounds).workArea);
+    const { width, height, x, y, maximized, fullscreen } = JSON.parse(fs.readFileSync(stateFile(), "utf8"));
+    if (!width || !height) return DEFAULT_STATE;
+    return fitToDisplay({ width, height, x, y, maximized: Boolean(maximized), fullscreen: Boolean(fullscreen) });
   } catch {
-    return createDefaultWindowState(primaryWorkArea);
+    return DEFAULT_STATE;
   }
+}
+
+/** A window restored onto a monitor that is no longer attached would open out of sight: keep it on a real display */
+function fitToDisplay(state: WindowState): WindowState {
+  if (!Number.isFinite(state.x) || !Number.isFinite(state.y)) return { ...state, x: undefined, y: undefined };
+
+  const { x = 0, y = 0 } = state;
+  const { workArea } = screen.getDisplayMatching({ x, y, width: state.width, height: state.height });
+  const width = Math.min(state.width, workArea.width);
+  const height = Math.min(state.height, workArea.height);
+
+  return {
+    ...state,
+    width,
+    height,
+    x: Math.min(Math.max(x, workArea.x), workArea.x + workArea.width - width),
+    y: Math.min(Math.max(y, workArea.y), workArea.y + workArea.height - height)
+  };
 }
 
 function saveState(window: BrowserWindow): void {
   try {
     // getNormalBounds is the un-maximized size, the one to restore to when the user unmaximizes
-    const state = makeWindowState(window.getNormalBounds(), window.isMaximized(), window.isFullScreen());
-    const file = stateFile();
-    const temporary = `${file}.tmp`;
-    fs.writeFileSync(temporary, JSON.stringify(state));
-    fs.renameSync(temporary, file);
+    const state = { ...window.getNormalBounds(), maximized: window.isMaximized(), fullscreen: window.isFullScreen() };
+    fs.writeFileSync(stateFile(), JSON.stringify(state));
   } catch (error) {
     console.error("Cannot store window state:", error);
   }
-}
-
-let saveTimer: ReturnType<typeof setTimeout> | undefined;
-function scheduleStateSave(window: BrowserWindow): void {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveState(window), 250);
 }
 
 /**
@@ -150,17 +152,11 @@ function routeExternalLinks(window: BrowserWindow): void {
 function enableDevTools(window: BrowserWindow): void {
   const { webContents } = window;
 
-  webContents.on("before-input-event", (event, input) => {
+  webContents.on("before-input-event", (_event, input) => {
     if (input.type !== "keyDown") return;
     const isF12 = input.key === "F12";
     const isInspectCombo = (input.control || input.meta) && input.shift && input.key.toLowerCase() === "i";
     if (isF12 || isInspectCombo) webContents.toggleDevTools();
-
-    const isFullscreenShortcut = input.key === "F11" || (input.alt && input.key === "Enter");
-    if (isFullscreenShortcut) {
-      event.preventDefault();
-      window.setFullScreen(!window.isFullScreen());
-    }
   });
 
   // a desktop window has no browser context menu of its own: supply editing commands and the inspector
@@ -180,48 +176,28 @@ function enableDevTools(window: BrowserWindow): void {
  */
 function buildMenu(): void {
   const isMac = process.platform === "darwin";
-  const focusedWindow = () => BrowserWindow.getFocusedWindow();
-  const toggleFullscreen = () => {
-    const window = focusedWindow();
-    if (window) window.setFullScreen(!window.isFullScreen());
-  };
-  const toggleMaximize = () => {
-    const window = focusedWindow();
-    if (!window) return;
-    if (window.isMaximized()) window.unmaximize();
-    else window.maximize();
-  };
 
   const template: MenuItemConstructorOptions[] = [
     ...(isMac
       ? ([{ role: "appMenu" }] satisfies MenuItemConstructorOptions[])
       : // the app menu carries Quit on macOS; elsewhere there is otherwise no way to leave the app
         // from the UI at all, which a window manager that draws no titlebar leaves with none
-        ([{ label: "文件", submenu: [{ label: "退出", role: "quit" }] }] satisfies MenuItemConstructorOptions[])),
-    { label: "编辑", role: "editMenu" },
+        ([{ label: "File", submenu: [{ role: "quit" }] }] satisfies MenuItemConstructorOptions[])),
+    { role: "editMenu" },
     {
-      label: "视图",
+      label: "View",
       submenu: [
-        { label: "实际大小", role: "resetZoom" },
-        { label: "放大", role: "zoomIn" },
-        { label: "缩小", role: "zoomOut" },
+        { role: "resetZoom" },
+        { role: "zoomIn" },
+        { role: "zoomOut" },
         { type: "separator" },
-        { label: "切换全屏", accelerator: "F11", click: toggleFullscreen },
-        { label: "开发者工具", role: "toggleDevTools" }
+        { role: "togglefullscreen" },
+        { role: "toggleDevTools" }
       ]
     },
+    { role: "windowMenu" },
     {
-      label: "窗口",
-      submenu: [
-        { label: "最小化", role: "minimize" },
-        { label: "最大化 / 还原", click: toggleMaximize },
-        { label: "切换全屏", accelerator: "Alt+Return", click: toggleFullscreen },
-        { type: "separator" },
-        { label: "关闭", role: "close" }
-      ]
-    },
-    {
-      label: "帮助",
+      role: "help",
       submenu: [
         { label: "Wiki", click: () => shell.openExternal(WIKI_URL) },
         { label: "Discord", click: () => shell.openExternal(DISCORD_URL) },
@@ -264,12 +240,12 @@ function confirmOnClose(window: BrowserWindow): void {
     dialog
       .showMessageBox(window, {
         type: "question",
-        buttons: ["退出", "取消"],
+        buttons: ["Quit", "Cancel"],
         defaultId: 1,
         cancelId: 1,
-        title: "退出",
-        message: "退出奇幻地图生成器吗？",
-        detail: "地图已自动保存到应用存储，但建议再保存为文件以确保安全"
+        title: "Quit",
+        message: "Quit the Fantasy Map Generator?",
+        detail: "The map is autosaved to the app storage, but save it to a file to be safe"
       })
       .then(({ response }) => {
         confirming = false;
@@ -290,17 +266,17 @@ function confirmOnClose(window: BrowserWindow): void {
 }
 
 function createWindow(): void {
-  const { bounds, mode } = readState();
+  const { maximized, fullscreen, ...bounds } = readState();
 
   const window = new BrowserWindow({
     ...bounds,
-    fullscreen: mode === "fullscreen", // set here rather than after: entering fullscreen on a window that is not shown yet is unreliable
+    fullscreen, // set here rather than after: entering fullscreen on a window that is not shown yet is unreliable
     minWidth: 800,
     minHeight: 600,
     show: false,
     icon: ICON_PATH, // Windows and Linux take the window icon from here, macOS from the app bundle
     backgroundColor: "#000000",
-    autoHideMenuBar: false,
+    autoHideMenuBar: process.platform !== "darwin",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -310,15 +286,9 @@ function createWindow(): void {
     }
   });
 
-  if (mode === "maximized") window.maximize();
+  if (maximized && !fullscreen) window.maximize();
 
   window.once("ready-to-show", () => window.show());
-  window.on("resize", () => scheduleStateSave(window));
-  window.on("move", () => scheduleStateSave(window));
-  window.on("maximize", () => saveState(window));
-  window.on("unmaximize", () => saveState(window));
-  window.on("enter-full-screen", () => saveState(window));
-  window.on("leave-full-screen", () => saveState(window));
   enableDevTools(window);
   routeExternalLinks(window);
   confirmOnClose(window);

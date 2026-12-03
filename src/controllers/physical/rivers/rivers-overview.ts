@@ -1,9 +1,9 @@
 import { mean, select } from "d3";
 import { Controllers } from "@/controllers";
-import { MapEntities } from "@/model/map-entities";
 import { Lakes } from "@/model/physical/lakes";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
+import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { getRiverBox, toggleBasinHighlight } from "@/renderers/draw-rivers";
 import { Layers } from "@/renderers/layers";
@@ -21,12 +21,6 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import {
-  currentEntityName,
-  LOCALIZATION_CHANGED_EVENT,
-  localizedNameCsv,
-  renderEntityNameCell
-} from "@/ui/entity-name";
 import { highlightArea } from "@/ui/map/highlight";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -34,19 +28,7 @@ import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 
 const dialogId = "riversOverview" as const;
-const CSV_COLUMNS = [
-  "Id",
-  "River",
-  "Type",
-  "Group",
-  "Discharge",
-  "Length",
-  "Width",
-  "Basin",
-  "Tags",
-  "Chinese Name",
-  "Source Name"
-];
+const CSV_COLUMNS = ["Id", "River", "Meaning", "Type", "Group", "Discharge", "Length", "Width", "Basin", "Tags"];
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let filterState: { search: string };
 
@@ -57,7 +39,7 @@ const columns: EditorColumn<River>[] = [
     label: t("River"),
     width: "8em",
     permanent: true,
-    sortBy: river => currentEntityName({ type: "river", id: river.i }, river.name),
+    sortBy: river => river.name || "",
     sortType: "alpha"
   },
   {
@@ -102,7 +84,7 @@ const columns: EditorColumn<River>[] = [
     key: "basin",
     label: t("Basin"),
     width: "9em",
-    sortBy: river => (river.basin ? MapEntities.getName({ type: "river", id: river.basin }) : ""),
+    sortBy: river => pack.rivers.find(({ i }) => i === river.basin)?.name || "",
     sortType: "alpha"
   },
   {
@@ -128,13 +110,8 @@ function getFilteredRivers(riversById: Map<number, River>): River[] {
 
   return pack.rivers.filter((r: River) => {
     const basin = riversById.get(r.basin);
-    const basinName = basin ? currentEntityName({ type: "river", id: basin.i }, basin.name) : "";
-    return Tags.matches(searchText, currentEntityName({ type: "river", id: r.i }, r.name), r.tags, [
-      r.name,
-      r.type,
-      r.group,
-      basinName
-    ]);
+    const basinName = basin ? basin.name || "" : "";
+    return Tags.matches(searchText, r.name, r.tags, [r.type, r.group, basinName]);
   });
 }
 
@@ -241,8 +218,7 @@ function renderRiversPage(view: TableView<River>): void {
     const discharge = `${r.discharge} m³/s`;
     const length = `${rn(r.length * options.map.units.distance.scale)} ${unit}`;
     const width = `${rn(r.width * options.map.units.distance.scale, 3)} ${unit}`;
-    const basinRiver = riversById.get(r.basin);
-    const basin = basinRiver ? currentEntityName({ type: "river", id: basinRiver.i }, basinRiver.name) : "";
+    const basin = riversById.get(r.basin)?.name;
 
     lines += /* html */ `<div
         class="states"
@@ -256,7 +232,7 @@ function renderRiversPage(view: TableView<River>): void {
         data-basin="${basin}"
       >
         <span data-tip="${t("Locate on map")}" class="icon-target" data-col="locate"></span>
-        ${renderEntityNameCell({ type: "river", id: r.i }, r.name)}
+        <div data-tip="${t("Name")}" data-col="name">${r.name}</div>
         <div data-tip="${t("River type name")}" data-col="type">${r.type}</div>
         <div data-tip="${t("River group")}" data-col="group">${r.group}</div>
         <div data-tip="${t("River discharge (flux power)")}" data-col="discharge">${discharge}</div>
@@ -347,14 +323,14 @@ function downloadRiversData(): void {
     .all.map((r: River) => [
       r.i,
       r.name,
+      r.meaning ? Meanings.write(r.meaning) : "",
       r.type,
       r.group,
       `${r.discharge} m³/s`,
       `${rn(r.length * scale)} ${unit}`,
       `${rn(r.width * scale, 3)} ${unit}`,
       riversById.get(r.basin)?.name || "",
-      Tags.format(r.tags),
-      ...localizedNameCsv({ type: "river", id: r.i })
+      Tags.format(r.tags)
     ]);
   Csv.download("Rivers", CSV_COLUMNS, rows);
 }
@@ -431,10 +407,10 @@ async function uploadRiversCsv(text: string): Promise<void> {
   const updated = await Controllers.CsvUpload.update(
     text,
     CSV_COLUMNS,
-    { find, text: ["River", "Type", "Tags"] },
+    { find, text: ["River", "Meaning", "Type", "Tags"] },
     (id, row) => {
       const river = find(id)!;
-      row.apply("River", name => Rivers.rename(river.i, name), river.name);
+      row.named("River", "river", river);
       row.apply("Type", type => Rivers.setType(river.i, type), river.type);
       row.apply("Group", group => Rivers.setGroup(river.i, group), river.group);
       row.assign("Tags", tags => Tags.set(river, tags), Tags.format(river.tags));
@@ -445,9 +421,5 @@ async function uploadRiversCsv(text: string): Promise<void> {
   Layers.draw("rivers", "labels");
   riversTable.refresh();
 }
-
-window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
-  if (Dialog.isOpen(dialogId)) riversTable.refresh();
-});
 
 export const RiversOverview = { open };

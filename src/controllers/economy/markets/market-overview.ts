@@ -24,7 +24,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { currentEntityName, sourceEntityName } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -157,9 +156,8 @@ function renderDialog(): void {
 // The input shows the custom name (empty when using the default); the placeholder shows the default.
 function refreshNameInput(market: Market): void {
   const input = ensureEl<HTMLInputElement>("marketOverviewName");
-  input.value = sourceEntityName({ type: "market", id: market.i });
-  const sourceBurg = sourceEntityName({ type: "burg", id: market.centerBurgId });
-  input.placeholder = currentEntityName({ type: "burg", id: market.centerBurgId }, sourceBurg);
+  input.value = market.name || "";
+  input.placeholder = pack.burgs[market.centerBurgId]?.name || `Market ${market.i}`;
 }
 
 function editMarketNote(): void {
@@ -196,16 +194,7 @@ function getMarketGoods(): MarketGoodRow[] {
 
   const rows = Object.entries(market.goods).flatMap(([goodId, marketGood]) => {
     const good = Goods.get(+goodId);
-    return good
-      ? [
-          {
-            goodId: +goodId,
-            good: currentEntityName({ type: "good", id: good.i }, good.name),
-            stock: marketGood.stock,
-            price: marketGood.price
-          }
-        ]
-      : [];
+    return good ? [{ goodId: +goodId, good: good.name, stock: marketGood.stock, price: marketGood.price }] : [];
   });
   return sortDataByColumns(dialogId, rows, columns);
 }
@@ -223,16 +212,15 @@ function renderMarketOverviewPage(view: TableView<MarketGoodRow>): void {
 
   const lines = view.rows.map(row => {
     const good = Goods.get(row.goodId)!;
-    const goodName = currentEntityName({ type: "good", id: good.i }, good.name);
 
     return /*html*/ `<div class="states marketGood"
-      data-good="${escapeHtml(goodName)}"
+      data-good="${escapeHtml(good.name)}"
       data-stock="${rn(row.stock, 2)}"
       data-price="${rn(row.price, 2)}">
       <svg data-col="icon" data-tip="${t("Good icon")}" width="1.6em" height="1.6em" class="goodIcon">
         ${goodBadge(good)}
       </svg>
-      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodName)}</div>
+      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
       <div data-col="stock" data-tip="${t("Good stock")}" class="marketGoodStock">${rn(row.stock, 2)}</div>
       <div data-col="price" data-tip="${priceTip(row.price, good.value)}" class="marketGoodPrice pointer" data-good-id="${good.i}">${formatPrice(row.price)}</div>
     </div>`;
@@ -245,7 +233,7 @@ function renderMarketOverviewPage(view: TableView<MarketGoodRow>): void {
   if (state) EmblemRenderer.trigger(coaId, state.coa);
 
   ensureEl("marketOverviewInfo").innerHTML =
-    `<svg class="coaIcon" viewBox="0 0 200 200"><use href="#${coaId}"></use></svg><b>${t("Owner")}:</b> ${escapeHtml(currentEntityName({ type: "state", id: state.i }, state.name))}`;
+    `<svg class="coaIcon" viewBox="0 0 200 200"><use href="#${coaId}"></use></svg><b>${t("Owner")}:</b> ${escapeHtml(state.fullName || state.name)}`;
 
   const burgs = pack.burgs.filter(b => b.i && !b.removed && pack.cells.market[b.cell] === market.i);
   const totalUnits = view.all.reduce((sum, row) => sum + row.stock, 0);

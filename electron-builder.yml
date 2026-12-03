@@ -1,4 +1,4 @@
-appId: com.azgaar.fantasy-map-generator.zhcn
+appId: com.azgaar.fantasy-map-generator
 copyright: Copyright © 2017-2026 Azgaar and contributors
 directories:
   output: release
@@ -9,7 +9,7 @@ files:
   - "!node_modules/**/*" # the renderer is bundled by Vite, the main process only needs Electron itself
 asar: true
 afterPack: ./scripts/adhoc-sign.mjs
-artifactName: fmg-zh-CN-${version}-${os}-${arch}.${ext}
+artifactName: fmg-${version}-${os}-${arch}.${ext}
 mac:
   category: public.app-category.graphics-design
   target:
@@ -18,7 +18,6 @@ mac:
     - target: zip
       arch: [arm64, x64]
 win:
-  executableName: FMG-zh-CN
   target:
     - target: nsis
       arch: [x64, arm64]
@@ -35,11 +34,8 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  shortcutName: FMG 简体中文版
   # otherwise a third installer carrying both architectures is built next to the per-arch ones
   buildUniversalInstaller: false
 publish:
   provider: github
-  owner: u7255
-  repo: Azgaar-s-Fantasy-Map-Generator---
-  releaseType: release
+  releaseType: draft

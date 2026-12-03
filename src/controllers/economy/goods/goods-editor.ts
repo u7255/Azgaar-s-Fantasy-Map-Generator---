@@ -7,7 +7,6 @@ import { Output } from "@/model/economy/output";
 import { Production } from "@/model/economy/production-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
-import { MapEntities } from "@/model/map-entities";
 import { States } from "@/model/political/states-generator";
 import { Tags } from "@/model/tags";
 import { goodBadge } from "@/renderers/draw-goods";
@@ -32,7 +31,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { BADGE_COLORS, bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { currentEntityName, localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -52,15 +50,7 @@ let filterState: { search: string };
 
 const columns: EditorColumn<Good>[] = [
   { key: "display", width: "1.6em" },
-  {
-    key: "name",
-    label: t("Name"),
-    width: "10em",
-    permanent: true,
-    sortBy: good => currentEntityName({ type: "good", id: good.i }, good.name),
-    sortType: "alpha"
-  },
-  localizedNameColumn<Good>({ getRef: good => ({ type: "good", id: good.i }) }),
+  { key: "name", label: t("Name"), width: "10em", permanent: true, sortBy: good => good.name, sortType: "alpha" },
   {
     key: "type",
     label: t("Type"),
@@ -149,8 +139,6 @@ const goodsTable = initEditorTable<Good>({ dialogId, getData: getGoodsData, onUp
 const CSV_COLUMNS = [
   "Id",
   "Good",
-  "Chinese Name",
-  "Original Name",
   "Color",
   "Type",
   "Tags",
@@ -209,8 +197,8 @@ function toggleLegend(): void {
   const getItems = () => {
     const selected = options.map.goods.filter(good => good.visible);
     return (selected.length ? selected : [...options.map.goods])
-      .sort((a, b) => Goods.getName(a).localeCompare(Goods.getName(b)))
-      .map((good): LegendItem => [good.i, good.color, Goods.getName(good)]);
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((good): LegendItem => [good.i, good.color, good.name]);
   };
   LegendBoxes.toggle(LEGEND_NAME, getItems, t("No goods to show"));
 }
@@ -293,11 +281,7 @@ function getGoodsData(): Good[] {
   production = getProduction();
   stockData = getAllStockData();
   depositsByGood = countDeposits(); // the Deposits column sorts by it
-  const goods = options.map.goods.filter(good => {
-    const ref = { type: "good", id: good.i } as const;
-    const { chinese, original } = MapEntities.getNameParts(ref);
-    return Tags.matches(filterState.search, chinese || original, good.tags, [original]);
-  });
+  const goods = options.map.goods.filter(good => Tags.matches(filterState.search, good.name, good.tags));
   return sortDataByColumns(dialogId, goods, columns);
 }
 
@@ -340,8 +324,7 @@ function renderGoodsPage(view: TableView<Good>) {
         <div data-col="display"><input type="checkbox" data-tip="${t("Show this good on the Goods layer")}" class="native goodDisplayed" style="margin: 0; width: 1.2em;" ${good.visible ? "checked" : ""} /></div>
         <div data-col="name" style="display:flex; align-items:center"><svg data-tip="${t("Good icon")}" width="2em" height="2em" class="goodIcon">
           ${goodBadge(good)}
-        </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(currentEntityName({ type: "good", id: good.i }, good.name))}</span></div>
-        ${renderLocalizedNameCell({ type: "good", id: good.i })}
+        </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</span></div>
         <div data-col="type" data-tip="${t("Good types")}" class="goodType">${types.map(renderTypeBadge).join(" ")}</div>
         <div data-col="unit" data-tip="${t("Unit of production")}" class="goodUnit">${escapeHtml(good.unit ?? "")}</div>
         <div data-col="produced" data-tip="${sentences(producedTip, t("Click to see states, provinces and burgs producing this good"))}" class="goodProduced pointer" style="text-align: right">
@@ -419,40 +402,22 @@ function getProducers(goodId: number): Producer[] {
   });
 
   type Region = { name: string; center?: number; pole?: [number, number]; removed?: boolean };
-  const regions = (type: "state" | "province", list: Region[], units: number[]): Producer[] =>
+  const regions = (type: string, list: Region[], units: number[]): Producer[] =>
     units.flatMap((amount, id) => {
       const region = list[id];
       if (!amount || !region || region.removed) return [];
       const [x, y] = region.pole ?? cells.p[region.center ?? neutralCell];
-      return [
-        {
-          type: t(type === "state" ? "State" : "Province"),
-          name: MapEntities.getName({ type, id }),
-          units: amount,
-          x,
-          y
-        }
-      ];
+      return [{ type, name: region.name, units: amount, x, y }];
     });
   const burgProducers = burgs.flatMap(burg => {
     const units = burg.i && !burg.removed ? Production.getBurgProduction(burg)[goodId] : 0;
-    return units
-      ? [
-          {
-            type: t("Burg"),
-            name: MapEntities.getName({ type: "burg", id: burg.i }),
-            units,
-            x: burg.x,
-            y: burg.y
-          }
-        ]
-      : [];
+    return units ? [{ type: t("Burg"), name: burg.name ?? "", units, x: burg.x, y: burg.y }] : [];
   });
 
   const largestFirst = (a: Producer, b: Producer) => b.units - a.units;
   return [
-    ...regions("state", states, byState).sort(largestFirst),
-    ...regions("province", provinces, byProvince).sort(largestFirst),
+    ...regions(t("State"), states, byState).sort(largestFirst),
+    ...regions(t("Province"), provinces, byProvince).sort(largestFirst),
     ...burgProducers.sort(largestFirst)
   ];
 }
@@ -462,7 +427,7 @@ function openProducersDialog(goodId: number) {
   if (!good) return;
 
   const producers = getProducers(goodId);
-  let message = `<i style="color:#888">${t("Nothing produces {{good}}", { good: Goods.getName(good) })}</i>`;
+  let message = `<i style="color:#888">${t("Nothing produces {{good}}", { good: good.name })}</i>`;
   if (producers.length) {
     const columns = "grid-template-columns: 1.6em 5em 9em 4em;";
     const header = /*html*/ `
@@ -488,7 +453,7 @@ function openProducersDialog(goodId: number) {
 
   const text = Dialog.message({
     message,
-    title: t("{{- good}} producers", { good: Goods.getName(good) }),
+    title: t("{{- good}} producers", { good: good.name }),
     buttons: [{ label: t("Close") }]
   });
   for (const row of text.querySelectorAll<HTMLElement>(".states")) {
@@ -496,7 +461,7 @@ function openProducersDialog(goodId: number) {
   }
 }
 
-type StockSource = { label: string; x: number; y: number; stock: number };
+type StockSource = { name: string; x: number; y: number; stock: number };
 
 /** Each good's stock left in the markets after the last run */
 function getAllStockData(): Record<number, { total: number; sources: StockSource[] }> {
@@ -509,7 +474,7 @@ function getAllStockData(): Record<number, { total: number; sources: StockSource
     for (const [goodId, { stock }] of Object.entries(market.goods)) {
       if (!result[+goodId] || stock <= 0) continue;
       result[+goodId].total += stock;
-      result[+goodId].sources.push({ label: Markets.getName(market), x: center.x, y: center.y, stock });
+      result[+goodId].sources.push({ name: Markets.getName(market), x: center.x, y: center.y, stock });
     }
   }
 
@@ -523,7 +488,7 @@ function openStockDialog(goodId: number) {
 
   const sources = stockData[goodId]?.sources ?? [];
 
-  let message = `<i style="color:#888">${t("No stock of {{good}} in any market", { good: Goods.getName(good) })}</i>`;
+  let message = `<i style="color:#888">${t("No stock of {{good}} in any market", { good: good.name })}</i>`;
   if (sources.length) {
     const header = /*html*/ `
       <div class="header" style="grid-template-columns: 1.6em 7em 4em;">
@@ -537,7 +502,7 @@ function openStockDialog(goodId: number) {
         source => /*html*/ `
         <div data-tip="${t("Click to zoom")}" class="states pointer" data-x="${source.x}" data-y="${source.y}">
           <div class="icon-store" style="width:1em"></div>
-          <div style="width:7em;">${escapeHtml(source.label)}</div>
+          <div style="width:7em;">${escapeHtml(source.name)}</div>
           <div style="width:4em;">${source.stock}</div>
         </div>`
       )
@@ -547,7 +512,7 @@ function openStockDialog(goodId: number) {
 
   const text = Dialog.message({
     message,
-    title: t("{{- good}} stock", { good: Goods.getName(good) }),
+    title: t("{{- good}} stock", { good: good.name }),
     buttons: [{ label: t("Close") }]
   });
   for (const row of text.querySelectorAll<HTMLElement>(".states")) {
@@ -686,12 +651,9 @@ function downloadGoodsData() {
     const types = [good.recipes && "MFG", good.distribution && "RAW"].filter(Boolean).join(";");
     const demandCoverage = formatDemandCoverage(good);
     const goodProduction = production[good.i] || { burg: 0, cell: 0 };
-    const [chineseName, originalName] = localizedNameCsv({ type: "good", id: good.i });
     return [
       good.i,
       good.name,
-      chineseName,
-      originalName,
       good.color,
       types,
       good.tags.join(";"),

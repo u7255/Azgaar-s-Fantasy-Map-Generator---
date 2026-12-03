@@ -5,7 +5,6 @@ import { goodIconLines } from "@/renderers/draw-goods";
 import type { Good } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { C_12 } from "@/utils/color-utils";
 import { t } from "@/utils/i18n";
@@ -207,15 +206,7 @@ function getRawEdges(goods: Good[]): RawGraphEdge[] {
 }
 
 function sortStageEntryIds(ids: number[], goodsById: Map<number, Good>) {
-  ids.sort((left, right) => {
-    const leftName = goodsById.has(left)
-      ? currentEntityName({ type: "good", id: left }, goodsById.get(left)?.name)
-      : "";
-    const rightName = goodsById.has(right)
-      ? currentEntityName({ type: "good", id: right }, goodsById.get(right)?.name)
-      : "";
-    return leftName.localeCompare(rightName);
-  });
+  ids.sort((left, right) => (goodsById.get(left)?.name ?? "").localeCompare(goodsById.get(right)?.name ?? ""));
 }
 
 function computeStages(goods: Good[]): Map<number, number> {
@@ -752,18 +743,12 @@ function renderEdge(displayEdge: DisplayEdge, positions: Map<number, Position>):
 
 function renderNodeTooltip(node: GraphNode): string {
   return [
-    t("{{- good}} — base price: {{price}}", {
-      good: currentEntityName({ type: "good", id: node.good.i }, node.good.name),
-      price: node.good.value
-    }),
+    t("{{- good}} — base price: {{price}}", { good: node.good.name, price: node.good.value }),
     ...(node.good.recipes ?? []).map(
       (recipe, index) =>
         `${t("Recipe {{number}}", { number: index + 1 })}: ` +
         Object.entries(recipe)
-          .map(([id, amount]) => {
-            const goodId = +id;
-            return `${Goods.get(goodId) ? currentEntityName({ type: "good", id: goodId }) : id} x${amount}`;
-          })
+          .map(([id, amount]) => `${Goods.get(+id)?.name ?? id} x${amount}`)
           .join(" + ")
     )
   ].join("\n");
@@ -792,7 +777,7 @@ function renderNodeContent(node: GraphNode, displayName: string): string {
 
 function renderNode(node: GraphNode, positions: Map<number, Position>): string {
   const position = positions.get(node.id) ?? { x: node.x, y: node.y };
-  const displayName = truncateGoodName(currentEntityName({ type: "good", id: node.good.i }, node.good.name));
+  const displayName = truncateGoodName(node.good.name);
   const stroke = Goods.getStroke(node.good.color);
   const tooltip = renderNodeTooltip(node);
 

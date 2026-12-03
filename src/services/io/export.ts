@@ -10,9 +10,9 @@ import { drawScaleBar } from "@/renderers/draw-scalebar";
 import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-schemes";
 import { Layers } from "@/renderers/layers";
 import { restoreOceanVectors } from "@/renderers/ocean-cache";
-import { viewport, ZOOM_CURVES, type ZoomedLayer, zoomFontSize } from "@/renderers/viewport/viewport";
+import { regimentScale, viewport, ZOOMED_LAYERS, zoomFontSize } from "@/renderers/viewport/viewport";
 import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
-import { getActiveMapFont, getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
+import { getUsedFonts, loadFontsAsDataURI } from "@/services/fonts";
 import { getFileName } from "@/services/io/file-name";
 import { savedMessage } from "@/services/platform";
 import { restoreFeatureMaskBounds } from "@/ui/map/zoom";
@@ -407,7 +407,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       clone.attr("width", options.map.graph.width).attr("height", options.map.graph.height);
       clone.select("#viewbox").attr("transform", null);
       // the zoomed layers at their scale 1 font size
-      for (const layer of Object.keys(ZOOM_CURVES) as ZoomedLayer[]) {
+      for (const layer of ZOOMED_LAYERS) {
         clone.select(`#${layer}`).attr("font-size", `${zoomFontSize(layer, 1)}px`);
       }
       clone.select("#ruler").style("--px", "1px");
@@ -423,7 +423,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
       const y = (height - (y1 - y0) * scale) / 2 - y0 * scale;
       clone.attr("width", width).attr("height", height);
       clone.select("#viewbox").attr("transform", `translate(${x} ${y}) scale(${scale})`);
-      for (const layer of Object.keys(ZOOM_CURVES) as ZoomedLayer[]) {
+      for (const layer of ZOOMED_LAYERS) {
         clone.select(`#${layer}`).attr("font-size", `${zoomFontSize(layer, scale)}px`);
       }
       clone.select("#ruler").style("--px", `${1 / scale}px`);
@@ -431,6 +431,7 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
     }
 
     ViewportLayers.renderTo(cloneEl, bounds);
+    clone.selectAll("#armies > g > g").style("scale", regimentScale(bounds?.scale ?? 1)); // the exported view, not the screen
 
     const isFirefox = navigator.userAgent.toLowerCase().indexOf("firefox") > -1;
     if (isFirefox && type === "mesh") clone.select("#oceanPattern").remove();
@@ -577,18 +578,13 @@ async function getMapURL(type: string, config: GetMapURLOptions = {}): Promise<s
 
     // load fonts
     const usedFonts = getUsedFonts(styles);
-    const activeMapFont = getActiveMapFont();
-    const fontsToLoad = [...usedFonts, ...(activeMapFont ? [activeMapFont] : [])].filter(
-      (font, index, all) =>
-        Boolean(font.src) &&
-        all.findIndex(candidate => candidate.family === font.family && candidate.src === font.src) === index
-    );
+    const fontsToLoad = usedFonts.filter(font => font.src);
     if (fontsToLoad.length) {
       const dataURLfonts = await loadFontsAsDataURI(fontsToLoad);
 
       const fontFaces = dataURLfonts
-        .map(({ family, src, unicodeRange = "", variant = "normal", weight = "normal" }) => {
-          return `@font-face {font-family: "${family}"; src: ${src}; unicode-range: ${unicodeRange}; font-variant: ${variant}; font-weight: ${weight};}`;
+        .map(({ family, src, unicodeRange = "", variant = "normal" }) => {
+          return `@font-face {font-family: "${family}"; src: ${src}; unicode-range: ${unicodeRange}; font-variant: ${variant};}`;
         })
         .join("\n");
 

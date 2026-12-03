@@ -1,8 +1,3 @@
-import {
-  CHINESE_FONT_UNICODE_RANGE,
-  CHINESE_MAP_FONTS,
-  getConfiguredMapFontFace
-} from "@/model/localization/map-fonts";
 import type { StylesData } from "@/types/styles";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
@@ -13,7 +8,6 @@ export type FontDefinition = {
   src?: string;
   unicodeRange?: string;
   variant?: string;
-  weight?: string;
 };
 
 export const fonts: FontDefinition[] = [
@@ -279,15 +273,6 @@ export const fonts: FontDefinition[] = [
   }
 ];
 
-fonts.push(
-  ...CHINESE_MAP_FONTS.map(font => ({
-    family: font.family,
-    src: `url('${font.src}')`,
-    unicodeRange: CHINESE_FONT_UNICODE_RANGE,
-    weight: font.weight
-  }))
-);
-
 /** Register a font so the app can use and export it */
 const declaredFonts = new Set<string>(); // font definitions already declared to the document
 
@@ -304,18 +289,6 @@ export function declareFont(font: FontDefinition): void {
 
 export function declareDefaultFonts(): void {
   for (const font of fonts) declareFont(font);
-}
-
-/** The local font face the current map uses for Chinese labels and SVG export */
-export function getActiveMapFont(): FontDefinition | undefined {
-  if (globalThis.options?.map?.localization?.displayMode === "source") return undefined;
-  const font = getConfiguredMapFontFace();
-  return {
-    family: font.family,
-    src: font.src,
-    unicodeRange: font.unicodeRange,
-    weight: font.weight
-  };
 }
 
 async function fetchGoogleFont(family: string) {

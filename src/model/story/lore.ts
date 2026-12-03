@@ -1,26 +1,33 @@
 // The map's lore in `options.map.lore`: its name, calendar and the author's description. See docs/architecture/configuration.md
-import { resolveLoreDisplayName } from "@/model/localization/entity-display-name";
-import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
-import { Names } from "@/model/society/names-generator";
+import { Pins } from "@/model/options/pins";
+import { Names } from "@/model/society/names/names-generator";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
+import { seeded } from "@/utils/probability-utils";
 import { requireName } from "@/utils/validation-utils";
+import { Events } from "./events";
 
 class LoreModel {
-  /** Rename the map; files it is downloaded as take the name */
-  rename(name: string): void {
-    const lore = options.map.lore;
-    lore.name = requireName(name);
-    refreshEntityLocalizedNames(lore, { name: lore.name });
+  /** Name a new map and its era in the bases its cultures use; what the user has pinned stays */
+  generate(): void {
+    seeded(`${options.map.seed}|lore`, () => {
+      const [era, name] = [Names.getEra(), Toponyms.mapName()]; // both, so that a pin moves neither
+      if (Pins.rolls("era")) this.setEra(era);
+      if (Pins.rolls("mapName")) this.rename(name);
+    });
   }
 
-  /** The map title in the selected display mode, never its description */
-  getName(): string {
-    return resolveLoreDisplayName(options.map.lore);
+  /** Rename the map; files it is downloaded as take the name */
+  rename(name: string): void {
+    options.map.lore.name = requireName(name);
   }
 
   /** Set the current year, a whole number that may be negative; history and battle reports are dated by it */
   setYear(year: number): void {
     if (typeof year !== "number" || !Number.isFinite(year)) throw new Error("The year must be a number");
-    options.map.lore.calendar.year = Math.round(year);
+    const { calendar } = options.map.lore;
+    const shift = Math.round(year) - calendar.year;
+    calendar.year += shift;
+    Events.shiftYears(shift);
   }
 
   /** Set the era the current year belongs to and its short form, such as "Winter Era" and "WE"; without one the short form is abbreviated from the era */

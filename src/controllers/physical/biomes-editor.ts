@@ -2,12 +2,10 @@ import { easeSinIn, select, sum, transition } from "d3";
 import { Controllers } from "@/controllers";
 import { ReliefPoolEditor } from "@/controllers/physical/relief/relief-pool-editor";
 import { fitReliefArt, poolPreviewHtml } from "@/controllers/physical/relief/relief-previews";
-import { MapEntities } from "@/model/map-entities";
 import type { Biome } from "@/model/physical/biomes-generator";
 import { Biomes } from "@/model/physical/biomes-generator";
 import { States } from "@/model/political/states-generator";
 import { Population } from "@/model/society/population-generator";
-import { Tags } from "@/model/tags";
 import { getArea, getAreaUnit } from "@/model/units";
 import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
@@ -18,7 +16,6 @@ import { Dialog } from "@/ui/dialog/dialog";
 import { noteIcon } from "@/ui/dialog/dialog-helpers";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
-import { dialogState } from "@/ui/dialog/state";
 import {
   type EditorColumn,
   initColumnVisibility,
@@ -28,13 +25,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import {
-  currentEntityName,
-  localizedNameColumn,
-  localizedNameCsv,
-  renderLocalizedNameCell,
-  sourceEntityName
-} from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { groupByValue } from "@/utils/array-utils";
 import { getRandomColor } from "@/utils/color-utils";
@@ -45,32 +35,19 @@ import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 
 const dialogId = "biomesEditor" as const;
-const CSV_COLUMNS = [
-  "Id",
-  "Biome",
-  "Chinese Name",
-  "Original Name",
-  "Color",
-  "Habitability",
-  "Development",
-  "Cells",
-  "Area",
-  "Population"
-];
+const CSV_COLUMNS = ["Id", "Biome", "Color", "Habitability", "Development", "Cells", "Area", "Population"];
 const LEGEND_NAME = "Biomes"; // the legend box this editor toggles
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let currentBiomeStatistics: BiomeStatistics[] = [];
-let filterState: { search: string };
 const columns: EditorColumn<Biome>[] = [
   {
     key: "name",
     label: t("Biome"),
     width: "15em",
     permanent: true,
-    sortBy: biome => currentEntityName({ type: "biome", id: biome.i }, biome.name),
+    sortBy: biome => biome.name,
     sortType: "alpha"
   },
-  localizedNameColumn<Biome>({ getRef: biome => ({ type: "biome", id: biome.i }) }),
   {
     key: "habitability",
     label: t("Habitability"),
@@ -125,12 +102,7 @@ const biomesTable = initEditorTable<Biome>({
   getData: () =>
     sortDataByColumns(
       dialogId,
-      pack.biomes.filter(biome => {
-        if (!biome.i || biome.removed) return false;
-        const ref = { type: "biome", id: biome.i } as const;
-        const { chinese, original } = MapEntities.getNameParts(ref);
-        return Tags.matches(filterState.search, chinese || original, undefined, [original]);
-      }),
+      pack.biomes.filter(biome => biome.i && !biome.removed),
       columns
     ),
   onUpdate: view => biomesEditorAddLines(view, currentBiomeStatistics)
@@ -138,8 +110,6 @@ const biomesTable = initEditorTable<Biome>({
 
 function open(): void {
   if (options.app.mode) return;
-  filterState = dialogState.get(dialogId, "filters", () => ({ search: "" }));
-  filterState.search ??= "";
   Dialog.closeAll(`#${dialogId}, .stable`);
   Layers.show("biomes");
   Layers.hide("states", "cultures");
@@ -157,9 +127,6 @@ function renderDialog(): void {
   const html = /* html */ `<div id="${dialogId}" class="dialog stable editorDialog">
       ${renderEditorHeader({ dialogId, columns })}
       <div id="biomesBody" class="table" data-type="absolute"></div>
-      <div id="biomesFilters" class="editorFilters">
-        <label for="biomesSearch" data-tip="${t("Filter by name")}">${t("Search")}: <input id="biomesSearch" type="search" /></label>
-      </div>
       <div id="biomesFooter" class="totalLine">
         <div data-tip="${t("Number of land biomes")}" style="margin-left: 12px">
           ${t("Biomes")}:&nbsp;<span id="biomesFooterBiomes">0</span>
@@ -204,7 +171,6 @@ function renderDialog(): void {
       </div>
     </div>`;
   ensureEl("dialogs").insertAdjacentHTML("beforeend", html);
-  ensureEl<HTMLInputElement>("biomesSearch").value = filterState.search;
   initColumnVisibility({
     dialogId,
     columns,
@@ -212,11 +178,6 @@ function renderDialog(): void {
   });
 
   ensureEl("biomesEditorRefresh").addEventListener("click", refreshBiomesEditor);
-  ensureEl("biomesSearch").addEventListener("input", event => {
-    filterState.search = (event.target as HTMLInputElement).value;
-    dialogState.set(dialogId, "filters", filterState);
-    biomesTable.reset();
-  });
   ensureEl("biomesEditStyle").addEventListener("click", () => void Controllers.StyleEditor.open("biomes"));
   ensureEl("biomesLegend").addEventListener("click", toggleLegend);
   ensureEl("biomesPercentage").addEventListener("click", togglePercentageMode);
@@ -316,7 +277,6 @@ function biomesEditorAddLines(view: TableView<Biome>, statistics: BiomeStatistic
           <fill-box fill="${color}"></fill-box>
           <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="biomeName" value="${name}" autocorrect="off" spellcheck="false" />
         </div>
-        ${renderLocalizedNameCell({ type: "biome", id: i })}
         <div data-col="habitability" class="hide">
           <span data-tip="${t("Biome habitability percent")}">%</span>
           <input data-tip="${sentences(t("Biome habitability percent"), t("Click and type to change"))}" type="number" min="0" max="9999" class="biomeHabitability" value=${habitability} />
@@ -411,11 +371,11 @@ function biomeChangeName(el: HTMLInputElement): void {
   const line = el.closest<HTMLElement>(".biomes")!;
   const biome = +line.dataset.id!;
   if (!el.value.trim()) {
-    el.value = sourceEntityName({ type: "biome", id: biome });
+    el.value = pack.biomes[biome].name;
     return;
   }
   Biomes.rename(biome, el.value);
-  line.dataset.name = sourceEntityName({ type: "biome", id: biome });
+  line.dataset.name = pack.biomes[biome].name;
 }
 
 function biomeChangeHabitability(el: HTMLInputElement): void {
@@ -534,12 +494,9 @@ function downloadBiomesData(): void {
     .map(biome => {
       const { cells, area, rural, urban } = statistics[biome.i];
       const population = rn(rural * scale + urban * scale * urbanization.rate);
-      const [chineseName, originalName] = localizedNameCsv({ type: "biome", id: biome.i });
       return [
         biome.i,
         biome.name,
-        chineseName,
-        originalName,
         biome.color,
         `${biome.habitability}%`,
         biome.development ?? 0,
@@ -563,11 +520,7 @@ function openPaintEditor(): void {
     onClose: open,
     items: pack.biomes
       .filter(biome => biome.i && !biome.removed)
-      .map(biome => ({
-        id: biome.i,
-        name: MapEntities.getName({ type: "biome", id: biome.i }),
-        color: biome.color
-      })),
+      .map(biome => ({ id: biome.i, name: biome.name, color: biome.color })),
     getValue: cell => pack.cells.biome[cell],
     filterCell: cell => isLand(cell, pack),
     onApply: applyBiomesChange

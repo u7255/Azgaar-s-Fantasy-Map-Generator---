@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createLocalizedName } from "@/model/localization/localized-names";
 import { Rivers } from "@/model/physical/river-generator";
 import { getLabelsData, getLabelsIndex } from "./label-data";
 
@@ -85,101 +84,6 @@ it("includes the first route, whose valid ID is zero", () => {
   expect(label?.text).toBe("Old Road");
 });
 
-it("renders Chinese names for every label-backed entity and restores their source labels", () => {
-  stubPack([{ i: 1, name: "Kobat", type: "River", cells: [0, 1, 2], points: [], label: { text: "Kobat River" } }]);
-  pack.states = [
-    { i: 0 },
-    {
-      i: 1,
-      name: "West",
-      fullName: "Kingdom of West",
-      label: { text: "West", pathPoints: [] },
-      localizedNames: {
-        zh: createLocalizedName({ text: "西境", sourceName: "West", sourceFullName: "Kingdom of West" })
-      }
-    }
-  ] as unknown as typeof pack.states;
-  pack.provinces = [
-    { i: 0 },
-    {
-      i: 1,
-      name: "Raven",
-      fullName: "County of Raven",
-      pole: [10, 10],
-      label: { text: "Raven", pathPoints: [] },
-      localizedNames: {
-        zh: createLocalizedName({ text: "渡鸦郡", sourceName: "Raven", sourceFullName: "County of Raven" })
-      }
-    }
-  ] as unknown as typeof pack.provinces;
-  pack.burgs = [
-    0,
-    {
-      i: 1,
-      name: "Vaeltown",
-      x: 20,
-      y: 20,
-      label: { text: "Vaeltown" },
-      localizedNames: { zh: createLocalizedName({ text: "维尔镇", sourceName: "Vaeltown" }) }
-    }
-  ] as unknown as typeof pack.burgs;
-  pack.rivers[0].localizedNames = { zh: createLocalizedName({ text: "科巴特河", sourceName: "Kobat" }) };
-  pack.routes = [
-    {
-      i: 0,
-      name: "Old Road",
-      group: "roads",
-      feature: 1,
-      points: [
-        [10, 10, 1],
-        [20, 20, 2]
-      ],
-      label: { text: "Old Road" },
-      localizedNames: { zh: createLocalizedName({ text: "旧路", sourceName: "Old Road" }) }
-    }
-  ] as typeof pack.routes;
-  pack.addedLabels = [
-    {
-      i: 1,
-      x: 30,
-      y: 30,
-      label: { text: "Aldor", group: "added" },
-      localizedNames: { zh: createLocalizedName({ text: "阿尔多", sourceName: "Aldor" }) }
-    }
-  ] as unknown as typeof pack.addedLabels;
-  options.map.localization.displayMode = "zh";
-
-  const texts = () => Object.fromEntries(getLabelsData().map(label => [label.type, label.text]));
-  expect(texts()).toEqual({
-    state: "西境",
-    river: "科巴特河",
-    route: "旧路",
-    province: "渡鸦郡",
-    burg: "维尔镇",
-    added: "阿尔多"
-  });
-
-  options.map.localization.displayMode = "bilingual";
-  expect(texts()).toEqual({
-    state: "西境 · West",
-    river: "科巴特河 · Kobat River",
-    route: "旧路 · Old Road",
-    province: "渡鸦郡 · Raven",
-    burg: "维尔镇 · Vaeltown",
-    added: "阿尔多 · Aldor"
-  });
-
-  options.map.localization.displayMode = "source";
-  expect(texts()).toEqual({
-    state: "West",
-    river: "Kobat River",
-    route: "Old Road",
-    province: "Raven",
-    burg: "Vaeltown",
-    added: "Aldor"
-  });
-});
-
 describe("labels index", () => {
   beforeEach(() => {
     stubPack([{ i: 1, name: "Kobat", type: "River", cells: [0, 1, 2], points: [] }]);
@@ -220,10 +124,5 @@ describe("labels index", () => {
     expect(ids(getLabelsIndex())).toEqual(ids(getLabelsData()));
     expect(ids(getLabelsIndex()).includes("stateLabel3")).toBe(true); // plain text needs no cells to fit into
     expect(ids(getLabelsIndex()).includes("stateLabel2")).toBe(false);
-  });
-
-  it("still fits state labels for the full build", () => {
-    expect(getLabelsData().find(label => label.type === "state")?.text).toBe("West");
-    expect(fitStateLabel).toHaveBeenCalledTimes(1);
   });
 });

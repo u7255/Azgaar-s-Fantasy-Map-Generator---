@@ -100,10 +100,8 @@ function initialize(): void {
   ensureEl("options")
     .querySelector("div.tab")
     ?.addEventListener("click", event => {
-      const button = (event.target as Element).closest("button");
-      if (!button) return;
-      if (button.id === "localizationTab") Controllers.LocalizationPanel.open();
-      else selectTab(button.id);
+      const target = event.target as HTMLElement;
+      if (target.tagName === "BUTTON") selectTab(target.id);
     });
 
   for (const id of ["options", "dialogs"]) {

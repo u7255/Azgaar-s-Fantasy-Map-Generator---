@@ -14,11 +14,7 @@ const LINE_HALF_HEIGHT = 0.55;
 const ONE_LINE_GAIN = 1.25;
 const SHORT_NAME_GAIN = 1.15;
 
-export function fitStateLabel(
-  state: State,
-  group: string,
-  displayText?: string
-): { pathPoints: Point[]; text: string; fontSize: number } {
+export function fitStateLabel(state: State, group: string): { pathPoints: Point[]; text: string; fontSize: number } {
   const mode = options.map.labels.groups.find(option => option.name === group)?.mode || "auto";
   const fullName = state.fullName || state.name;
   const pole = state.pole || pack.cells.p[state.center];
@@ -63,14 +59,7 @@ export function fitStateLabel(
   };
 
   let selected: ReturnType<typeof fitLines>;
-  if (displayText) {
-    const lines = displayText.split("|");
-    const oneLine = fitLines(lines);
-    const splitLines = lines.length === 1 ? splitName(lines[0]) : lines;
-    const twoLine = splitLines.length === 2 ? fitLines(splitLines) : oneLine;
-    const fullLabel = oneLine.fitFontSize >= twoLine.fitFontSize * ONE_LINE_GAIN ? oneLine : twoLine;
-    selected = fullLabel;
-  } else if (state.label?.text) {
+  if (state.label?.text) {
     selected = fitLines(state.label.text.split("|"), state.label.fontSize ?? 100);
   } else if (mode === "short") {
     selected = fitLines([state.name]);
@@ -106,7 +95,7 @@ function splitName(name: string): string[] {
 }
 
 /** the css text-transform of a label group's inline style, as a function of the text */
-function applyTextTransform(style: string | null): (text: string) => string {
+export function applyTextTransform(style: string | null): (text: string) => string {
   const transform = style?.match(/(?:^|;)\s*text-transform\s*:\s*([a-z]+)/)?.[1];
   if (transform === "uppercase") return text => text.toUpperCase();
   if (transform === "lowercase") return text => text.toLowerCase();
@@ -117,30 +106,12 @@ export function estimateTextWidth(text: string): number {
   let width = 0;
   for (const character of text) {
     if (character === " ") width += 0.32;
-    else if (isWideCharacter(character)) width += 1;
     else if ("ilIjtfr.,'|".includes(character)) width += 0.35;
     else if ("MWQO@%".includes(character)) width += 0.85;
     else if (character !== character.toLowerCase() && character === character.toUpperCase()) width += 0.68;
     else width += 0.55;
   }
   return width;
-}
-
-function isWideCharacter(character: string): boolean {
-  const code = character.codePointAt(0)!;
-  return (
-    (code >= 0x1100 && code <= 0x11ff) || // Hangul Jamo
-    (code >= 0x2e80 && code <= 0x303f) || // CJK radicals and punctuation
-    (code >= 0x3040 && code <= 0x33ff) || // Japanese kana, CJK compatibility
-    (code >= 0x3400 && code <= 0x4dbf) || // CJK Extension A
-    (code >= 0x4e00 && code <= 0x9fff) || // CJK Unified Ideographs
-    (code >= 0xac00 && code <= 0xd7af) || // Hangul syllables
-    (code >= 0xf900 && code <= 0xfaff) || // CJK compatibility ideographs
-    (code >= 0xfe30 && code <= 0xfe4f) || // CJK compatibility forms
-    (code >= 0xff01 && code <= 0xff60) || // Fullwidth forms
-    (code >= 0xffe0 && code <= 0xffe6) ||
-    (code >= 0x20000 && code <= 0x2fa1f) // CJK Extensions B-F and compatibility supplement
-  );
 }
 
 function extendPathShoulders(pathPoints: Point[], requiredLength: number): Point[] {

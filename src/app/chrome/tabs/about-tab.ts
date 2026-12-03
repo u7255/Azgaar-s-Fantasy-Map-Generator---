@@ -9,29 +9,6 @@ import { ensureEl } from "@/utils/node-utils";
 
 const REPOSITORY = "https://github.com/Azgaar/Fantasy-Map-Generator";
 const WIKI = `${REPOSITORY}/wiki`;
-const MAINTAINER = {
-  bilibiliName: "肆点叁拾",
-  qqGroup: "1128535442"
-};
-
-const EDITION_TEMPLATE = /* html */ `
-  <section class="editionCard">
-    <div class="editionLogo">
-      <img src="images/icons/icon_x512.png" alt="" loading="lazy" />
-      <span>${t("Chinese")}</span>
-    </div>
-    <div>
-      <strong>FMG 简体中文版</strong>
-      <p>${t("Simplified Chinese edition maintained by the community.")}</p>
-    </div>
-  </section>
-  <section class="maintainerNotice" data-maintainer-slot>
-    <span>${t("Simplified Chinese edition")}</span>
-    <p><strong>Bilibili：</strong>${MAINTAINER.bilibiliName}</p>
-    <p><strong>QQ 交流群：</strong>${MAINTAINER.qqGroup}</p>
-    <p>${t("This edition keeps the upstream MIT license and credits.")}</p>
-  </section>
-`;
 
 const TEMPLATE = /* html */ `
   <div class="aboutActions">
@@ -116,9 +93,19 @@ const TEMPLATE = /* html */ `
   <p>
     ${t("Thanks for all supporters on {{- patreon}}!", { patreon: `<a id="supportersLink" data-tip="${t("Click to see list of supporters")}">Patreon</a>` })}
   </p>
+  <div style="display: flex; justify-content: center; padding: 0.4em; font-family: cursive">
+    <a href="https://u24.gov.ua/" style="width: 80%" data-tip="${t("Support Ukraine")}" target="_blank">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200">
+        <rect width="100%" height="100%" fill="#005bbb"></rect>
+        <rect y="50%" width="100%" height="50%" fill="#ffd500"></rect>
+        <text x="50%" text-anchor="middle" font-size="5em" y="32%" fill="#f5f5f5">${t("Support Ukraine")}</text>
+        <text x="50%" text-anchor="middle" font-size="4em" y="78%" fill="#005bdd">u24.gov.ua</text>
+      </svg>
+    </a>
+  </div>
   <div style="text-align: left">
     <p>${t("Check out our other projects")}:</p>
-    <div>• <a href="https://azgaar.github.io/Armoria" target="_blank">Armoria</a>: ${t("a tool for creating coats of arms")}</div>
+    <div>• <a href="https://armoria.azgaarsfmg.com/" target="_blank">Armoria</a>: ${t("a tool for creating coats of arms")}</div>
     <div>• <a href="https://deorum.vercel.app" target="_blank">Deorum</a>: ${t("gallery of fantasy characters")}</div>
   </div>
   <ul class="share-buttons">
@@ -162,13 +149,7 @@ const TEMPLATE = /* html */ `
   </ul>
 `;
 
-function renderAbout(): void {
-  const refined = document.documentElement.dataset.uiVariant !== "classic";
-  ensureEl("aboutContent").innerHTML = `${refined ? EDITION_TEMPLATE : ""}${TEMPLATE}`;
-  ensureEl("startTourButton").addEventListener("click", () => Services.UiTour.start());
-  ensureEl("getAppButton").addEventListener("click", () => Services.AppOffer.open());
-  ensureEl("supportersLink").addEventListener("click", showSupporters);
-}
+ensureEl("aboutContent").innerHTML = TEMPLATE;
 
 /** The list of Patreon supporters, updated by hand with each release */
 function showSupporters(): void {
@@ -183,5 +164,6 @@ function showSupporters(): void {
   });
 }
 
-renderAbout();
-window.addEventListener("ui:variant-changed", renderAbout);
+ensureEl("startTourButton").addEventListener("click", () => Services.UiTour.start());
+ensureEl("getAppButton").addEventListener("click", () => Services.AppOffer.open());
+ensureEl("supportersLink").addEventListener("click", showSupporters);

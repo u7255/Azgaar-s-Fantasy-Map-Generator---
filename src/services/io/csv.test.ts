@@ -10,18 +10,6 @@ vi.mock("@/utils/file-utils", async importOriginal => ({
 const COLUMNS = ["Id", "Name", "Area", "Tags"];
 
 describe("Csv.download", () => {
-  it("formats the same UTF-8 BOM text without downloading it", () => {
-    expect(
-      Csv.format(
-        ["Id", "Name"],
-        [
-          [1, "龙"],
-          [2, 'A, "B"']
-        ]
-      )
-    ).toBe('\uFEFFId,Name\n1,龙\n2,"A, ""B"""');
-  });
-
   it("quotes only the values that need it and leaves missing ones empty", () => {
     Csv.download(
       "Test",

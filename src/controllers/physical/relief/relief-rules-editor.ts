@@ -169,7 +169,6 @@ function pickBiomes(rule: ReliefRule): void {
     heading: t("Biomes the {{rule}} rule claims", { rule: rule.name }),
     items: pack.biomes,
     allowed: rule.biomes,
-    entityType: "biome",
     onApply: allowed => {
       if (allowed.length) rule.biomes = allowed;
       else delete rule.biomes;

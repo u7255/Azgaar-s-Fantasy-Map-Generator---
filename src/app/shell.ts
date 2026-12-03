@@ -36,8 +36,6 @@ const SHELL_TEXT: [string, string | null, string | null][] = [
   ["#optionsHide", null, t("Click to hide the Menu")],
   ["#layersTab", t("Layers"), t("Click to change map layers")],
   ["#styleTab", t("Style"), t("Click to open style editor")],
-  ["#localizationTab", null, t("Open deep localization")],
-  ["#localizationTabLabel", t("Deep Localization"), null],
   ["#optionsTab", t("Options"), t("Click to change generation and UI options")],
   ["#toolsTab", t("Tools"), t("Click to open tools menu")],
   ["#aboutTab", t("About"), t("Click to see Generator info")],
@@ -60,7 +58,6 @@ function translateShell(): void {
     if (text !== null) element.textContent = text;
     if (tip !== null) element.dataset.tip = tip;
   }
-  findEl("localizationTab")?.setAttribute("aria-label", t("Deep Localization"));
   findEl("assistantBubble")?.setAttribute("aria-label", t("Azgaar Assistant"));
   const tooltip = findEl("tooltip");
   // the first-visit hint stays until the options are first opened; pinned, it hides every map tip

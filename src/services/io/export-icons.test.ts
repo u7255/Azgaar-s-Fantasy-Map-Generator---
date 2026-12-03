@@ -10,11 +10,7 @@ import { drawRelief } from "@/renderers/draw-relief-icons";
 import { ExportMap } from "./export";
 
 vi.mock("@/renderers/layers", () => ({ Layers: { isOn: (id: string) => id === "relief", draw: vi.fn() } }));
-vi.mock("@/services/fonts", () => ({
-  getActiveMapFont: () => undefined,
-  getUsedFonts: () => [],
-  loadFontsAsDataURI: vi.fn()
-}));
+vi.mock("@/services/fonts", () => ({ getUsedFonts: () => [], loadFontsAsDataURI: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(Icons, "retry").mockResolvedValue();

@@ -1,7 +1,6 @@
 import type { AddedLabel } from "@/model/annotations/added-labels";
 import type { Label, LabelType } from "@/model/annotations/labels-generator";
 import type { Route } from "@/model/economy/routes-generator";
-import { resolveEntityDisplayName } from "@/model/localization/entity-display-name";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
@@ -51,16 +50,11 @@ function collect<T extends { i: number }>(
 
 function buildBurgLabel(burg: Burg): LabelData | undefined {
   if (burg.removed) return undefined;
-  const { text } = resolveEntityDisplayName(burg, {
-    name: burg.name,
-    labelText: burg.label?.text,
-    fallbackText: burg.name
-  });
   return {
     ...burg.label,
     id: `burgLabel${burg.i}`,
     entityId: burg.i,
-    text,
+    text: burg.label?.text ?? burg.name ?? "",
     type: "burg",
     group: burg.label?.group || burg.group || "burg",
     anchor: [burg.x, burg.y],
@@ -70,17 +64,11 @@ function buildBurgLabel(burg: Burg): LabelData | undefined {
 
 function buildProvinceLabel(province: Province): LabelData | undefined {
   if (province.removed) return undefined;
-  const { text } = resolveEntityDisplayName(province, {
-    name: province.name,
-    fullName: province.fullName,
-    labelText: province.label?.text,
-    fallbackText: province.fullName || province.name
-  });
   return {
     ...province.label,
     id: `provinceLabel${province.i}`,
     entityId: province.i,
-    text,
+    text: province.label?.text ?? province.name,
     type: "province",
     group: province.label?.group || "province",
     anchor: province.pole || pack.cells.p[province.center],
@@ -92,29 +80,13 @@ function buildStateLabel(state: State, geometry: boolean): LabelData | undefined
   if (state.removed) return undefined;
   const group = state.label?.group || "state";
   const customPath = getCustomPath(state.label);
-  const sourceText = state.label?.text;
-  const fallbackText = sourceText ?? getStateName(state, group);
-  const preliminaryText = resolveEntityDisplayName(state, {
-    name: state.name,
-    fullName: state.fullName,
-    labelText: sourceText,
-    fallbackText
-  }).text;
 
   // the one reason a state has no label, shared by the index and the full build: no cells to fit it into
   const fits = !customPath && !isPlainText(state.label);
   if (fits && !state.cells) return undefined;
-  const fitted =
-    fits && geometry
-      ? fitStateLabel(state, group, preliminaryText !== fallbackText ? preliminaryText : undefined)
-      : null;
+  const fitted = fits && geometry ? fitStateLabel(state, group) : null;
 
-  const { text } = resolveEntityDisplayName(state, {
-    name: state.name,
-    fullName: state.fullName,
-    labelText: sourceText,
-    fallbackText: fitted?.text ?? getStateName(state, group)
-  });
+  const text = state.label?.text ?? fitted?.text ?? getStateName(state, group);
   if (!text) return undefined;
 
   return {
@@ -139,38 +111,33 @@ function buildRiverLabel(river: River, geometry: boolean): LabelData | undefined
     geometry && !isPlainText(river.label)
       ? formatPathPoints(Rivers.addMeandering(river.cells, river.points))
       : undefined;
-  const { text } = resolveEntityDisplayName(river, {
-    name: river.name,
-    labelText: river.label?.text,
-    fallbackText: `${river.name} ${river.type}`
-  });
   return {
     ...river.label,
     id: `riverLabel${river.i}`,
     entityId: river.i,
     type: "river",
-    text,
+    text: river.label?.text ?? getRiverName(river),
     group: river.label?.group || "river",
     anchor,
     pathPoints: customPath ?? defaultPath
   };
 }
 
+// a name that ends in its type already reads without it
+function getRiverName({ name, type }: River): string {
+  return name.toLowerCase().endsWith(type.toLowerCase()) ? name : `${name} ${type}`;
+}
+
 function buildRouteLabel(route: Route, geometry: boolean): LabelData | undefined {
   if (!route.name) return undefined;
   const customPath = getCustomPath(route.label);
   const defaultPath = geometry && !isPlainText(route.label) ? formatPathPoints(route.points) : undefined;
-  const { text } = resolveEntityDisplayName(route, {
-    name: route.name,
-    labelText: route.label?.text,
-    fallbackText: route.name
-  });
   return {
     ...route.label,
     id: `routeLabel${route.i}`,
     entityId: route.i,
     type: "route",
-    text,
+    text: route.label?.text ?? route.name,
     group: route.label?.group || "route",
     anchor: getMiddlePoint(route.points),
     pathPoints: customPath ?? defaultPath
@@ -178,16 +145,11 @@ function buildRouteLabel(route: Route, geometry: boolean): LabelData | undefined
 }
 
 function buildAddedLabel(addedLabel: AddedLabel): LabelData {
-  const { text } = resolveEntityDisplayName(addedLabel, {
-    name: addedLabel.label.text,
-    labelText: addedLabel.label.text,
-    fallbackText: addedLabel.label.text
-  });
   return {
     ...addedLabel.label,
     id: `addedLabel${addedLabel.i}`,
     entityId: addedLabel.i,
-    text,
+    text: addedLabel.label.text ?? "",
     type: "added",
     group: addedLabel.label.group || "added",
     anchor: [addedLabel.x, addedLabel.y],

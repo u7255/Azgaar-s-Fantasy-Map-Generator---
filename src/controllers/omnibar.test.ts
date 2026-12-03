@@ -47,7 +47,6 @@ vi.mock("@/controllers", () => ({
 
 import { isLinkable, MAP_COMMANDS } from "@/app/map-commands";
 import { Routes } from "@/model/economy/routes-generator";
-import { createLocalizedName } from "@/model/localization/localized-names";
 import { Rivers } from "@/model/physical/river-generator";
 import { bindApp } from "@/ui/app-commands";
 import { Omnibar } from "./omnibar";
@@ -113,7 +112,6 @@ beforeEach(() => {
     addedLabels: []
   } as unknown as typeof pack;
   options.map.goods = [];
-  options.map.lore = { name: "Orwin", description: "", calendar: { year: 1, era: "Era", eraShort: "E" } };
 });
 afterEach(() => {
   window.dispatchEvent(new Event("blur"));
@@ -171,51 +169,6 @@ describe("Omnibar public behavior", () => {
     search("> burg");
     expect(rows().length).toBeGreaterThan(0);
     expect(rows().every(row => row.textContent?.startsWith(">"))).toBe(true);
-  });
-
-  it("searches new localized entity names and the map/Lore title", async () => {
-    pack.cells.good = Uint16Array.from([0, 1]);
-    pack.markets = [{ i: 1, centerBurgId: 1, color: "#fff", goods: {} }];
-    pack.cultures = [
-      { i: 0, name: "Wildlands", base: 0, shield: "", type: "Generic" },
-      {
-        i: 1,
-        name: "Aeloran",
-        base: 0,
-        shield: "",
-        type: "Generic",
-        center: 0,
-        localizedNames: { zh: createLocalizedName({ text: "精灵文化", sourceName: "Aeloran" }) }
-      }
-    ];
-    pack.cells.culture = Uint16Array.from([1, 0]);
-    options.map.goods = [
-      {
-        i: 1,
-        name: "Salt",
-        tags: [],
-        value: 1,
-        carriage: 1,
-        unit: "",
-        icon: "",
-        color: "#fff",
-        localizedNames: { zh: createLocalizedName({ text: "盐", sourceName: "Salt" }) }
-      }
-    ];
-    options.map.lore.localizedNames = {
-      zh: createLocalizedName({ text: "奥文世界", sourceName: "Orwin" })
-    };
-
-    Omnibar.open();
-    search("精灵");
-    expect(rows()[0].querySelector(".omnibar-name")?.textContent).toBe("精灵文化");
-    search("盐");
-    expect(rows().some(row => row.querySelector(".omnibar-name")?.textContent === "盐")).toBe(true);
-    search("奥文世界");
-    expect(rows()[0].querySelector(".omnibar-name")?.textContent).toBe("奥文世界");
-    key("Enter");
-    await vi.runAllTimersAsync();
-    expect(mocks.open).toHaveBeenCalled();
   });
 
   it("rejects scattered-letter and punctuation-only matches", () => {
@@ -347,73 +300,6 @@ describe("Omnibar public behavior", () => {
     expect(localStorage.getItem("fmg-omnibar-history")).toBeNull();
   });
 
-  it("starts the highlight while the view is still moving, not after the zoom settles", async () => {
-    mocks.zoom.mockImplementationOnce(() => {});
-    Omnibar.open();
-    search("Aldor");
-
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    icon.id = "burg1";
-    document.getElementById("map")!.append(icon);
-
-    key("Enter");
-    await vi.advanceTimersByTimeAsync(749);
-    expect(mocks.highlight).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(1);
-    expect(mocks.highlight).toHaveBeenCalledWith(icon);
-  });
-
-  it("uses route endpoints for context and fits its full geometry", () => {
-    pack.cells.burg = new Uint16Array([1, 2]);
-    pack.routes = [
-      {
-        i: 0,
-        name: "Old road",
-        group: "roads",
-        points: [
-          [10, 20, 0],
-          [310, 40, 1]
-        ]
-      }
-    ] as typeof pack.routes;
-    Omnibar.open();
-    search("Old road");
-    expect(rows()[0].querySelector(".omnibar-detail")?.textContent).toBe("Route · roads · Aldor – Ruins");
-    key("Enter");
-    expect(mocks.show).toHaveBeenCalledWith("routes");
-    expect(mocks.zoom).toHaveBeenCalledWith(160, 30, 650 / 300, 1500);
-    expect(mocks.open).not.toHaveBeenCalled();
-  });
-
-  it.each(["lake", "island"] as const)("reveals and highlights a %s using its boundary", async type => {
-    pack.features = [
-      { i: 1, name: "Silverwater", type, subtype: "Freshwater", vertices: [0, 1] }
-    ] as typeof pack.features;
-    pack.vertices = {
-      p: [
-        [10, 20],
-        [50, 60]
-      ]
-    } as typeof pack.vertices;
-    const shape = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    shape.dataset.f = "1";
-    document.getElementById("map")!.append(shape);
-
-    Omnibar.open();
-    search("Silverwater");
-    expect(rows()[0].querySelector(".omnibar-detail")?.textContent).toBe(
-      `${type === "lake" ? "Lake" : "Island"} · Freshwater`
-    );
-    key("Enter");
-    expect(mocks.show).toHaveBeenCalledWith(type === "lake" ? "lakes" : "coastline");
-    expect(mocks.zoom).toHaveBeenCalledWith(30, 40, 3, 1500);
-    expect(mocks.highlight).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(750);
-    expect(mocks.highlight).toHaveBeenCalledWith(shape);
-    expect(mocks.open).not.toHaveBeenCalled();
-  });
-
   it("locates a label separately from its owner without opening an editor", async () => {
     mocks.labels.mockReturnValue([
       { id: "burgLabel1", type: "burg", entityId: 1, text: "Aldor", group: "burg", anchor: [50, 60] }
@@ -439,14 +325,6 @@ describe("Omnibar public behavior", () => {
     await vi.advanceTimersByTimeAsync(750);
     expect(mocks.highlight).not.toHaveBeenCalled();
     expect(mocks.highlightArea).toHaveBeenCalledWith({ x: 10, y: 20, width: 20, height: 20 });
-  });
-
-  it("uses a wider scale for territories than settlements", () => {
-    Omnibar.open();
-    search("Kingdom of Westreach");
-    key("Enter");
-    expect(mocks.zoom).toHaveBeenCalledWith(30, 40, 2, 1500);
-    expect(mocks.open).not.toHaveBeenCalled();
   });
 
   it("opens the Goods editor filtered to the chosen good instead of zooming", () => {
@@ -511,17 +389,6 @@ describe("Omnibar public behavior", () => {
         .map(mark => mark.textContent)
         .join("")
     ).toBe("trèsvieilleéglise");
-  });
-
-  it("counts the matches the cap hides", () => {
-    pack.burgs = [
-      { i: 0 },
-      ...Array.from({ length: 60 }, (_, index) => ({ i: index + 1, name: `Burg ${index + 1}`, x: 1, y: 1, state: 1 }))
-    ] as typeof pack.burgs;
-    Omnibar.open();
-    search("burg");
-    expect(rows()).toHaveLength(50);
-    expect(document.getElementById("omnibar-status")?.textContent).toMatch(/^Results: 50 of \d+ /);
   });
 
   it("keeps the browser's save dialog and help keys out while it is open", () => {
@@ -634,44 +501,5 @@ describe("Omnibar public behavior", () => {
     expect(input().getAttribute("aria-activedescendant")).toBe(initial);
     key("Tab");
     expect(document.activeElement).toBe(input());
-  });
-
-  it("searches Chinese names by Han text, full pinyin, initials, English source and aliases", () => {
-    pack.states[1].localizedNames = {
-      zh: createLocalizedName({
-        text: "西境",
-        sourceName: "Westreach",
-        aliases: ["西域"]
-      })
-    };
-    Omnibar.open();
-
-    for (const query of ["西境", "xi jing", "xijing", "xj", "westreach", "西域"]) {
-      search(query);
-      expect(rows()[0]?.querySelector(".omnibar-name")?.textContent, query).toBe("西境");
-    }
-  });
-
-  it("marks entities that share a localized display name without treating labels as duplicates", () => {
-    pack.burgs[1].localizedNames = {
-      zh: createLocalizedName({ text: "鸦堡", sourceName: "Aldor" })
-    };
-    pack.burgs.push({
-      i: 3,
-      name: "Crowkeep",
-      x: 50,
-      y: 60,
-      state: 1,
-      localizedNames: {
-        zh: createLocalizedName({ text: "鸦堡", sourceName: "Crowkeep" })
-      }
-    } as (typeof pack.burgs)[number]);
-    Omnibar.open();
-    search("鸦堡");
-
-    expect(rows()).toHaveLength(2);
-    expect(rows().every(row => row.querySelector(".omnibar-detail")?.textContent?.includes("Duplicate name:"))).toBe(
-      true
-    );
   });
 });

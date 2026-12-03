@@ -17,7 +17,6 @@ import {
   getHeight
 } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
-import { currentEntityName } from "@/ui/entity-name";
 import { debounce, getLatitude, getLongitude } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
@@ -105,15 +104,15 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoPrec", cells.h[cellId] >= 20 ? getFriendlyPrecipitation(cellId, pack, grid) : "n/a");
   set("infoRiver", cells.h[cellId] >= 20 && cells.r[cellId] ? getRiverInfo(cells.r[cellId]) : "no");
   set("infoState", getStateInfo(cellId));
-  set("infoProvince", getNamedInfo({ type: "province", id: cells.province[cellId] }));
+  set("infoProvince", getNamedInfo(pack.provinces, cells.province[cellId], "fullName"));
   set("infoCulture", getCultureInfo(cells.culture[cellId]));
-  set("infoReligion", getNamedInfo({ type: "religion", id: cells.religion[cellId] }));
+  set("infoReligion", getNamedInfo(pack.religions, cells.religion[cellId], "name"));
   set("infoPopulation", getFriendlyPopulation(cellId));
-  set("infoBurg", getNamedInfo({ type: "burg", id: cells.burg[cellId] }));
+  set("infoBurg", getNamedInfo(pack.burgs, cells.burg[cellId], "name"));
   set("infoFeature", featureId ? `${feature.subtype || feature.type} (${featureId})` : "n/a");
-  set("infoBiome", currentEntityName({ type: "biome", id: cells.biome[cellId] }));
+  set("infoBiome", pack.biomes[cells.biome[cellId]].name);
   const good = Goods.get(cells.good[cellId]);
-  set("infoGood", good ? `${currentEntityName({ type: "good", id: good.i })} (${good.i})` : "no");
+  set("infoGood", good ? `${good.name} (${good.i})` : "no");
   set("infoMarket", getMarketInfo(cells.market?.[cellId]));
 
   set("infoCellProduction", listProduction(Output.ofCell(cellId)));
@@ -131,38 +130,32 @@ export function getCultureInfo(cultureId: number): string {
   const culture = pack.cultures[cultureId];
   if (!culture) return "no";
   const ancestry = culture.ancestry?.trim();
-  const name = currentEntityName({ type: "culture", id: cultureId });
-  return ancestry ? `${name} (${ancestry}) (${cultureId})` : `${name} (${cultureId})`;
+  return ancestry ? `${culture.name} (${ancestry}) (${cultureId})` : `${culture.name} (${cultureId})`;
 }
 
-function getNamedInfo(ref: { type: "province" | "religion" | "burg"; id: number }): string {
-  if (!ref.id) return "no";
-  return `${currentEntityName(ref)} (${ref.id})`;
+function getNamedInfo<T, K extends keyof T>(elements: T[], id: number, key: K): string {
+  if (!id) return "no";
+  return `${elements[id]?.[key]} (${id})`;
 }
 
 function getStateInfo(cellId: number): string {
   const { cells } = pack;
   if (cells.h[cellId] < 20) return "no";
   const stateId = cells.state[cellId];
-  return stateId ? `${currentEntityName({ type: "state", id: stateId })} (${stateId})` : "neutral lands (0)";
+  return stateId ? `${pack.states[stateId].fullName} (${stateId})` : "neutral lands (0)";
 }
 
 function getMarketInfo(marketId: number | undefined): string {
   if (!marketId) return "no";
   const market = Markets.get(marketId);
-  if (!market) return `market ${marketId}`;
-  return `${currentEntityName({ type: "market", id: marketId })} market (${marketId})`;
+  const centerBurg = market && pack.burgs[market.centerBurgId];
+  return centerBurg ? `${centerBurg.name} market (${marketId})` : `market ${marketId}`;
 }
 
 function listProduction(produced: Record<string, number>): string {
   const entries = Object.entries(produced).filter(([, amount]) => amount > 0);
   if (!entries.length) return "none";
-  return entries
-    .map(([goodId, amount]) => {
-      const id = Number(goodId);
-      return `${Goods.get(id) ? currentEntityName({ type: "good", id }) : goodId}: ${rn(amount, 2)}`;
-    })
-    .join(", ");
+  return entries.map(([goodId, amount]) => `${Goods.get(Number(goodId))?.name || goodId}: ${rn(amount, 2)}`).join(", ");
 }
 
 // The formatters below have this panel as their only consumer, so they live here rather than in utils
@@ -211,7 +204,7 @@ function getDepth(feature: Feature, [x, y]: Point): string {
 
 function getRiverInfo(riverId: number): string {
   const river = pack.rivers.find(river => river.i === riverId);
-  return river ? `${currentEntityName({ type: "river", id: riverId })} ${river.type} (${riverId})` : "n/a";
+  return river ? `${river.name} ${river.type} (${riverId})` : "n/a";
 }
 
 /** Get user-friendly (real-world) population value in a cell */

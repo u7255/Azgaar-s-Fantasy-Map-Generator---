@@ -2,7 +2,6 @@ import { type D3DragEvent, drag, easeSinIn, select, transition } from "d3";
 import { Controllers } from "@/controllers";
 import { RELIGION_EXPANSION_LABELS, RELIGION_TYPE_LABELS } from "@/data/id-labels";
 import { Pack } from "@/model/graph/pack-generator";
-import { MapEntities } from "@/model/map-entities";
 import type { Religion } from "@/model/society/religions-generator";
 import { Religions } from "@/model/society/religions-generator";
 import { Tags } from "@/model/tags";
@@ -25,13 +24,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import {
-  currentEntityName,
-  localizedNameColumn,
-  localizedNameCsv,
-  renderLocalizedNameCell,
-  sourceEntityName
-} from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -47,8 +39,6 @@ const dialogId = "religionsEditor" as const;
 const CSV_COLUMNS = [
   "Id",
   "Name",
-  "Chinese Name",
-  "Original Name",
   "Color",
   "Type",
   "Form",
@@ -73,10 +63,9 @@ const columns: EditorColumn<Religion>[] = [
     label: t("Religion"),
     width: "14em",
     permanent: true,
-    sortBy: religion => currentEntityName({ type: "religion", id: religion.i }, religion.name),
+    sortBy: religion => religion.name || "",
     sortType: "alpha"
   },
-  localizedNameColumn<Religion>({ getRef: religion => ({ type: "religion", id: religion.i }) }),
   {
     key: "type",
     label: t("Type"),
@@ -151,11 +140,7 @@ function getFilteredReligions(): Religion[] {
   const searchText = filterState?.search?.toLowerCase().trim();
   const religions = pack.religions.filter(r => !r.removed && !(r.i && !r.cells && !filterState.showExtinct));
   if (!searchText) return religions;
-  return religions.filter(r => {
-    const ref = { type: "religion", id: r.i } as const;
-    const { chinese, original } = MapEntities.getNameParts(ref);
-    return Tags.matches(searchText, chinese || original, r.tags, [original, r.name, r.deity, r.form, r.type]);
-  });
+  return religions.filter(r => Tags.matches(searchText, r.name, r.tags, [r.deity, r.form, r.type]));
 }
 
 const religionsTable = initEditorTable<Religion>({
@@ -328,7 +313,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
       lines += /* html */ `<div
         class="states"
         data-id="${r.i}"
-        data-name="${sourceEntityName({ type: "religion", id: r.i })}"
+        data-name="${r.name}"
         data-color=""
         data-area="${area}"
         data-population="${population}"
@@ -340,8 +325,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
       >
         <svg width="9" height="9" class="placeholder" data-col="color"></svg>
         <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="religionName italic"
-          value="${sourceEntityName({ type: "religion", id: r.i })}" autocorrect="off" spellcheck="false" data-col="name" />
-        ${renderLocalizedNameCell({ type: "religion", id: r.i })}
+          value="${r.name}" autocorrect="off" spellcheck="false" data-col="name" />
         <select data-tip="${t("Religion type")}" class="religionType placeholder" data-col="type">
           ${getTypeOptions(r.type)}
         </select>
@@ -378,7 +362,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
     lines += /* html */ `<div
       class="states"
       data-id=${r.i}
-      data-name="${sourceEntityName({ type: "religion", id: r.i })}"
+      data-name="${r.name}"
       data-color="${r.color}"
       data-area=${area}
       data-population=${population}
@@ -390,8 +374,7 @@ function religionsEditorAddLines(view: TableView<Religion>): void {
     >
       <fill-box fill="${r.color}" data-col="color"></fill-box>
       <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="religionName"
-        value="${sourceEntityName({ type: "religion", id: r.i })}" autocorrect="off" spellcheck="false" data-col="name" />
-      ${renderLocalizedNameCell({ type: "religion", id: r.i })}
+        value="${r.name}" autocorrect="off" spellcheck="false" data-col="name" />
       <select data-tip="${t("Religion type")}" class="religionType" data-col="type">
         ${getTypeOptions(r.type)}
       </select>
@@ -830,7 +813,7 @@ function toggleLegend(): void {
     pack.religions
       .filter(r => r.i && !r.removed && r.area)
       .sort((a, b) => (b.area ?? 0) - (a.area ?? 0))
-      .map((r): LegendItem => [r.i, r.color, MapEntities.getName({ type: "religion", id: r.i })]);
+      .map((r): LegendItem => [r.i, r.color, r.name]);
   LegendBoxes.toggle(LEGEND_NAME, getItems, t("No religions to show"));
 }
 
@@ -915,11 +898,7 @@ function openPaintEditor(): void {
     onClose: open,
     items: pack.religions
       .filter(religion => !religion.removed)
-      .map(religion => ({
-        id: religion.i,
-        name: currentEntityName({ type: "religion", id: religion.i }, religion.name),
-        color: religion.color || "#ffffff"
-      })),
+      .map(religion => ({ id: religion.i, name: religion.name, color: religion.color || "#ffffff" })),
     dontOverrideControl: true,
     getValue: cell => pack.cells.religion[cell],
     filterCell: cell => isLand(cell, pack),
@@ -986,12 +965,9 @@ function downloadReligionsCsv(): void {
   const headers = CSV_COLUMNS.map(column => (column === "Area" ? `Area ${getAreaUnit("2")}` : column));
   // export the full filtered set (all pages), not just the visible page
   const rows = religionsTable.view().all.map(r => {
-    const [chineseName, originalName] = localizedNameCsv({ type: "religion", id: r.i });
     return [
       r.i,
       r.name,
-      chineseName,
-      originalName,
       r.color,
       r.type,
       r.form,
@@ -1051,7 +1027,7 @@ function closeReligionsEditor(): void {
 const originNames = (religion: Religion) =>
   (religion.origins ?? [])
     .filter((origin): origin is number => Boolean(origin))
-    .map(origin => sourceEntityName({ type: "religion", id: origin }))
+    .map(origin => pack.religions[origin].name)
     .join(", ");
 const splitNames = (names: string) =>
   names
@@ -1067,7 +1043,7 @@ async function uploadReligionsCsv(text: string): Promise<void> {
   // a renamed religion keeps its old name in other rows' origins, so they are read by the names as downloaded
   const living = pack.religions.filter(religion => !religion.removed);
   const origins = new Map(living.map(religion => [religion.i, originNames(religion)]));
-  const ids = new Map(living.map(religion => [sourceEntityName({ type: "religion", id: religion.i }), religion.i]));
+  const ids = new Map(living.map(religion => [religion.name, religion.i]));
   const originId = (name: string) => ids.get(name) ?? Csv.byName(pack.religions, name).i;
   const updated = await Controllers.CsvUpload.update(
     text,

@@ -1,7 +1,6 @@
 import { DEFAULT_JOURNEY_TYPE } from "@/data/journey-lore";
 import type { Route } from "@/model/economy/routes-generator";
 import { Routes } from "@/model/economy/routes-generator";
-import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Rivers } from "@/model/physical/river-generator";
 import type { Burg } from "@/model/political/burgs-generator";
 import { MAX_HOURS_PER_DAY, type TransportDomain, Transports } from "@/model/story/journeys/transports-generator";
@@ -113,9 +112,7 @@ class JourneysModule {
 
   /** Rename a journey */
   rename(journeyId: number, name: string): void {
-    const journey = this.living(journeyId);
-    journey.name = requireName(name);
-    refreshEntityLocalizedNames(journey, { name: journey.name });
+    this.living(journeyId).name = requireName(name);
   }
 
   /** Set a journey's type, a free label such as Quest, Raid or Pilgrimage */

@@ -2,9 +2,8 @@ import { Controllers } from "@/controllers";
 import { CULTURE_TYPES } from "@/data/culture-types";
 import { CULTURE_TYPE_LABELS, DEMAND_CATEGORY_LABELS } from "@/data/id-labels";
 import { DEMAND_CATEGORY_ICONS, DEMAND_PRIORITY } from "@/model/economy/demand";
-import { DEFAULT_CARRIAGE, Goods } from "@/model/economy/goods-generator";
+import { DEFAULT_CARRIAGE, DEFAULT_CLUSTERING, Goods } from "@/model/economy/goods-generator";
 import { Icons } from "@/model/icons";
-import { MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { Tags } from "@/model/tags";
 import { getDecima, getDistance, getMoneyUnit } from "@/model/units";
@@ -16,13 +15,13 @@ import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
-import { sourceEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { getRandomColor } from "@/utils/color-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { capitalize, escapeHtml } from "@/utils/string-utils";
+import { interpretDistribution } from "./goods-distribution-editor";
 
 function open(editedGood?: Good, onUpdate?: () => void): void {
   const demandCoverageState: Partial<Record<DemandCategory, number>> = { ...(editedGood?.demandCoverage || {}) };
@@ -39,7 +38,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
   const biomeOutputSummary = (): string => {
     const entries = Object.entries(biomeOutputState).filter(([, v]) => (v ?? 0) > 0);
     if (!entries.length) return t("None");
-    return entries.map(([id, v]) => `${MapEntities.getName({ type: "biome", id: Number(id) })}: ${v}`).join(", ");
+    return entries.map(([id, v]) => `${pack.biomes[Number(id)].name}: ${v}`).join(", ");
   };
 
   const multipliers: { [K in MultiplierDimKey]?: Partial<Record<string, number>> } = {
@@ -65,6 +64,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
 
   const recipes: Record<number, number>[] = structuredClone(editedGood?.recipes ?? []); // Cancel drops them
   let icon = editedGood?.icon || "goods-unknown";
+  let distribution = editedGood?.distribution ?? "";
 
   let dialog: HTMLElement;
   renderDialog();
@@ -73,7 +73,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
 
   Dialog.open("goodEditor", {
     width: "36em",
-    title: editedGood ? t("Edit good: {{good}}", { good: Goods.getName(editedGood) }) : t("Add"),
+    title: editedGood ? t("Edit good") : t("Add"),
     footer: economyWikiButton("goodEditorWiki"),
     buttons: [
       {
@@ -97,9 +97,10 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
             +ensureEl<HTMLInputElement>("newGoodDepositsMin").value,
             +ensureEl<HTMLInputElement>("newGoodDepositsMax").value
           ];
+          const depositYield = +ensureEl<HTMLInputElement>("newGoodDepositYield").value;
+          const clustering = +ensureEl<HTMLInputElement>("newGoodClustering").value;
           const unit = ensureEl<HTMLInputElement>("newGoodUnit").value.trim();
           const color = ensureEl<HTMLInputElement>("newGoodColor").value;
-          const distribution = ensureEl("newGoodDistribution").textContent?.trim() ?? "";
 
           if (!name) errors.push(t("Name is required"));
           if (!Number.isFinite(value) || value < 0) errors.push(t("Value must be a valid non-negative number"));
@@ -109,6 +110,10 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
             errors.push(t("Development must be a whole number from 0 to 100"));
           if (deposits.some(count => !Number.isFinite(count) || count < 0) || deposits[0] > deposits[1])
             errors.push(t("Deposits must be a range of non-negative numbers, the minimum first"));
+          if (!Number.isFinite(depositYield) || depositYield < 0)
+            errors.push(t("Deposit yield must be a valid non-negative number"));
+          if (!Number.isFinite(clustering) || clustering < 0 || clustering > 1)
+            errors.push(t("Clustering must be a number from 0 to 1"));
 
           if (distribution) {
             try {
@@ -129,11 +134,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
               if (!good) errors.push(t("Recipe references unknown good id: {{- id}}", { id }));
               const amount = Number(ingredientAmount);
               if (Number.isNaN(amount) || !Number.isFinite(amount) || amount <= 0)
-                errors.push(
-                  t("Invalid recipe amount for good {{- good}}", {
-                    good: good ? Goods.getName(good) : undefined
-                  })
-                );
+                errors.push(t("Invalid recipe amount for good {{- good}}", { good: good?.name }));
             }
 
             if (!Object.keys(recipe).length) errors.push(t("Each recipe must have at least one ingredient"));
@@ -160,7 +161,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
             const id = editedGood.i;
             const placementChanged =
               distribution !== (editedGood.distribution ?? "") ||
-              String(distribution ? deposits : undefined) !== String(editedGood.deposits);
+              String(distribution ? deposits : undefined) !== String(editedGood.deposits) ||
+              clustering !== (editedGood.clustering ?? DEFAULT_CLUSTERING);
             Goods.rename(id, name);
             Goods.setTags(id, tags);
             Goods.setIcon(id, icon);
@@ -171,6 +173,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
             Goods.setUnit(id, unit);
             Goods.setProduction(id, {
               deposits: distribution ? deposits : null, // nothing to place otherwise
+              depositYield: distribution && depositYield !== 1 ? depositYield : null,
+              clustering: distribution && clustering !== DEFAULT_CLUSTERING ? clustering : null,
               demandCoverage: demandCoverageState,
               multipliers: buildFinalMultipliers() ?? null,
               biomeOutput: Object.keys(biomeOutputState).length ? biomeOutputState : null,
@@ -201,6 +205,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
               carriage,
               development: development || undefined,
               deposits: distribution ? deposits : undefined, // nothing to place otherwise
+              depositYield: distribution && depositYield !== 1 ? depositYield : undefined,
+              clustering: distribution && clustering !== DEFAULT_CLUSTERING ? clustering : undefined,
               unit,
               demandCoverage: demandCoverageState,
               multipliers: buildFinalMultipliers(),
@@ -241,7 +247,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
       .ge-color           { width:2.4em; height:1.4em; padding:0; border:none; }
       .ge-edit            { justify-self:end; }
       .ge-summary         { line-height:1.35; }
-      .ge-dist            { color:#555; font-family:var(--monospace); word-break:break-all; }
+      .ge-dist            { color:#555; line-height:1.35; }
       .ge-note            { color:#777; font-style:italic; font-size:.9em; }
       .ge-error           { color:#b20000; min-height:1.2em; }
       .ge-recipe-list     { display:flex; flex-direction:column; gap:.45em; }
@@ -257,7 +263,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         <div class="ge-section-title">${t("General")}</div>
         <div class="ge-grid">
           <label for="newGoodName">${t("Name")}*</label>
-          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood ? sourceEntityName({ type: "good", id: editedGood.i }) : "")}" />
+          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood?.name || "")}" />
           <span></span>
 
           <label for="newGoodTags">${t("Tags")}</label>
@@ -304,7 +310,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
           <button class="bpEdit icon-pencil ge-edit ge-top" data-tip="${t("Edit biome baseline production")}"></button>
 
           <label class="ge-top" data-tip="${t("Where the raw good is produced")}">${t("Deposit distribution")}</label>
-          <div id="newGoodDistribution" class="ge-dist">${editedGood?.distribution || ""}</div>
+          <div id="newGoodDistribution" class="ge-dist" data-tip="${escapeHtml(distribution)}">${escapeHtml(interpretDistribution(distribution))}</div>
           <button id="newGoodDistributionEditor" class="icon-pencil ge-edit ge-top" data-tip="${t("Open the Distribution visual editor")}"></button>
 
           <label data-tip="${t("Deposits placed on the map, minimum to maximum")}">${t("Deposits")}</label>
@@ -314,6 +320,14 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
             <input id="newGoodDepositsMax" class="ge-num" type="number" min="0" step="1" value="${editedGood?.deposits?.[1] ?? 2}" />
             ${t("on the map")}
           </span>
+          <span></span>
+
+          <label for="newGoodDepositYield" data-tip="${t("Multiplier on each deposit's output: below 1 for poorer deposits, above 1 for richer")}">${t("Deposit yield")}</label>
+          <span class="ge-inline"><input id="newGoodDepositYield" class="ge-num" type="number" min="0" step="0.1" value="${editedGood?.depositYield ?? 1}" /> ×</span>
+          <span></span>
+
+          <label for="newGoodClustering" data-tip="${t("Chance a deposit lands beside the previous one: 0 scatters deposits, 1 keeps them in one patch")}">${t("Clustering")}</label>
+          <input id="newGoodClustering" class="ge-num" type="number" min="0" max="1" step="0.1" value="${editedGood?.clustering ?? DEFAULT_CLUSTERING}" />
           <span></span>
         </div>
         <div id="newGoodRawNote" class="ge-note"></div>
@@ -351,10 +365,9 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
     const recipeList = ensureEl("newGoodRecipeList");
 
     const defaultGoodId = options.map.goods[0]?.i ?? 0;
-    const sortedGoods = [...options.map.goods].sort((a, b) => Goods.getName(a).localeCompare(Goods.getName(b)));
+    const sortedGoods = [...options.map.goods].sort((a, b) => a.name.localeCompare(b.name));
 
-    const isRawProductionEmpty = () =>
-      !Object.values(biomeOutputState).some(v => (v ?? 0) > 0) && !findEl("newGoodDistribution")?.textContent?.trim();
+    const isRawProductionEmpty = () => !Object.values(biomeOutputState).some(v => (v ?? 0) > 0) && !distribution;
 
     // a good is either gathered (raw) or made from recipes (manufactured)
     const updateTypeNotes = () => {
@@ -388,7 +401,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
                 .map(
                   ([ingredientId, amount], ingredientIndex) => /*html*/ `
                     <div class="ge-recipe-ing" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">
-                      <select class="recipeGoodSelect" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">${sortedGoods.map(good => `<option value="${good.i}" ${good.i === Number(ingredientId) ? "selected" : ""}>${escapeHtml(Goods.getName(good))}</option>`).join("")}</select>
+                      <select class="recipeGoodSelect" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">${sortedGoods.map(good => `<option value="${good.i}" ${good.i === Number(ingredientId) ? "selected" : ""}>${escapeHtml(good.name)}</option>`).join("")}</select>
                       <input class="recipeAmountInput" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}" type="number" min="1" step="1" value="${amount}" />
                       <span class="recipeRemoveIngredient icon-trash-empty pointer" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}" data-tip="${t("Remove")}" />
                     </div>`
@@ -501,11 +514,13 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
     });
 
     ensureEl("newGoodDistributionEditor").addEventListener("click", () => {
-      const distEl = ensureEl("newGoodDistribution");
       Controllers.DistributionEditor.open((dist: string) => {
-        distEl.textContent = dist;
+        distribution = dist.trim();
+        const distEl = ensureEl("newGoodDistribution");
+        distEl.textContent = interpretDistribution(distribution);
+        distEl.dataset.tip = distribution;
         updateTypeNotes();
-      }, distEl.textContent?.trim() ?? "");
+      }, distribution);
     });
 
     const setIcon = (id: string) => {
@@ -547,11 +562,11 @@ const MULTIPLIER_LABELS: Record<MultiplierDimKey, string> = {
 
 function getMultiplierEntityName(dim: MultiplierDimKey, id: string): string {
   if (dim === "cultureType") return CULTURE_TYPE_LABELS[id] ?? id;
-  if (dim === "culture") return MapEntities.getName({ type: "culture", id: +id });
-  if (dim === "state") return MapEntities.getName({ type: "state", id: +id });
-  if (dim === "religion") return MapEntities.getName({ type: "religion", id: +id });
-  if (dim === "zone") return MapEntities.getName({ type: "zone", id: +id });
-  return MapEntities.getName({ type: "biome", id: +id });
+  if (dim === "culture") return pack.cultures[+id]?.name ?? `Culture ${id}`;
+  if (dim === "state") return pack.states[+id]?.name ?? `State ${id}`;
+  if (dim === "religion") return pack.religions[+id]?.name ?? `Religion ${id}`;
+  if (dim === "zone") return pack.zones.find(z => z.i === +id)?.name ?? `Zone ${id}`;
+  return pack.biomes[+id]?.name ?? `Biome ${id}`;
 }
 
 function openMultiplierPopup(
@@ -559,55 +574,52 @@ function openMultiplierPopup(
   currentValues: Partial<Record<string, number>>,
   onApply: (values: Partial<Record<string, number>>) => void
 ) {
-  type Entity = { id: string; label: string; color?: string };
+  type Entity = { id: string; name: string; color?: string };
 
   let entities: Entity[];
   let label: string;
 
   switch (dim) {
     case "cultureType":
-      entities = CULTURE_TYPES.map(ct => ({ id: ct, label: CULTURE_TYPE_LABELS[ct] ?? ct }));
+      entities = CULTURE_TYPES.map(ct => ({ id: ct, name: CULTURE_TYPE_LABELS[ct] ?? ct }));
       label = MULTIPLIER_LABELS.cultureType;
       break;
     case "culture":
       entities = pack.cultures
         .filter(c => c.i && !c.removed)
-        .map(c => ({ id: String(c.i), label: MapEntities.getName({ type: "culture", id: c.i }), color: c.color }));
+        .map(c => ({ id: String(c.i), name: c.name, color: c.color }));
       label = MULTIPLIER_LABELS.culture;
       break;
     case "state":
       entities = pack.states
         .filter(s => s.i && !s.removed)
-        .map(s => ({ id: String(s.i), label: MapEntities.getName({ type: "state", id: s.i }), color: s.color }));
+        .map(s => ({ id: String(s.i), name: s.fullName || s.name, color: s.color }));
       label = MULTIPLIER_LABELS.state;
       break;
     case "religion":
       entities = pack.religions
         .filter(r => r.i && !r.removed)
-        .map(r => ({ id: String(r.i), label: MapEntities.getName({ type: "religion", id: r.i }), color: r.color }));
+        .map(r => ({ id: String(r.i), name: r.name, color: r.color }));
       label = MULTIPLIER_LABELS.religion;
       break;
     case "biome":
       entities = pack.biomes
         .filter(biome => !biome.removed)
-        .map(({ i, color }) => ({ id: String(i), label: MapEntities.getName({ type: "biome", id: i }), color }));
+        .map(({ i, name, color }) => ({ id: String(i), name, color }));
       label = MULTIPLIER_LABELS.biome;
       break;
     case "zone":
       // zone colors are hatch pattern refs (url(#...)); fill-box renders them, a plain dot can't
-      entities = pack.zones.map(z => ({
-        id: String(z.i),
-        label: MapEntities.getName({ type: "zone", id: z.i }),
-        color: z.color
-      }));
+      entities = pack.zones.map(z => ({ id: String(z.i), name: z.name, color: z.color }));
       label = MULTIPLIER_LABELS.zone;
       break;
   }
 
+  entities.sort((a, b) => a.name.localeCompare(b.name));
   const rows = entities.map(entity => {
     const val = currentValues[entity.id] ?? 1;
-    const box = `<fill-box fill="${entity.color || getRandomColor()}" size="1em" disabled data-tip="${escapeHtml(entity.label)}"></fill-box>`;
-    return `${box}<span>${escapeHtml(entity.label)}</span><input type="number" class="mPopupInput" data-id="${entity.id}" min="0" step="0.1" style="width:5em;" value="${val}" />`;
+    const box = `<fill-box fill="${entity.color || getRandomColor()}" size="1em" disabled data-tip="${escapeHtml(entity.name)}"></fill-box>`;
+    return `${box}<span>${escapeHtml(entity.name)}</span><input type="number" class="mPopupInput" data-id="${entity.id}" min="0" step="0.1" style="width:5em;" value="${val}" />`;
   });
 
   const popupEl = document.createElement("div");
@@ -681,9 +693,9 @@ function openBiomeProductionPopup(
 ) {
   const rows = pack.biomes
     .filter(biome => !biome.removed)
-    .map(({ i }) => {
+    .map(({ i, name }) => {
       const val = currentValues[i] ?? 0;
-      return `<span>${escapeHtml(MapEntities.getName({ type: "biome", id: i }))}</span><input type="number" class="bpPopupInput" data-id="${i}" min="0" step="0.01" style="width:5em;" value="${val}" />`;
+      return `<span>${escapeHtml(name)}</span><input type="number" class="bpPopupInput" data-id="${i}" min="0" step="0.01" style="width:5em;" value="${val}" />`;
     })
     .join("");
 

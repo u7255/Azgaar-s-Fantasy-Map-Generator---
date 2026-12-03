@@ -2,13 +2,13 @@
 // it. Every control edits `options.map.lore` through the Lore model - the dialog is built and filled from
 // the object on open, and nothing outside reads its inputs. See docs/architecture/configuration.md
 
-import { resolveLoreDisplayName } from "@/model/localization/entity-display-name";
-import { resolveLocalizedName } from "@/model/localization/localized-names";
 import { Options } from "@/model/options/options-model";
 import { Pins } from "@/model/options/pins";
-import { Names } from "@/model/society/names-generator";
+import { Names } from "@/model/society/names/names-generator";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Lore } from "@/model/story/lore";
 import { Dialog } from "@/ui/dialog/dialog";
+import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 
 import { bindPinIcons } from "@/ui/pin-icons";
 import { t } from "@/utils/i18n";
@@ -40,11 +40,6 @@ const TEMPLATE = /* html */ `
       type="text"
     />
     <i data-tip="${t("Generate a new map name")}" id="loreMapNameRegenerate" class="icon-arrows-cw"></i>
-
-    <span></span>
-    <label for="loreDisplayName">${t("Chinese name")}:</label>
-    <input id="loreDisplayName" readonly />
-    <span></span>
 
     <i data-locked="0" id="lock_year" class="icon-lock-open"></i>
     <label for="loreYear">${t("Year")}:</label>
@@ -81,7 +76,7 @@ function open(): void {
   renderDialog();
 
   Dialog.open(DIALOG_ID, {
-    title: t("Setup Lore: {{name}}", { name: resolveLoreDisplayName(options.map.lore) }),
+    title: t("Setup Lore"),
     width: "auto",
     minWidth: 340,
     position: { my: "right top", at: "right-10 top+10", of: "svg" }
@@ -112,12 +107,8 @@ function loreValue(key: string): string | number | undefined {
 
 /** The object is the source: push what it holds into the control that shows it */
 function fillInputs(): void {
-  const { name, description, calendar, localizedNames } = options.map.lore;
-  const chineseName = resolveLocalizedName({ displayMode: "zh", localizedNames, name, fallbackText: name });
+  const { name, description, calendar } = options.map.lore;
   ensureEl<HTMLInputElement>("loreMapName").value = name;
-  ensureEl<HTMLInputElement>("loreDisplayName").value = ["override", "confirmed", "preview"].includes(chineseName.tier)
-    ? chineseName.text
-    : "";
   ensureEl<HTMLInputElement>("loreYear").value = String(calendar.year);
   ensureEl<HTMLInputElement>("loreEra").value = calendar.era;
   ensureEl<HTMLInputElement>("loreEraShort").value = calendar.eraShort;
@@ -141,7 +132,6 @@ function onLoreChange(event: Event): void {
       if (!value.trim()) return;
       Lore.rename(value);
       Pins.set("mapName", lore.name); // named by hand: the next map keeps it
-      Dialog.update(DIALOG_ID, { title: t("Setup Lore: {{name}}", { name: resolveLoreDisplayName(lore) }) });
       break;
 
     case "loreYear":
@@ -175,14 +165,14 @@ function onLoreChange(event: Event): void {
   }
 
   Options.save();
+  if (input.id !== "loreDescription" && input.id !== "loreMapName") refreshEditors(); // dates are worded by the year and the era
 }
 
 function regenerateMapName(): void {
   Pins.clear("mapName");
-  Lore.rename(Names.getMapName());
+  Lore.rename(Toponyms.mapName());
   Options.save();
   fillInputs();
-  Dialog.update(DIALOG_ID, { title: t("Setup Lore: {{name}}", { name: resolveLoreDisplayName(options.map.lore) }) });
 }
 
 function regenerateEra(): void {
@@ -191,6 +181,7 @@ function regenerateEra(): void {
   Lore.setEra(Names.getEra());
   Options.save();
   fillInputs();
+  refreshEditors();
 }
 
 /** Show the lore again after something else changed it */

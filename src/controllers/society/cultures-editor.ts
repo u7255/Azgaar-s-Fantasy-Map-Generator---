@@ -1,15 +1,17 @@
 import { type D3DragEvent, drag, easeSinIn, select, transition } from "d3";
 import { Controllers } from "@/controllers";
+import { offerNamesIn } from "@/controllers/society/named-places";
 import { CULTURE_TYPES } from "@/data/culture-types";
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
 import { CULTURE_TYPE_LABELS, SHIELD_LABELS } from "@/data/id-labels";
 import { Pack } from "@/model/graph/pack-generator";
-import { MapEntities } from "@/model/map-entities";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { type Culture, Cultures } from "@/model/society/cultures-generator";
 import { Development } from "@/model/society/development-generator";
-import { Names } from "@/model/society/names-generator";
+import { NameBases } from "@/model/society/names/name-bases";
+import { Names } from "@/model/society/names/names-generator";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Tags } from "@/model/tags";
 import { getArea, getAreaUnit } from "@/model/units";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
@@ -34,13 +36,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import {
-  currentEntityName,
-  localizedNameColumn,
-  localizedNameCsv,
-  renderLocalizedNameCell,
-  sourceEntityName
-} from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -84,8 +79,6 @@ let development: (number | undefined)[] = []; // the people's average by culture
 const CSV_COLUMNS = [
   "Id",
   "Name",
-  "Chinese Name",
-  "Original Name",
   "Ancestry",
   "Color",
   "Cells",
@@ -107,10 +100,9 @@ const columns: EditorColumn<Culture>[] = [
     label: t("Culture"),
     width: "10em",
     permanent: true,
-    sortBy: culture => currentEntityName({ type: "culture", id: culture.i }, culture.name),
+    sortBy: culture => culture.name || "",
     sortType: "alpha"
   },
-  localizedNameColumn<Culture>({ getRef: culture => ({ type: "culture", id: culture.i }) }),
   {
     key: "ancestry",
     label: t("Ancestry"),
@@ -132,7 +124,8 @@ const columns: EditorColumn<Culture>[] = [
     label: t("Namesbase"),
     width: "9em",
     mobileHidden: true,
-    sortBy: culture => culture.base
+    sortBy: culture => NameBases.all.find(({ id }) => id === culture.base)?.name ?? "",
+    sortType: "alpha"
   },
   {
     key: "cells",
@@ -201,11 +194,7 @@ function getFilteredCultures(): Culture[] {
   const searchText = filterState?.search?.toLowerCase().trim();
   const cultures = pack.cultures.filter(c => !c.removed);
   if (!searchText) return cultures;
-  return cultures.filter(c => {
-    const ref = { type: "culture", id: c.i } as const;
-    const { chinese, original } = MapEntities.getNameParts(ref);
-    return Tags.matches(searchText, chinese || original, c.tags, [original, c.name, c.ancestry, c.type]);
-  });
+  return cultures.filter(c => Tags.matches(searchText, c.name, c.tags, [c.ancestry, c.type]));
 }
 
 const culturesTable = initEditorTable<Culture>({
@@ -306,7 +295,7 @@ function renderDialog(): void {
   ensureEl("culturesHeirarchy").addEventListener("click", showHierarchy);
   ensureEl("culturesRecalculate").addEventListener("click", () => recalculateCultures(true));
   ensureEl("culturesManually").addEventListener("click", openPaintEditor);
-  ensureEl("culturesEditNamesBase").addEventListener("click", () => Controllers.NamesbaseEditor.open());
+  ensureEl("culturesEditNamesBase").addEventListener("click", () => Controllers.NamesbasesOverview.open());
   ensureEl("culturesAdd").addEventListener("click", enterAddCulturesMode);
   ensureEl("culturesExport").addEventListener("click", downloadCulturesCsv);
   ensureEl("culturesImport").addEventListener("click", () => Csv.pick(uploadCulturesCsv));
@@ -380,10 +369,9 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           <svg width="11" height="11" class="placeholder" data-col="color"></svg>
           <div data-col="name">
             <input data-tip="${sentences(t("Neutral culture name"), t("Click and type to change"))}" class="cultureName italic"
-              value="${sourceEntityName({ type: "culture", id: c.i })}" autocorrect="off" spellcheck="false" />
+              value="${c.name}" autocorrect="off" spellcheck="false" />
             <span class="icon-cw placeholder"></span>
           </div>
-          ${renderLocalizedNameCell({ type: "culture", id: c.i })}
           <div data-col="ancestry"></div>
           <select class="cultureType placeholder" data-col="type">${getTypeOptions(c.type)}</select>
           <div data-col="base">
@@ -435,10 +423,9 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
         <fill-box fill="${c.color}" data-col="color"></fill-box>
         <div data-col="name">
           <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="cultureName"
-            value="${sourceEntityName({ type: "culture", id: c.i })}" autocorrect="off" spellcheck="false" />
+            value="${c.name}" autocorrect="off" spellcheck="false" />
           <span data-tip="${t("Regenerate culture name")}" class="icon-cw hiddenIcon" style="visibility: hidden"></span>
         </div>
-        ${renderLocalizedNameCell({ type: "culture", id: c.i })}
         <div data-col="ancestry">
           <input data-tip="${sentences(t("Ancestry"), t("Culture ancestry or race"), t("Click and type to change"))}" class="cultureAncestry"
             value="${c.ancestry || ""}" autocorrect="off" spellcheck="false" />
@@ -577,12 +564,12 @@ function getTypeOptions(type: string): string {
   return options;
 }
 
-function getBaseOptions(base: number): string {
+function getBaseOptions(base: string): string {
   let options = "";
-  Names.nameBases.forEach((n, i) => {
-    options += `<option ${base === i ? "selected" : ""} value="${i}">${n.name}</option>`;
-  });
-  if (!Names.nameBases[base]) options += `<option selected value="${base}">${t("removed")}</option>`; // in case namesbase was removed
+  for (const { id, name } of NameBases.sorted(NameBases.all)) {
+    options += `<option ${base === id ? "selected" : ""} value="${id}">${name}</option>`;
+  }
+  if (!NameBases.has(base)) options += `<option selected value="${base}">${t("removed")}</option>`; // in case namesbase was removed
   return options;
 }
 
@@ -700,13 +687,12 @@ function cultureChangeTags(this: HTMLInputElement): void {
 
 function cultureRegenerateName(this: HTMLElement): void {
   const cultureId = +(this.closest(".states") as HTMLElement).dataset.id!;
-  const base = pack.cultures[cultureId].base;
-  if (!Names.nameBases[base]) {
+  if (!NameBases.has(pack.cultures[cultureId].base)) {
     tip(t("Namesbase is not defined, please select a valid namesbase"), false, "error", 5000);
     return;
   }
 
-  const name = Names.getCultureShort(cultureId);
+  const name = Names.getPeople(pack.cultures[cultureId].base);
   (this.parentNode as HTMLElement).querySelector<HTMLInputElement>("input.cultureName")!.value = name;
   Cultures.rename(cultureId, name);
 }
@@ -735,12 +721,16 @@ function cultureChangeType(this: HTMLSelectElement): void {
   recalculateCultures();
 }
 
-function cultureChangeBase(this: HTMLSelectElement): void {
+async function cultureChangeBase(this: HTMLSelectElement): Promise<void> {
   const row = this.closest(".states") as HTMLElement;
   const culture = +row.dataset.id!;
-  const v = +this.value;
-  Cultures.setBase(culture, v);
-  row.dataset.base = String(v);
+  const saidIn = row.dataset.base!;
+  Cultures.setBase(culture, this.value);
+  await NameBases.loadUsed();
+  row.dataset.base = this.value;
+
+  // the new base may say the names another way
+  offerNamesIn(Toponyms.placesOf(culture), saidIn, () => Layers.draw("labels"));
 }
 
 function cultureChangeEmblemsShape(this: HTMLSelectElement): void {
@@ -829,14 +819,13 @@ function changePopulation(this: HTMLElement): void {
 
 function cultureRegenerateBurgs(this: HTMLElement): void {
   const cultureId = +(this.closest(".states") as HTMLElement).dataset.id!;
-  const base = pack.cultures[cultureId].base;
-  if (!Names.nameBases[base]) {
+  if (!NameBases.has(pack.cultures[cultureId].base)) {
     tip(t("Namesbase is not defined, please select a valid namesbase"), false, "error", 5000);
     return;
   }
 
-  const cultureBurgs = pack.burgs.filter(b => b.culture === cultureId && !b.removed && !b.lock);
-  for (const burg of cultureBurgs) Burgs.rename(burg.i, Names.getCulture(cultureId));
+  const cultureBurgs = pack.burgs.filter(b => b.i && b.culture === cultureId && !b.removed && !b.lock);
+  Burgs.regenerateNames(cultureBurgs);
   Layers.draw("labels");
   tip(t("Burg names regenerated: {{burgs}}", { burgs: cultureBurgs.length }), false, "success");
 }
@@ -936,7 +925,7 @@ function toggleLegend(): void {
     pack.cultures
       .filter(c => c.i && !c.removed && c.cells)
       .sort((a, b) => (b.area ?? 0) - (a.area ?? 0))
-      .map((c): LegendItem => [c.i, c.color ?? "", MapEntities.getName({ type: "culture", id: c.i })]);
+      .map((c): LegendItem => [c.i, c.color ?? "", c.name]);
   LegendBoxes.toggle(LEGEND_NAME, getItems, t("No cultures to show"));
 }
 
@@ -966,20 +955,15 @@ async function showHierarchy(): Promise<void> {
   if (options.app.mode) return;
 
   const getDescription = (culture: Culture & { shadow?: boolean }) => {
-    const cultureName = currentEntityName({ type: "culture", id: culture.i }, culture.name);
-    if (culture.shadow) return t("{{- ancestry}} ancestry", { ancestry: cultureName });
-    const { type, rural, urban } = culture;
+    if (culture.shadow) return t("{{- ancestry}} ancestry", { ancestry: culture.name });
+    const { name, type, rural, urban } = culture;
 
     const population =
       (rural ?? 0) * options.map.units.population.scale +
       (urban ?? 0) * options.map.units.population.scale * options.map.units.population.urbanization.rate;
     const populationText =
       population > 0 ? t("{{- population}} people", { population: si(rn(population)) }) : t("Extinct");
-    return sentences(
-      t("{{- culture}} culture", { culture: cultureName }),
-      CULTURE_TYPE_LABELS[type] ?? type,
-      populationText
-    );
+    return sentences(t("{{- culture}} culture", { culture: name }), CULTURE_TYPE_LABELS[type] ?? type, populationText);
   };
 
   const getShape = ({ type, shadow }: Culture & { shadow?: boolean }) => {
@@ -1022,7 +1006,7 @@ function openPaintEditor(): void {
       .filter(culture => !culture.removed)
       .map(culture => ({
         id: culture.i,
-        name: currentEntityName({ type: "culture", id: culture.i }, culture.name),
+        name: culture.name,
         color: culture.color || "#ffffff",
         lock: Boolean(culture.lock)
       })),
@@ -1071,7 +1055,7 @@ function exitAddCultureMode(): void {
   if (culturesAdd.classList.contains("pressed")) culturesAdd.classList.remove("pressed");
 }
 
-function addCulture(this: SVGElement, event: MouseEvent): void {
+async function addCulture(this: SVGElement, event: MouseEvent): Promise<void> {
   const [x, y] = getPointer(event, this);
   try {
     Cultures.add(x, y);
@@ -1081,6 +1065,7 @@ function addCulture(this: SVGElement, event: MouseEvent): void {
   }
   if (event.shiftKey === false) exitAddCultureMode();
 
+  await NameBases.loadUsed();
   drawCultureCenters();
   culturesTable.refresh();
 }
@@ -1095,16 +1080,13 @@ function downloadCulturesCsv(): void {
       (c.rural ?? 0) * options.map.units.population.scale +
         (c.urban ?? 0) * options.map.units.population.scale * options.map.units.population.urbanization.rate
     );
-    const namesbase = Names.nameBases[c.base].name;
+    const namesbase = NameBases.all.find(({ id }) => id === c.base)?.name ?? "";
     const originList = (c.origins ?? [])
       .filter((origin): origin is number => Boolean(origin))
-      .map(origin => sourceEntityName({ type: "culture", id: origin }));
-    const [chineseName, originalName] = localizedNameCsv({ type: "culture", id: c.i });
+      .map(origin => pack.cultures[origin].name);
     return [
       c.i,
-      sourceEntityName({ type: "culture", id: c.i }),
-      chineseName,
-      originalName,
+      c.name,
       c.i ? c.ancestry || "" : "",
       c.i ? c.color || "" : "",
       c.cells || 0,
@@ -1133,7 +1115,7 @@ function closeCulturesEditor(): void {
 const originNames = (culture: Culture) =>
   (culture.origins ?? [])
     .filter((origin): origin is number => Boolean(origin))
-    .map(origin => sourceEntityName({ type: "culture", id: origin }))
+    .map(origin => pack.cultures[origin].name)
     .join(", ");
 
 /** Update existing cultures from a CSV in the export format */
@@ -1143,7 +1125,7 @@ async function uploadCulturesCsv(text: string): Promise<void> {
   // a renamed culture keeps its old name in other rows' origins, so they are read by the names as downloaded
   const living = pack.cultures.filter(culture => !culture.removed);
   const origins = new Map(living.map(culture => [culture.i, originNames(culture)]));
-  const ids = new Map(living.map(culture => [sourceEntityName({ type: "culture", id: culture.i }), culture.i]));
+  const ids = new Map(living.map(culture => [culture.name, culture.i]));
   const originId = (name: string) => ids.get(name) ?? Csv.byName(pack.cultures, name).i;
   const updated = await Controllers.CsvUpload.update(
     text,
@@ -1159,8 +1141,8 @@ async function uploadCulturesCsv(text: string): Promise<void> {
       row.apply("Type", type => Cultures.setType(id, type), culture.type);
       row.apply(
         "Namesbase",
-        name => Cultures.setBase(id, Names.nameBases.indexOf(Csv.byName(Names.nameBases, name))),
-        Names.nameBases[culture.base]?.name
+        name => Cultures.setBase(id, Csv.byName(NameBases.all, name).id),
+        NameBases.all.find(({ id }) => id === culture.base)?.name
       );
       row.apply("Emblems Shape", shape => Cultures.setEmblemShape(id, shape), culture.shield);
       row.assign(
@@ -1178,6 +1160,7 @@ async function uploadCulturesCsv(text: string): Promise<void> {
   );
   if (!updated) return;
 
+  await NameBases.loadUsed();
   Layers.draw("cultures", "emblems");
   refreshCulturesEditor();
 }

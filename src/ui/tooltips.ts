@@ -16,11 +16,64 @@ const TIP_BACKGROUND: Record<TipType, string> = {
 
 const getTooltip = () => findEl("tooltip"); // absent before the shell renders and in unit tests
 
+// tips carry names from loaded maps, and a data-tip attribute is decoded once: only formatting gets through
+const TIP_TAGS = new Set([
+  "b",
+  "strong",
+  "i",
+  "em",
+  "u",
+  "small",
+  "span",
+  "br",
+  "sup",
+  "sub",
+  "kbd",
+  "code",
+  "div",
+  "p",
+  "svg",
+  "circle",
+  "use"
+]);
+// svg badges, e.g. a good's icon: paint and geometry only, `<use>` points into the page's own defs
+const TIP_ATTRIBUTES = new Set(["class", "style", "width", "height", "viewBox", "x", "y", "cx", "cy", "r"]);
+const SVG_PAINT = new Set(["fill", "stroke", "stroke-width"]);
+const UNSAFE_CONTENT =
+  "script, style, template, iframe, object, embed, foreignObject, math, noscript, textarea, select";
+
+function isTipAttribute(element: Element, name: string, value: string): boolean {
+  if (/url\(|expression\(/i.test(value)) return false;
+  if (TIP_ATTRIBUTES.has(name)) return true;
+  if (!(element instanceof SVGElement)) return false;
+  return SVG_PAINT.has(name) || (name === "href" && /^#[\w-]+$/.test(value));
+}
+
+/** Show a tip's html with its formatting only */
+function render(tooltip: HTMLElement, message: string): void {
+  if (!/[<&]/.test(message)) {
+    tooltip.textContent = message;
+    return;
+  }
+  const { body } = new DOMParser().parseFromString(message, "text/html"); // inert: nothing loads or runs
+  for (const element of body.querySelectorAll(UNSAFE_CONTENT)) element.remove();
+  for (const element of [...body.querySelectorAll("*")].reverse()) {
+    if (!TIP_TAGS.has(element.localName)) {
+      element.replaceWith(...element.childNodes);
+      continue;
+    }
+    for (const name of element.getAttributeNames()) {
+      if (!isTipAttribute(element, name, element.getAttribute(name)!)) element.removeAttribute(name);
+    }
+  }
+  tooltip.replaceChildren(...body.childNodes);
+}
+
 let autoClearTimeout: number | undefined;
 
 /**
  * Show a message in the tooltip line
- * @param message - text to show, may contain html
+ * @param message - text to show, may contain formatting html
  * @param main - pin the message so it is restored after transient tips
  * @param type - defines the tooltip background color
  * @param time - if set, clear the main tip after that many ms
@@ -28,8 +81,7 @@ let autoClearTimeout: number | undefined;
 export function tip(message: string, main = false, type: TipType = "info", time = 0): void {
   const tooltip = getTooltip();
   if (!tooltip) return;
-  delete tooltip.dataset.hover;
-  tooltip.innerHTML = message;
+  render(tooltip, message);
   tooltip.style.background = TIP_BACKGROUND[type];
 
   if (main) {
@@ -78,9 +130,8 @@ export function overlayMainTip(message: string, type: TipType = "info"): () => v
 export function showMainTip(): void {
   const tooltip = getTooltip();
   if (!tooltip) return;
-  delete tooltip.dataset.hover;
   tooltip.style.background = tooltip.dataset.color || "";
-  tooltip.innerHTML = tooltip.dataset.main || "";
+  render(tooltip, tooltip.dataset.main || "");
 }
 
 export function clearMainTip(): void {
@@ -90,7 +141,6 @@ export function clearMainTip(): void {
   }
   const tooltip = getTooltip();
   if (!tooltip) return;
-  delete tooltip.dataset.hover;
   tooltip.dataset.color = "";
   tooltip.dataset.main = "";
   tooltip.innerHTML = "";
@@ -102,7 +152,6 @@ export function showDataTip(event: Event): void {
   if (!target) return;
   if (target.dataset?.lockTip !== undefined) {
     showLockTip(target);
-    markHoverTip();
     return;
   }
 
@@ -112,10 +161,7 @@ export function showDataTip(event: Event): void {
   if (clippedText && !dataTip.includes(clippedText)) {
     dataTip = dataTip ? sentences(escapeHtml(clippedText), dataTip) : escapeHtml(clippedText);
   }
-  if (!dataTip) {
-    clearHoverTip();
-    return;
-  }
+  if (!dataTip) return;
 
   const shortcut = target.dataset.shortcut;
   if (shortcut && !isMobile()) dataTip = sentences(dataTip, `${t("Shortcut")}: ${shortcut}`);
@@ -129,22 +175,19 @@ export function showDataTip(event: Event): void {
   if (isRemove && !isMobile() && !dataTip.includes(removeHint)) dataTip = sentences(dataTip, removeHint);
 
   tip(dataTip);
-  markHoverTip();
 }
 
-function markHoverTip(): void {
-  const tooltip = getTooltip();
-  if (tooltip) tooltip.dataset.hover = "true";
+/** The tip of an element or of the nearest one holding it, else the main tip: for a pointer that stays while what is
+ * under it moves or changes, so the tip shown never outlives what it is about */
+export function showElementTip(element: Element | null): void {
+  const holder = element?.closest<HTMLElement | SVGElement>("[data-tip]");
+  if (holder?.dataset.tip) tip(holder.dataset.tip);
+  else showMainTip();
 }
 
-function clearHoverTip(): void {
-  const tooltip = getTooltip();
-  if (!tooltip?.dataset.hover) return;
-  showMainTip();
-}
-
-/** Full text of an element that cuts it to fit, or "" if it fits */
+/** Full text of an element that cuts it to fit, or "" if it fits or stands inside `data-no-clipped-tip` */
 function getClippedText(element: HTMLElement): string {
+  if (element.closest("[data-no-clipped-tip]")) return "";
   if (element.scrollWidth <= element.clientWidth || getComputedStyle(element).overflowX === "visible") return "";
   const text = element instanceof HTMLInputElement ? element.value : element.textContent;
   return text?.trim() ?? "";
@@ -164,11 +207,7 @@ const TIP_CONTAINERS = ["dialogs", "optionsContainer", "heightmapFinalize"];
 
 function initialize(): void {
   const onDataTipMove = debounce(showDataTip, 50);
-  for (const id of TIP_CONTAINERS) {
-    const container = findEl(id);
-    container?.addEventListener("mousemove", onDataTipMove);
-    container?.addEventListener("mouseleave", clearHoverTip);
-  }
+  for (const id of TIP_CONTAINERS) findEl(id)?.addEventListener("mousemove", onDataTipMove);
 }
 
 initialize();

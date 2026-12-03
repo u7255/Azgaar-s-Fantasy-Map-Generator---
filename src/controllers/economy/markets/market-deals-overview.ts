@@ -27,7 +27,6 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
-import { currentEntityName } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -59,21 +58,14 @@ const tips = tradeColumnTips();
 const marketIncomeTip = sentences(t("Market revenue"), t("Positive when the market sells, negative when it buys"));
 const columns: EditorColumn<MarketDealRow>[] = [
   { key: "icon", width: "2em", permanent: true },
-  {
-    key: "good",
-    label: t("Good"),
-    width: "6.8em",
-    permanent: true,
-    sortBy: row => currentEntityName({ type: "good", id: row.good.i }, row.good.name),
-    sortType: "alpha"
-  },
+  { key: "good", label: t("Good"), width: "6.8em", permanent: true, sortBy: row => row.good.name, sortType: "alpha" },
   {
     key: "side",
     label: t("Type"),
     tip: sentences(t("Whether the market buys or sells"), t("Click to sort by {{column}}", { column: t("Type") })),
     width: "4em",
     sortType: "alpha",
-    sortBy: row => row.side
+    sortBy: getSideBadge
   },
   {
     key: "burg",
@@ -230,7 +222,7 @@ function getMarketDealRow(deal: Deal): MarketDealRow | null {
     deal,
     good,
     side,
-    burg: currentEntityName({ type: "burg", id: burgId }, pack.burgs[burgId]?.name),
+    burg: pack.burgs[burgId]?.name ?? "",
     units,
     net: split.goodsPrice,
     carriage: split.carriage,
@@ -268,7 +260,6 @@ function renderDealLine(row: MarketDealRow): string {
   const context = getTradeContext(burgId, marketId, goodId, kind, dealCarriage, dealTariff);
   const { isImport } = context;
   const cellTips = tradeCellTips({ good, units, net, carriage, tax, tariff, formula, ...context });
-  const goodName = currentEntityName({ type: "good", id: good.i }, good.name);
   const isSale = side === "sell";
   const isOrder = kind === DEAL_KINDS.order;
   const sideTip = isOrder
@@ -276,14 +267,13 @@ function renderDealLine(row: MarketDealRow): string {
     : isSale
       ? t("The market sells the goods to the burg")
       : t("The market buys the goods from the burg");
-  const badge = isOrder ? t("State") : isSale ? t("Sell") : t("Buy");
 
-  return /* html */ `<div class="states marketDeal" data-burg-id="${burgId}" data-good="${escapeHtml(goodName)}" data-side="${side}" data-burg="${escapeHtml(burg)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
+  return /* html */ `<div class="states marketDeal" data-burg-id="${burgId}" data-good="${escapeHtml(good.name)}" data-side="${side}" data-burg="${escapeHtml(burg)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
       <svg data-col="icon" data-tip="${t("Good icon")}" width="1.3em" height="1.3em" class="goodIcon">
         ${goodBadge(good)}
       </svg>
-      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodName)}</div>
-      <div data-col="side" data-tip="${sideTip}"><span class="marketBadge ${isSale ? "positive" : "negative"}">${badge.toUpperCase()}</span></div>
+      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
+      <div data-col="side" data-tip="${sideTip}"><span class="marketBadge ${isSale ? "positive" : "negative"}">${getSideBadge(row)}</span></div>
       <div data-col="burg" class="marketDealBurg pointer" data-tip="${t("Click to zoom")}">${escapeHtml(burg)}</div>
       <div data-col="units" data-tip="${cellTips.units}">${rn(units, 2)}</div>
       <div data-col="net" data-tip="${cellTips.net}">${money(net, isSale)}</div>
@@ -292,6 +282,11 @@ function renderDealLine(row: MarketDealRow): string {
       <div data-col="tariff" data-tip="${cellTips.tariff}">${tariffCell(tariff, isImport)}</div>
       <div data-col="income" class="${tone(income)}" data-tip="${t("Market revenue")}: ${formula}">${formatPrice(rn(income, 2))}</div>
     </div>`;
+}
+
+function getSideBadge({ deal, side }: MarketDealRow): string {
+  const badge = deal[3] === DEAL_KINDS.order ? t("State") : side === "sell" ? t("Sell") : t("Buy");
+  return badge.toUpperCase();
 }
 
 /** Sums of the market's deals in money: what it paid and got, and the carriage and taxes inside */
@@ -352,7 +347,7 @@ function downloadDealsCsv(): void {
     return [
       [
         ids.get(deal),
-        currentEntityName({ type: "good", id: good.i }, good.name),
+        good.name,
         side,
         burg,
         rn(units, 2),

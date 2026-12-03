@@ -8,8 +8,8 @@ import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
 import { removeRelationsMark, showRelations } from "@/renderers/overlays/diplomacy";
 import { Csv } from "@/services/io/csv";
-import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
+import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { applyLineHighlighting } from "@/ui/dialog/highlighting";
 import { bindColumnSorting, sortDataByColumns } from "@/ui/dialog/sorting";
 import {
@@ -20,10 +20,8 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
-import { currentEntityName } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
-import { downloadFile } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 
@@ -36,7 +34,7 @@ const columns: EditorColumn<State>[] = [
     label: t("State"),
     width: "15em",
     permanent: true,
-    sortBy: state => currentEntityName({ type: "state", id: state.i }, state.name),
+    sortBy: state => state.fullName || state.name,
     sortType: "alpha"
   },
   {
@@ -103,7 +101,7 @@ function renderDialog(): void {
           class="icon-brush"
         ></button>
         <button id="diplomacyRegenerate" data-tip="${t("Regenerate diplomatical relations")}" class="icon-retweet"></button>
-        <button id="diplomacyHistory" data-tip="${t("Relations history")}" class="icon-hourglass-1"></button>
+        <button id="diplomacyHistory" data-tip="${t("Chronicle")}" class="icon-hourglass-1"></button>
         <button id="diplomacyShowMatrix" data-tip="${t("Show relations matrix")}" class="icon-list-bullet"></button>
         <button
           id="diplomacyExport"
@@ -124,7 +122,7 @@ function renderDialog(): void {
   ensureEl("diplomacyOverviewRefresh").addEventListener("click", refreshDiplomacyOverview);
   ensureEl("diplomacyRegenerate").addEventListener("click", regenerateRelations);
   ensureEl("diplomacyShowMatrix").addEventListener("click", showMatrix);
-  ensureEl("diplomacyHistory").addEventListener("click", showHistory);
+  ensureEl("diplomacyHistory").addEventListener("click", () => void Controllers.Chronicle.open());
   ensureEl("diplomacyEditRelations").addEventListener("click", editRelations);
   ensureEl("diplomacyExport").addEventListener("click", exportCsv);
 
@@ -162,11 +160,11 @@ function renderDiplomacyPage(view: TableView<State>): void {
   const body = ensureEl("diplomacyBodySection");
   const states = pack.states;
   const selectedId = selectedDiplomacyId;
-  const selectedName = currentEntityName({ type: "state", id: selectedId }, states[selectedId].name);
+  const selectedName = states[selectedId].name;
 
   EmblemRenderer.trigger(`stateCOA${selectedId}`, states[selectedId].coa);
   let lines = /* html */ `<div class="states Self" data-id=${selectedId} data-tip="${t("List below shows relations to {{state}}", { state: selectedName })}">
-    <div data-col="name"><svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${selectedId}"></use></svg><span>${currentEntityName({ type: "state", id: selectedId }, states[selectedId].name)}</span></div>
+    <div data-col="name"><svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${selectedId}"></use></svg><span>${states[selectedId].fullName}</span></div>
     <div data-col="relations"></div>
   </div>`;
 
@@ -176,16 +174,15 @@ function renderDiplomacyPage(view: TableView<State>): void {
     const known = RELATIONS[relation];
     const color = known?.color ?? "#a9a9a9";
     const label = known?.label ?? t("Invalid");
-    const stateName = currentEntityName({ type: "state", id: state.i }, state.name);
     const tipText = known
-      ? known.describe(stateName, selectedName)
-      : t("{{subject}} has an invalid relation to {{object}}", { subject: stateName, object: selectedName });
+      ? known.describe(state.name, selectedName)
+      : t("{{subject}} has an invalid relation to {{object}}", { subject: state.name, object: selectedName });
     const tipSelect = t("{{- relation}}. Click to see relations to {{state}}", {
       relation: tipText,
-      state: stateName
+      state: state.name
     });
 
-    const name = stateName;
+    const name = state.fullName!.length < 23 ? state.fullName : state.name;
     EmblemRenderer.trigger(`stateCOA${state.i}`, state.coa);
 
     lines += /* html */ `<div class="states" data-id=${state.i} data-name="${name}" data-relations="${relation}">
@@ -267,63 +264,9 @@ function regenerateRelations(): void {
       if (isEditing()) await Controllers.DiplomacyEditor.close();
       States.generateDiplomacy();
       refreshDiplomacyOverview();
+      refreshEditors(); // the Chronicle, whose wars and alliances changed
     }
   });
-}
-
-function showHistory(): void {
-  const chronicle = States.getChronicle();
-
-  let message = /* html */ `<div autocorrect="off" spellcheck="false">`;
-  chronicle.forEach((entry, index) => {
-    message += `<div>`;
-    entry.forEach((line, entryIndex) => {
-      message += /* html */ `<div contenteditable="true" data-id="${index}-${entryIndex}"
-        ${entryIndex ? "" : "style='font-weight:bold'"}>${line}</div>`;
-    });
-    message += `&#8205;</div>`;
-  });
-
-  if (!chronicle.length) {
-    pack.states[0].diplomacy = [[]] as unknown as string[];
-    message += /* html */ `<div><div contenteditable="true" data-id="0-0">${t("No historical records")}</div>&#8205;</div>`;
-  }
-
-  const content = Dialog.message({
-    title: t("Relations history"),
-    message: `${message}</div><div class="info-line">${t("Type to edit. Press Enter to add a new line, empty the element to remove it")}</div>`,
-    buttons: [
-      {
-        label: t("Save"),
-        onClick: () => {
-          // biome-ignore lint/performance/useDomNodeTextContent: innerText yields a line per nested div
-          const data = content.querySelector("div")!.innerText.split("\n").join("\r\n");
-          const name = `${getFileName("Relations history")}.txt`;
-          downloadFile(data, name);
-          return false;
-        }
-      },
-      {
-        label: t("Clear"),
-        onClick: () => {
-          pack.states[0].diplomacy = [] as unknown as string[];
-        }
-      },
-      { label: t("Close") }
-    ]
-  });
-  for (const line of content.querySelectorAll("div[contenteditable='true']")) {
-    line.addEventListener("input", changeReliationsHistory);
-  }
-}
-
-function changeReliationsHistory(this: HTMLElement): void {
-  const i = this.dataset.id!.split("-");
-  const group = States.getChronicle()[+i[0]];
-  if (this.innerHTML === "") {
-    group.splice(+i[1], 1);
-    this.remove();
-  } else group[+i[1]] = this.innerHTML;
 }
 
 function showMatrix(): void {
@@ -332,17 +275,11 @@ function showMatrix(): void {
   const diplomacyMatrixBody = ensureEl("diplomacyMatrixBody");
 
   let table = `<table><thead><tr><th data-tip='&#8205;'></th>`;
-  table += `${states
-    .map(state => {
-      const name = currentEntityName({ type: "state", id: state.i }, state.name);
-      return `<th data-tip="${t("Relations to {{state}}", { state: name })}">${name}</th>`;
-    })
-    .join("")}</tr>`;
+  table += `${states.map(state => `<th data-tip="${t("Relations to {{state}}", { state: state.fullName })}">${state.name}</th>`).join("")}</tr>`;
   table += `<tbody>`;
 
   states.forEach(state => {
-    const stateName = currentEntityName({ type: "state", id: state.i }, state.name);
-    table += `<tr data-id=${state.i}><th data-tip="${t("Relations of {{state}}", { state: stateName })}">${stateName}</th>${states
+    table += `<tr data-id=${state.i}><th data-tip="${t("Relations of {{state}}", { state: state.fullName })}">${state.name}</th>${states
       .map(objectState => {
         if (state.i === objectState.i) return `<td class="x">x</td>`;
         const relation = state.diplomacy?.[objectState.i] ?? "x";
@@ -350,8 +287,7 @@ function showMatrix(): void {
           return `<td data-tip="${t("Invalid relation")}" class="Unknown">${t("Invalid")}</td>`;
         }
         const { describe, label } = RELATIONS[relation];
-        const objectName = currentEntityName({ type: "state", id: objectState.i }, objectState.name);
-        return `<td data-tip="${describe(stateName, objectName)}" class="${relation}">${label}</td>`;
+        return `<td data-tip="${describe(state.fullName!, objectState.fullName!)}" class="${relation}">${label}</td>`;
       })
       .join("")}</tr>`;
   });
@@ -383,11 +319,8 @@ function exportCsv(): void {
   const states = pack.states.filter(s => s.i && !s.removed);
   const valid = states.map(s => s.i);
 
-  const rows = states.map(s => [
-    currentEntityName({ type: "state", id: s.i }, s.name),
-    ...s.diplomacy!.filter((_v, i) => valid.includes(i))
-  ]);
-  Csv.download("Relations", ["", ...states.map(s => currentEntityName({ type: "state", id: s.i }, s.name))], rows);
+  const rows = states.map(s => [s.name, ...s.diplomacy!.filter((_v, i) => valid.includes(i))]);
+  Csv.download("Relations", ["", ...states.map(s => s.name)], rows);
 }
 
 function closeDiplomacyOverview(): void {
@@ -402,4 +335,4 @@ function closeDiplomacyOverview(): void {
   Dialog.destroy(dialogId);
 }
 
-export const DiplomacyOverview = { open, showHistory, exportCsv };
+export const DiplomacyOverview = { open, exportCsv };

@@ -1,16 +1,16 @@
 // The economy's data shapes, free of the models that work on them
 
 import type { CultureType } from "@/data/culture-types";
-import type { LocalizedNames } from "@/model/localization/localized-names";
 
 export type DemandCategory = "food" | "utilities" | "construction" | "military" | "luxury";
 
 export interface Good {
   i: number;
-  localizedNames?: LocalizedNames;
 
   // generation
   deposits?: [number, number]; // deposits on the map, min and max
+  depositYield?: number; // multiplier on each deposit's output; absent = 1
+  clustering?: number; // chance, 0–1, a deposit lands beside the previous one of its good; absent = DEFAULT_CLUSTERING
   distribution?: string;
   biomeOutput?: Partial<Record<number, number>>;
   recipes?: Record<number, number>[];
@@ -49,7 +49,6 @@ export type Market = {
   centerBurgId: number;
   color: string;
   name?: string;
-  localizedNames?: LocalizedNames;
   goods: Record<number, { stock: number; price: number }>;
   rural?: RuralDay; // its rural people's last day, kept from the economy run
   feePaid?: number; // license fee its center burg paid its state in the last economy run

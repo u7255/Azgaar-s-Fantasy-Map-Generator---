@@ -22,16 +22,11 @@ const UNSAFE_CHARS = '" < >';
 class CsvService {
   private input: HTMLInputElement | null = null;
 
-  /** The text Csv.download writes: UTF-8 with a BOM, quoted as needed */
-  format(header: readonly string[], rows: readonly (readonly Cell[])[]): string {
-    const cells = rows.map(row => row.map(cell => (cell === null || cell === undefined ? "" : String(cell))));
-    const bom = "\uFEFF"; // spreadsheets read the file as UTF-8 only with it
-    return bom + csvFormatRows([[...header], ...cells]);
-  }
-
   /** Save a table as `<map> <name>.csv`; null and undefined become empty cells */
   download(name: string, header: readonly string[], rows: readonly (readonly Cell[])[]): void {
-    downloadFile(this.format(header, rows), `${getFileName(name)}.csv`, "text/csv");
+    const cells = rows.map(row => row.map(cell => (cell === null || cell === undefined ? "" : String(cell))));
+    const bom = "\uFEFF"; // spreadsheets read the file as UTF-8 only with it
+    downloadFile(bom + csvFormatRows([[...header], ...cells]), `${getFileName(name)}.csv`, "text/csv");
   }
 
   /** Ask for a file and pass its text on */

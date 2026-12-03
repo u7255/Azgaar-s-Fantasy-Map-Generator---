@@ -10,7 +10,6 @@ import { getHeight } from "@/model/units";
 import { redrawRelief } from "@/renderers/draw-relief-icons";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-import { currentEntityName } from "@/ui/entity-name";
 
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -104,10 +103,9 @@ function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
     };
   }
   const biome = pack.biomes[request.biome];
-  const biomeName = currentEntityName({ type: "biome", id: biome.i }, biome.name);
   return {
-    title: t("Relief pool: {{- biome}}", { biome: biomeName }),
-    place: t("{{- biome}} lowland", { biome: biomeName }),
+    title: t("Relief pool: {{- biome}}", { biome: biome.name }),
+    place: t("{{- biome}} lowland", { biome: biome.name }),
     draft: { icons: clonePool(biome.icons), density: biome.iconsDensity },
     color: biome.color ?? LAND,
     write: ({ icons, density }) => Object.assign(biome, { icons, iconsDensity: density }),

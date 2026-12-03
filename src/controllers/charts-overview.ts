@@ -26,7 +26,6 @@ import { convertTemperature, formatPrice, getArea, getAreaUnit, getHeight, getPr
 import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
-import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { downloadFile } from "@/utils/file-utils";
 import { isWater } from "@/utils/height-utils";
@@ -82,14 +81,8 @@ interface ProductionContext {
   rural: Record<number, number>[]; // by cell
 }
 
-type NamedColored = { i: number; name?: string; color?: string };
+type NamedColored = { name?: string; color?: string };
 type CollectionKey = "states" | "cultures" | "religions" | "provinces";
-const COLLECTION_ENTITY_TYPE: Record<CollectionKey, "state" | "culture" | "religion" | "province"> = {
-  states: "state",
-  cultures: "culture",
-  religions: "religion",
-  provinces: "province"
-};
 
 type RolledEntry = [string, [string, number][]];
 type BarPoint = SeriesPoint<RolledEntry> & { i: number };
@@ -952,39 +945,27 @@ function calculateLegendRows(groups: string[], availableWidth: number): number {
 }
 
 function nameGetter(entity: CollectionKey) {
-  const entityType = COLLECTION_ENTITY_TYPE[entity];
-  return (i: string | number): string => {
-    const id = +i;
-    return (pack[entity] as NamedColored[])[id] ? currentEntityName({ type: entityType, id }) : EMPTY_NAME;
-  };
+  return (i: string | number): string => (pack[entity] as NamedColored[])[+i]?.name || EMPTY_NAME;
 }
 
 function colorsGetter(entity: CollectionKey) {
-  const entityType = COLLECTION_ENTITY_TYPE[entity];
   return (): Record<string, string> =>
-    Object.fromEntries(
-      (pack[entity] as NamedColored[]).map(e => [
-        currentEntityName({ type: entityType, id: e.i }) || EMPTY_NAME,
-        e.color || NEUTRAL_COLOR
-      ])
-    );
+    Object.fromEntries((pack[entity] as NamedColored[]).map(e => [e.name || EMPTY_NAME, e.color || NEUTRAL_COLOR]));
 }
 
 function biomeNameGetter(i: string | number): string {
-  const id = +i;
-  return pack.biomes[id] ? currentEntityName({ type: "biome", id }) : EMPTY_NAME;
+  return pack.biomes[+i]?.name || EMPTY_NAME;
 }
 
 function biomeColorsGetter(): Record<string, string> {
-  return Object.fromEntries(pack.biomes.map(({ i, color }) => [currentEntityName({ type: "biome", id: i }), color]));
+  return Object.fromEntries(pack.biomes.map(({ name, color }) => [name, color]));
 }
 
 // markets have no default name, so fall back to the center burg's name
 function marketNameGetter(i: string | number): string {
-  const id = +i;
-  const market = Markets.get(id);
+  const market = Markets.get(+i);
   if (!market) return EMPTY_NAME;
-  return currentEntityName({ type: "market", id });
+  return market.name || pack.burgs[market.centerBurgId]?.name || `Market ${market.i}`;
 }
 
 function marketColorsGetter(): Record<string, string> {
@@ -992,17 +973,11 @@ function marketColorsGetter(): Record<string, string> {
 }
 
 function goodNameGetter(i: string | number): string {
-  const id = +i;
-  return Goods.get(id) ? currentEntityName({ type: "good", id }) : EMPTY_NAME;
+  return Goods.get(+i)?.name || EMPTY_NAME;
 }
 
 function goodColorsGetter(): Record<string, string> {
-  return Object.fromEntries(
-    options.map.goods.map(good => [
-      currentEntityName({ type: "good", id: good.i }) || EMPTY_NAME,
-      good.color || NEUTRAL_COLOR
-    ])
-  );
+  return Object.fromEntries(options.map.goods.map(g => [g.name || EMPTY_NAME, g.color || NEUTRAL_COLOR]));
 }
 
 function getCellProductionByGood(cellId: number, rural: Record<number, number>[]): Record<number, number> {
@@ -1031,10 +1006,8 @@ function sortData(data: ChartDatum[], sorting: string): ChartDatum[] {
 
   if (sorting === "name") {
     return data.sort((a, b) => {
-      const { name: left, group: leftGroup } = a;
-      const { name: right, group: rightGroup } = b;
-      if (left !== right) return right.localeCompare(left); // reversed as 1st element is the bottom
-      return leftGroup.localeCompare(rightGroup);
+      if (a.name !== b.name) return b.name.localeCompare(a.name); // reversed as 1st element is the bottom
+      return a.group.localeCompare(b.group);
     });
   }
 
@@ -1047,10 +1020,8 @@ function sortData(data: ChartDatum[], sorting: string): ChartDatum[] {
     }
 
     return data.sort((a, b) => {
-      const { name: left, group: leftGroup } = a;
-      const { name: right, group: rightGroup } = b;
-      if (left !== right) return entitySum[left] - entitySum[right]; // reversed as 1st element is the bottom
-      return groupSum[rightGroup] - groupSum[leftGroup];
+      if (a.name !== b.name) return entitySum[a.name] - entitySum[b.name]; // reversed as 1st element is the bottom
+      return groupSum[b.group] - groupSum[a.group];
     });
   }
 

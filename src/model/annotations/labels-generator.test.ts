@@ -1,6 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { createLocalizedName } from "@/model/localization/localized-names";
 import { LABEL_TYPES } from "./labels-generator";
 
 let LabelsModule: typeof import("./labels-generator").LabelsModule;
@@ -69,16 +68,6 @@ describe("LabelsModule", () => {
     expect(pack.states[1].label).toBeUndefined();
   });
 
-  it("stores and clears the localized name layer independently of label text", () => {
-    const localizedNames = { zh: createLocalizedName({ text: "西境", sourceName: "West" }) };
-    labels.setLocalizedNames("state", 1, localizedNames);
-    expect(labels.getLocalizedNames("state", 1)).toBe(localizedNames);
-    expect(pack.states[1].label).toEqual({});
-
-    labels.setLocalizedNames("state", 1, null);
-    expect(labels.getLocalizedNames("state", 1)).toBeUndefined();
-  });
-
   it("preserves an added label's base data on reset", () => {
     pack.addedLabels[0].label.dx = 2;
     labels.reset("added", 1);
@@ -90,19 +79,6 @@ describe("ensureBurgLabelGroups", () => {
   beforeEach(() => {
     options.map.burgs.groups = [{ name: "city" }, { name: "town" }, { name: "customgroup" }] as never;
     options.map.labels.groups = [{ name: "cities", type: "burg", zoom: { min: 1, max: 25 } }] as never;
-  });
-
-  it("adds registry entries for burg groups the label registry lacks", () => {
-    labels.ensureBurgLabelGroups();
-    const names = options.map.labels.groups.filter(g => g.type === "burg").map(g => g.name);
-    expect(names.includes("city")).toBe(true);
-    expect(names.includes("town")).toBe(true);
-    expect(names.includes("customgroup")).toBe(true);
-    // known modern names take their default bounds; unknown names get the fallback
-    expect(options.map.labels.groups.find(g => g.name === "city")?.zoom).toEqual({ min: 1.4, max: 25 });
-    expect(options.map.labels.groups.find(g => g.name === "customgroup")?.zoom).toEqual({ min: 2, max: 30 });
-    // existing entries are left alone
-    expect(options.map.labels.groups.find(g => g.name === "cities")?.zoom).toEqual({ min: 1, max: 25 });
   });
 
   it("is idempotent", () => {

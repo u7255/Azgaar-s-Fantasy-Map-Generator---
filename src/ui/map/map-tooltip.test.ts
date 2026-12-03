@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createLocalizedName } from "@/model/localization/localized-names";
 import { MapEntities } from "@/model/map-entities";
 
 vi.mock("@/renderers/layers", () => ({ Layers: { isOn: vi.fn(() => false) } }));
@@ -26,14 +25,6 @@ beforeEach(() => {
     cultures: [
       { i: 0, name: "Wildlands" },
       { i: 1, name: "Quenian", ancestry: "Elfish" }
-    ],
-    religions: [
-      { i: 0, name: "No religion" },
-      { i: 1, name: "Folk faith" }
-    ],
-    biomes: [
-      { i: 0, name: "Marine" },
-      { i: 1, name: "Taiga" }
     ]
   } as typeof pack;
   globalThis.options = { app: { notesPinned: false }, map: {} } as typeof options;
@@ -54,19 +45,6 @@ it("shows nested hover notes using shared references without computing geometry"
   expect(points).not.toHaveBeenCalled();
 });
 
-it("shows culture tooltip with ancestry when populated", () => {
-  pack.cultures[1].localizedNames = {
-    zh: createLocalizedName({ text: "奎尼恩", sourceName: "Quenian" })
-  };
-  vi.mocked(Layers.isOn).mockImplementation(layer => layer === "cultures");
-  const cell = document.getElementById("cell1")!;
-  const event = new MouseEvent("mousemove", { bubbles: true });
-  cell.dispatchEvent(event);
-
-  showMapTooltip([0, 0], { ...event, target: cell }, 1, 1);
-  expect(tip).toHaveBeenCalledWith("Culture: 奎尼恩 (Elfish)");
-});
-
 it("shows culture tooltip without ancestry when empty", () => {
   vi.mocked(Layers.isOn).mockImplementation(layer => layer === "cultures");
   pack.cultures[1].ancestry = undefined;
@@ -76,28 +54,6 @@ it("shows culture tooltip without ancestry when empty", () => {
 
   showMapTooltip([0, 0], { ...event, target: cell }, 1, 1);
   expect(tip).toHaveBeenCalledWith("Culture: Quenian");
-});
-
-it("shows localized biome and religion layer names", () => {
-  pack.biomes[1].localizedNames = {
-    zh: createLocalizedName({ text: "泰加林", sourceName: "Taiga" })
-  };
-  pack.religions[1].localizedNames = {
-    zh: createLocalizedName({ text: "民间信仰", sourceName: "Folk faith" })
-  };
-  pack.cells.biome = Uint16Array.from([0, 1]);
-  pack.cells.religion = Uint16Array.from([0, 1]);
-  const cell = document.getElementById("cell1")!;
-  const event = new MouseEvent("mousemove", { bubbles: true });
-
-  vi.mocked(Layers.isOn).mockImplementation(layer => layer === "biomes");
-  showMapTooltip([0, 0], { ...event, target: cell }, 1, 1);
-  expect(tip).toHaveBeenLastCalledWith("Biome: 泰加林");
-
-  vi.mocked(Layers.isOn).mockImplementation(layer => layer === "religions");
-  pack.religions[1].type = "Folk";
-  showMapTooltip([0, 0], { ...event, target: cell }, 1, 1);
-  expect(tip).toHaveBeenLastCalledWith("Folk religion: 民间信仰");
 });
 
 it("escapes journey and segment names", () => {
@@ -110,21 +66,6 @@ it("escapes journey and segment names", () => {
 
   showMapTooltip([0, 0], { ...event, target: segment }, 1, 1);
   expect(tip).toHaveBeenCalledWith("&lt;b&gt;Quest&lt;/b&gt;: &lt;img src=x&gt;. Click to edit");
-});
-
-it("uses the localized journey name while keeping segment text as authored", () => {
-  pack.journeys = [
-    {
-      i: 0,
-      name: "Quest",
-      localizedNames: { zh: createLocalizedName({ text: "远征", sourceName: "Quest" }) },
-      segments: [{ i: 1, name: "River crossing", note: "" }]
-    }
-  ] as unknown as typeof pack.journeys;
-  const segment = document.getElementById("segment0_1")!;
-  const event = new MouseEvent("mousemove", { bubbles: true });
-  showMapTooltip([0, 0], { ...event, target: segment }, 1, 1);
-  expect(tip).toHaveBeenCalledWith("远征: River crossing. Click to edit");
 });
 
 it.each([

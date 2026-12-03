@@ -3,8 +3,8 @@ import { curveBasis, curveCatmullRom, line, mean, min, sum } from "d3";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
-import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
-import { Names } from "@/model/society/names-generator";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
+import type { Meaning, Named } from "@/types/names";
 import { replaceWholeWord } from "@/utils/language-utils";
 import { log } from "@/utils/logger";
 import { rn } from "@/utils/number-utils";
@@ -31,12 +31,12 @@ export interface River {
   widthFactor: number; // width scaling factor
   sourceWidth: number; // source width in km
   name: string; // river name
+  meaning?: Meaning; // what the name says, kept apart from the name itself
   type: string; // river type
   group: string; // rendering group, a key of styles.rivers.groups
   cells: number[]; // cells forming the river path
   points?: Point[]; // river points (for meandering)
   label?: Label;
-  localizedNames?: LocalizedNames;
   note?: string;
   tags?: string[];
   lock?: boolean; // its course and data survive regeneration
@@ -183,12 +183,17 @@ class RiverModule {
       // a group the user chose stays
       const isPicked = !river.lock && river.group === this.pickGroup(river.cells ?? []);
       const group = isPicked ? this.pickGroup(riverCells) : river.group;
-      Object.assign(river, { source, length, discharge, width, cells: riverCells, group });
+      // the kept lower course keeps its points, the new upper course runs through cell centers
+      const { cells: oldCells, points: oldPoints } = river;
+      const kept = oldPoints?.length === oldCells.length && new Map(oldCells.map((cell, k) => [cell, oldPoints[k]]));
+      const points = kept
+        ? this.getRiverPoints(riverCells).map((point, k) => kept.get(riverCells[k]) ?? point)
+        : undefined;
+      Object.assign(river, { source, length, discharge, width, cells: riverCells, group, points });
     } else {
       const basin = this.getBasin(parent);
-      const name = this.getName(mouth);
       const type = this.getType({ i: riverId, length, parent } as River);
-      rivers.push({
+      const river: River = {
         i: riverId,
         source,
         mouth,
@@ -200,11 +205,12 @@ class RiverModule {
         parent,
         cells: riverCells,
         basin,
-        name,
+        name: "",
         type,
         group: this.pickGroup(riverCells),
         tags: []
-      });
+      };
+      rivers.push(Object.assign(river, Toponyms.river(river)));
     }
     const tributaries = rivers.filter(candidate => candidate.parent === riverId && candidate.i !== riverId);
     this.unifyGroups([...tributaries, rivers.find(candidate => candidate.i === riverId)!]);
@@ -728,14 +734,9 @@ class RiverModule {
     for (const river of rivers) {
       river.parent = this.getParent(river.i);
       river.basin = this.getBasin(river.i);
-      if (river.lock) continue; // a locked river keeps its name and type
-      river.name = this.getName(river.mouth);
-      river.type = this.getType(river);
+      if (!river.lock) river.type = this.getType(river); // a locked river keeps its name and type
     }
-  }
-
-  getName(cell: number) {
-    return Names.getCulture(pack.cells.culture[cell]);
+    Toponyms.nameRivers(rivers);
   }
 
   getType({ i, length, parent }: River) {
@@ -790,12 +791,17 @@ class RiverModule {
 
   /** Rename a river; a custom label keeps its pattern when the old name stands in it as a whole word */
   rename(riverId: number, name: string): void {
-    const river = pack.rivers.find(r => r.i === riverId);
-    if (!river) throw new Error(`River ${riverId} does not exist`);
+    this.living(riverId); // before its culture is read
+    this.setName(riverId, { name, meaning: Toponyms.properOf({ type: "river", id: riverId }, name) });
+  }
+
+  /** Rename a river and set what the name says: with no meaning it is a proper name, whatever the old one said */
+  setName(riverId: number, { name, meaning }: Named): void {
+    const river = this.living(riverId);
     const old = river.name;
     river.name = requireName(name);
+    river.meaning = meaning;
     if (river.label?.text) river.label.text = replaceWholeWord(river.label.text, old, river.name) ?? river.label.text;
-    refreshEntityLocalizedNames(river, { name: river.name });
   }
 
   /** Lock a river so regeneration keeps its course and data, or unlock it */
@@ -876,13 +882,13 @@ class RiverModule {
       parent,
       cells: cellIds,
       basin: this.getBasin(parent),
-      name: this.getName(mouth),
+      name: "",
       type: "River",
       group: this.pickGroup(cellIds),
       tags: []
     } as River;
     this.updateWidth(river);
-    rivers.push(river);
+    rivers.push(Object.assign(river, Toponyms.river(river)));
     this.unifyGroups([river]);
     return riverId;
   }

@@ -1,7 +1,5 @@
 import Alea from "alea";
 import { quadtree } from "d3";
-import { resolveEntityDisplayName } from "@/model/localization/entity-display-name";
-import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Market } from "@/types/economy";
 import { getColors, getRandomColor, requireFill } from "@/utils/color-utils";
@@ -175,17 +173,6 @@ export class MarketsModule {
     return cellMarket;
   }
 
-  /** Water cells join a market only for a deposit, and deposits move. Land stays: may be painted */
-  claimWaterDeposits(): void {
-    const { cells } = pack;
-    const claimed = cells.market;
-    const isWater = (cell: number) => cells.h[cell] < 20;
-    const unclaimed = cells.i.some(cell => isWater(cell) && cells.good[cell] && !claimed[cell]);
-    const flood = unclaimed ? this.expandMarkets(pack.markets) : claimed;
-    cells.market = claimed;
-    for (const cell of cells.i) if (isWater(cell)) claimed[cell] = cells.good[cell] ? claimed[cell] || flood[cell] : 0;
-  }
-
   sync(): void {
     this.marketById = [];
     for (const market of pack.markets) if (market) this.marketById[market.i] = market;
@@ -243,10 +230,6 @@ export class MarketsModule {
         if (!costs[neighborId] || totalCost < costs[neighborId] || nativeTie) {
           costs[neighborId] = totalCost;
           queue.push({ cellId: neighborId, marketId, burg, priority: totalCost }, totalCost);
-
-          const hasGood = Boolean(cells.good[neighborId]);
-          if (isWater && !hasGood) continue; // exclude water cells without goods
-
           cellMarket[neighborId] = marketId;
           nativeOwner[neighborId] = isNative ? 1 : 0;
         }
@@ -279,7 +262,6 @@ export class MarketsModule {
     if (typeof name !== "string") throw new Error("The name must be text");
     if (name.trim()) market.name = name.trim();
     else delete market.name;
-    refreshEntityLocalizedNames(market, { name: this.getSourceName(market) });
   }
 
   /** Set a market's color on the Markets layer */
@@ -295,23 +277,7 @@ export class MarketsModule {
 
   // Display name: the custom name if set, otherwise derived from the center burg.
   public getName(market: Market): string {
-    const source = this.getSourceName(market);
-    const resolved = resolveEntityDisplayName(market, { name: source, fallbackText: source });
-    if (market.name || !["label", "source", "empty"].includes(resolved.tier)) return resolved.text;
-
-    const center = pack.burgs[market.centerBurgId];
-    return center
-      ? resolveEntityDisplayName(center, {
-          name: center.name,
-          labelText: center.label?.text,
-          fallbackText: center.name
-        }).text
-      : resolved.text;
-  }
-
-  /** The editable source that a market's Chinese name is associated with */
-  getSourceName(market: Market): string {
-    return market.name || pack.burgs?.[market.centerBurgId]?.name || `Market ${market.i}`;
+    return market.name || pack.burgs[market.centerBurgId]?.name || `Market ${market.i}`;
   }
 
   addMarket(burgId: number): Market | null {
@@ -350,7 +316,6 @@ export class MarketsModule {
     if (oldCenter) oldCenter.plaza = 0;
 
     market.centerBurgId = newBurgId;
-    if (!market.name) refreshEntityLocalizedNames(market, { name: newCenter.name });
     this.revision++;
     pack.cells.market[newCenter.cell] = marketId;
     newCenter.plaza = 1;

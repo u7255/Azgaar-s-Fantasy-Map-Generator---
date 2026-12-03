@@ -1,6 +1,5 @@
 import { select, sum } from "d3";
 import { Controllers } from "@/controllers";
-import { MapEntities } from "@/model/map-entities";
 import type { Zone } from "@/model/political/zones-generator";
 import { Zones } from "@/model/political/zones-generator";
 import { Tags } from "@/model/tags";
@@ -24,7 +23,6 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
-import { localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { sortableList } from "@/ui/sortable-list";
 import { tip } from "@/ui/tooltips";
 import { unique } from "@/utils/array-utils";
@@ -34,18 +32,7 @@ import { rn, si } from "@/utils/number-utils";
 import { errorText } from "@/utils/string-utils";
 
 const dialogId = "zonesEditor" as const;
-const CSV_COLUMNS = [
-  "Id",
-  "Color",
-  "Description",
-  "Chinese Name",
-  "Original Name",
-  "Type",
-  "Tags",
-  "Cells",
-  "Area",
-  "Population"
-];
+const CSV_COLUMNS = ["Id", "Color", "Description", "Type", "Tags", "Cells", "Area", "Population"];
 const LEGEND_NAME = "Zones"; // the legend box this editor toggles
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let filterState: { search: string };
@@ -53,7 +40,6 @@ let filterState: { search: string };
 type ZoneRow = { zone: Zone; area: number; rural: number; urban: number; population: number };
 const columns: EditorColumn<ZoneRow>[] = [
   { key: "description", label: t("Description"), width: "13em", permanent: true },
-  localizedNameColumn<ZoneRow>({ getRef: row => ({ type: "zone", id: row.zone.i }) }),
   { key: "type", label: t("Type"), width: "7em" },
   { key: "cells", label: t("Cells"), width: "5em" },
   { key: "area", label: t("Area"), width: "7em" },
@@ -234,11 +220,7 @@ function getZonesData(): ZoneRow[] {
   const search = filterState.search.toLowerCase().trim();
   let zones = filterBy === "all" ? pack.zones : pack.zones.filter(zone => zone.type === filterBy);
   if (search) {
-    zones = zones.filter(zone => {
-      const ref = { type: "zone", id: zone.i } as const;
-      const { chinese, original } = MapEntities.getNameParts(ref);
-      return Tags.matches(search, chinese || original, zone.tags, [original, zone.type]);
-    });
+    zones = zones.filter(zone => Tags.matches(search, zone.name, zone.tags, [zone.type]));
   }
   return zones.map(zone => {
     const area = getArea(sum(zone.cells.map(cell => pack.cells.area[cell])));
@@ -277,7 +259,6 @@ function renderZonesPage(view: TableView<ZoneRow>): void {
 
       return /* html */ `<div class="states" data-id="${i}" style="${hidden ? "opacity: 0.5" : ""}">
       <div data-col="description" style="display:flex; align-items:center"><fill-box fill="${color}"></fill-box><input data-tip="${sentences(t("Zone description"), t("Click and type to change"))}" style="width: 11em" class="zoneName" value="${name}" autocorrect="off" spellcheck="false"></div>
-      ${renderLocalizedNameCell({ type: "zone", id: i })}
       <div data-col="type"><input data-tip="${sentences(t("Zone type"), t("Click and type to change"))}" class="zoneType" value="${type}"></div>
       <div data-col="cells"><span data-tip="${t("Number of cells")}" class="icon-check-empty"></span><span data-tip="${t("Number of cells")}" class="stateCells">${percentage ? `${rn((cells.length / pack.cells.i.length) * 100, 2)}%` : cells.length}</span></div>
       <div data-col="area"><span data-tip="${t("Zone area")}" class="icon-map-o" style="padding-right: 2px"></span><span data-tip="${t("Zone area")}" class="biomeArea">${percentage ? `${rn((area / totalArea) * 100, 2)}%` : `${si(area)} ${getAreaUnit()}`}</span></div>
@@ -379,11 +360,7 @@ function openPaintEditor(): void {
     mode: "multiple",
     items: [
       { id: -1, name: t("No zone"), color: "#ffffff" },
-      ...visibleZones.map(zone => ({
-        id: zone.i,
-        name: MapEntities.getName({ type: "zone", id: zone.i }),
-        color: zone.color
-      }))
+      ...visibleZones.map(zone => ({ id: zone.i, name: zone.name, color: zone.color }))
     ],
     landOnlyControl: true,
     getValue: cell => zonesByCell.get(cell) ?? [],
@@ -440,9 +417,7 @@ function toggleLegend(): void {
     const filterBy = zonesFilter.type;
     const isFiltered = filterBy !== "all";
     const visibleZones = pack.zones.filter(zone => !zone.hidden && (!isFiltered || zone.type === filterBy));
-    return visibleZones.map(
-      ({ i, color }): LegendItem => [`zone${i}`, color, MapEntities.getName({ type: "zone", id: i })]
-    );
+    return visibleZones.map(({ i, name, color }): LegendItem => [`zone${i}`, color, name]);
   };
   LegendBoxes.toggle(LEGEND_NAME, getItems, t("No zones to show"));
 }
@@ -467,21 +442,16 @@ function addZonesLayer(): void {
 function downloadZonesData(): void {
   const unit =
     options.map.units.area.unit === "square" ? `${options.map.units.distance.unit}2` : options.map.units.area.unit;
-  const rows = getZonesData().map(({ zone, area, population }) => {
-    const [chineseName, originalName] = localizedNameCsv({ type: "zone", id: zone.i });
-    return [
-      zone.i,
-      zone.color,
-      zone.name,
-      chineseName,
-      originalName,
-      zone.type,
-      Tags.format(zone.tags),
-      zone.cells.length,
-      area,
-      population
-    ];
-  });
+  const rows = getZonesData().map(({ zone, area, population }) => [
+    zone.i,
+    zone.color,
+    zone.name,
+    zone.type,
+    Tags.format(zone.tags),
+    zone.cells.length,
+    area,
+    population
+  ]);
   Csv.download(
     "Zones",
     CSV_COLUMNS.map(column => (column === "Area" ? `Area ${unit}` : column)),
@@ -492,9 +462,7 @@ function downloadZonesData(): void {
 function changeDescription(zone: Zone, value: string): void {
   if (!value.trim()) return;
   Zones.rename(zone.i, value);
-  select<SVGGElement, unknown>("#zones")
-    .select(`#zone${zone.i}`)
-    .attr("data-description", MapEntities.getName({ type: "zone", id: zone.i }));
+  select<SVGGElement, unknown>("#zones").select(`#zone${zone.i}`).attr("data-description", zone.name);
 }
 
 function changeType(zone: Zone, value: string): void {

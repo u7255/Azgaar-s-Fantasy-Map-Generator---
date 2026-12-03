@@ -2,10 +2,9 @@ import { type HierarchyCircularNode, pack as packLayout, select, stratify } from
 import { Controllers } from "@/controllers";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
-import { MapEntities } from "@/model/map-entities";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
-import { Names } from "@/model/society/names-generator";
+import { Meanings } from "@/model/society/names/meanings";
 import { Tags } from "@/model/tags";
 import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/units";
 import { removeEmblem } from "@/renderers/draw-emblems";
@@ -28,18 +27,13 @@ import {
 import {
   adjustmentsFromText,
   adjustmentsToText,
+  BURG_FIGURES,
   EconomyTerms,
+  getBurgFigures,
+  getFlows,
   prosperityTip,
   renderProsperityPercent
 } from "@/ui/economy-view";
-import {
-  announceLocalizationChanged,
-  currentEntityName,
-  LOCALIZATION_CHANGED_EVENT,
-  localizedNameCsv,
-  renderEntityNameCell,
-  sourceEntityName
-} from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
@@ -54,6 +48,7 @@ const dialogId = "burgsOverview" as const;
 const CSV_COLUMNS = [
   "Id",
   "Burg",
+  "Meaning",
   "Province",
   "Province Full Name",
   "State",
@@ -85,9 +80,7 @@ const CSV_COLUMNS = [
   "Shanty Town",
   "Emblem",
   "Preview link",
-  "Tags",
-  "Chinese Name",
-  "Source Name"
+  "Tags"
 ];
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let filterState: FilterState;
@@ -99,7 +92,7 @@ const columns: EditorColumn<Burg>[] = [
     label: t("Burg"),
     width: "8em",
     permanent: true,
-    sortBy: b => currentEntityName({ type: "burg", id: b.i }, b.name),
+    sortBy: b => b.name || "",
     sortType: "alpha"
   },
   {
@@ -111,14 +104,14 @@ const columns: EditorColumn<Burg>[] = [
     sortType: "alpha",
     sortBy: b => {
       const p = pack.cells.province[b.cell];
-      return p ? MapEntities.getName({ type: "province", id: p }) : "";
+      return p ? pack.provinces[p]?.name || "" : "";
     }
   },
   {
     key: "state",
     label: t("State"),
     width: "7em",
-    sortBy: b => MapEntities.getName({ type: "state", id: b.state! }),
+    sortBy: b => pack.states[b.state!]?.name || "",
     sortType: "alpha"
   },
   {
@@ -126,7 +119,7 @@ const columns: EditorColumn<Burg>[] = [
     label: t("Culture"),
     width: "7em",
     mobileHidden: true,
-    sortBy: b => MapEntities.getName({ type: "culture", id: b.culture! }),
+    sortBy: b => pack.cultures[b.culture!]?.name || "",
     sortType: "alpha"
   },
   {
@@ -357,23 +350,9 @@ function updateFilter(): void {
   stateFilter.options.length = 0; // remove all options
   stateFilter.options.add(new Option(t("All"), "-1", false, filterState.stateId === -1));
   stateFilter.options.add(new Option(pack.states[0].name, "0", false, filterState.stateId === 0));
-  const statesSorted = pack.states
-    .filter(s => s.i && !s.removed)
-    .sort((a, b) =>
-      currentEntityName({ type: "state", id: a.i }, a.name).localeCompare(
-        currentEntityName({ type: "state", id: b.i }, b.name)
-      )
-    );
+  const statesSorted = pack.states.filter(s => s.i && !s.removed).sort((a, b) => (a.name > b.name ? 1 : -1));
   statesSorted.forEach(
-    s =>
-      void stateFilter.options.add(
-        new Option(
-          currentEntityName({ type: "state", id: s.i }, s.name),
-          String(s.i),
-          false,
-          s.i === filterState.stateId
-        )
-      )
+    s => void stateFilter.options.add(new Option(s.name, String(s.i), false, s.i === filterState.stateId))
   );
 
   const cultureFilter = ensureEl<HTMLSelectElement>("burgsFilterCulture");
@@ -382,23 +361,9 @@ function updateFilter(): void {
   cultureFilter.options.length = 0; // remove all options
   cultureFilter.options.add(new Option(t("All"), "-1", false, filterState.cultureId === -1));
   cultureFilter.options.add(new Option(pack.cultures[0].name, "0", false, filterState.cultureId === 0));
-  const culturesSorted = pack.cultures
-    .filter(c => c.i && !c.removed)
-    .sort((a, b) =>
-      currentEntityName({ type: "culture", id: a.i }, a.name).localeCompare(
-        currentEntityName({ type: "culture", id: b.i }, b.name)
-      )
-    );
+  const culturesSorted = pack.cultures.filter(c => c.i && !c.removed).sort((a, b) => (a.name > b.name ? 1 : -1));
   culturesSorted.forEach(
-    c =>
-      void cultureFilter.options.add(
-        new Option(
-          currentEntityName({ type: "culture", id: c.i }, c.name),
-          String(c.i),
-          false,
-          c.i === filterState.cultureId
-        )
-      )
+    c => void cultureFilter.options.add(new Option(c.name, String(c.i), false, c.i === filterState.cultureId))
   );
   dialogState.set(dialogId, "filters", filterState);
 }
@@ -419,17 +384,11 @@ function getFilteredBurgs(): Burg[] {
   if (searchText) {
     // filter by search text
     filtered = filtered.filter(b => {
-      const state = MapEntities.getName({ type: "state", id: b.state! });
+      const state = pack.states[b.state!]?.name || "";
       const prov = pack.cells.province[b.cell];
-      const province = prov ? MapEntities.getName({ type: "province", id: prov }) : "";
-      const culture = MapEntities.getName({ type: "culture", id: b.culture! });
-      return Tags.matches(searchText, currentEntityName({ type: "burg", id: b.i }, b.name), b.tags, [
-        sourceEntityName({ type: "burg", id: b.i }),
-        state,
-        province,
-        culture,
-        b.group
-      ]);
+      const province = prov ? pack.provinces[prov]?.name || "" : "";
+      const culture = pack.cultures[b.culture!]?.name || "";
+      return Tags.matches(searchText, b.name, b.tags, [state, province, culture, b.group]);
     });
   }
   if (filterState.stateId !== -1) filtered = filtered.filter(b => b.state === filterState.stateId); // filtered by state
@@ -480,10 +439,10 @@ function renderBurgsPage(view: TableView<Burg>): void {
     const treasury = rn(b.treasury || 0, 2);
     const living = Prosperity.getBurg(b.i!);
     const market = getCenteredMarket(b);
-    const state = MapEntities.getName({ type: "state", id: b.state! });
+    const state = pack.states[b.state!].name;
     const prov = pack.cells.province[b.cell];
-    const province = prov ? MapEntities.getName({ type: "province", id: prov }) : "";
-    const culture = MapEntities.getName({ type: "culture", id: b.culture! });
+    const province = prov ? pack.provinces[prov].name : "";
+    const culture = pack.cultures[b.culture!].name;
 
     lines += /* html */ `<div
         class="states"
@@ -500,7 +459,7 @@ function renderBurgsPage(view: TableView<Burg>): void {
         data-treasury=${treasury}
       >
         <span data-tip="${t("Click to zoom")}" class="icon-dot-circled pointer" data-col="locate"></span>
-        ${renderEntityNameCell({ type: "burg", id: b.i }, b.name)}
+        <input data-tip="${t("Name")}" class="burgName" value="${b.name}" data-col="name" disabled />
         <input data-tip="${t("Burg province")}" value="${province}" data-col="province" disabled />
         <input data-tip="${t("Burg state")}" value="${state}" data-col="state" disabled />
         <input data-tip="${t("Dominant culture")}" value="${culture}" data-col="culture" disabled />
@@ -666,14 +625,10 @@ function triggerBurgRemove(this: HTMLElement): void {
 
 function regenerateNames(): void {
   // regenerate across the full filtered set (all pages), not just the visible page
-  for (const b of getFilteredBurgs()) {
-    if (b.lock) continue;
-    Burgs.rename(b.i, Names.getCulture(b.culture!));
-  }
+  Burgs.regenerateNames(getFilteredBurgs().filter(({ lock }) => !lock));
 
   burgsTable.refresh();
   Layers.draw("labels");
-  announceLocalizationChanged();
 }
 
 // a group (state, culture, province) or a burg in the bubble chart; the parent field depends on the grouping
@@ -707,7 +662,7 @@ function showBurgsChart(): void {
   // build hierarchy tree
   const states = pack.states.map(s => {
     const color = s.color ? s.color : "#ccc";
-    const name = currentEntityName({ type: "state", id: s.i }, s.name);
+    const name = s.fullName ? s.fullName : s.name;
     return { id: s.i, state: s.i ? 0 : null, color, name };
   });
 
@@ -726,7 +681,7 @@ function showBurgsChart(): void {
         culture: b.culture,
         province,
         parent,
-        name: currentEntityName({ type: "burg", id: b.i }, b.name),
+        name: b.name,
         population,
         capital,
         x: b.x,
@@ -784,8 +739,8 @@ function showBurgsChart(): void {
       .transition()
       .duration(1500)
       .attr("stroke", "#c13119");
-    const { name, parent: parentName } = d.data;
-    const parent = parentName;
+    const name = d.data.name;
+    const parent = d.parent!.data.name;
     const population = si(
       d.value! * options.map.units.population.scale * options.map.units.population.urbanization.rate
     );
@@ -809,36 +764,26 @@ function showBurgsChart(): void {
     const getStatesData = () =>
       pack.states.map(s => {
         const color = s.color ? s.color : "#ccc";
-        const name = currentEntityName({ type: "state", id: s.i }, s.name);
+        const name = s.fullName ? s.fullName : s.name;
         return { id: s.i, state: s.i ? 0 : null, color, name };
       });
 
     const getCulturesData = () =>
       pack.cultures.map(c => {
         const color = c.color ? c.color : "#ccc";
-        return {
-          id: c.i,
-          culture: c.i ? 0 : null,
-          color,
-          name: currentEntityName({ type: "culture", id: c.i }, c.name)
-        };
+        return { id: c.i, culture: c.i ? 0 : null, color, name: c.name };
       });
 
     const getParentData = () => {
       const states = pack.states.map(s => {
         const color = s.color ? s.color : "#ccc";
-        const name = currentEntityName({ type: "state", id: s.i }, s.name);
+        const name = s.fullName ? s.fullName : s.name;
         return { id: s.i, parent: s.i ? 0 : null, color, name };
       });
       const provinces = pack.provinces
         .filter(p => p.i && !p.removed)
         .map(p => {
-          return {
-            id: p.i + states.length - 1,
-            parent: p.state,
-            color: p.color,
-            name: currentEntityName({ type: "province", id: p.i }, p.name)
-          };
+          return { id: p.i + states.length - 1, parent: p.state, color: p.color, name: p.fullName };
         });
       return [...states, ...provinces];
     };
@@ -846,7 +791,7 @@ function showBurgsChart(): void {
     const getProvincesData = () =>
       pack.provinces.map(p => {
         const color = p.color ? p.color : "#ccc";
-        const name = currentEntityName({ type: "province", id: p.i }, p.name);
+        const name = p.fullName ? p.fullName : p.name;
         return { id: p.i ? p.i : 0, province: p.i ? 0 : null, color, name };
       });
 
@@ -894,7 +839,8 @@ function showBurgsChart(): void {
 function downloadBurgsData(): void {
   const { coordinates } = options.map.geography;
   const { scale, urbanization } = options.map.units.population;
-  const headers = CSV_COLUMNS.map(column =>
+  const flows = getFlows();
+  const headers = [...CSV_COLUMNS, ...BURG_FIGURES].map(column =>
     column === "Elevation" ? `Elevation (${options.map.units.height.unit})` : column
   );
   const rows = pack.burgs
@@ -906,6 +852,7 @@ function downloadBurgsData(): void {
       return [
         b.i,
         b.name,
+        b.meaning ? Meanings.write(b.meaning) : "",
         province?.i ? province.name : "",
         province?.i ? province.fullName : "",
         pack.states[b.state!].name,
@@ -938,7 +885,7 @@ function downloadBurgsData(): void {
         b.coa ? JSON.stringify(b.coa).replace(/"/g, "").replace(/,/g, ";") : "",
         Burgs.getPreview(b).link,
         Tags.format(b.tags),
-        ...localizedNameCsv({ type: "burg", id: b.i })
+        ...getBurgFigures(b, flows)
       ];
     });
   Csv.download("Burgs", headers, rows);
@@ -998,16 +945,16 @@ async function uploadBurgsCsv(text: string): Promise<void> {
   const links = new Map(burgs.map(burg => [burg.i, Burgs.getPreview(burg).link]));
   const updated = await Controllers.CsvUpload.update(
     text,
-    CSV_COLUMNS,
-    { find, units: ["Elevation"], text: ["Burg", "Tags"] },
+    [...CSV_COLUMNS, ...BURG_FIGURES],
+    { find, units: ["Elevation"], text: ["Burg", "Meaning", "Tags"] },
     (id, row) => {
       const burg = find(id)!;
-      row.apply("Burg", name => Burgs.rename(id, name), burg.name);
       row.apply(
         "Culture",
         name => Burgs.setCulture(id, Csv.byName(pack.cultures, name).i),
-        sourceEntityName({ type: "culture", id: burg.culture! })
+        pack.cultures[burg.culture!]?.name
       );
+      row.named("Burg", "burg", burg); // in the culture set above
       row.apply("Group", group => Burgs.setGroup(id, group), burg.group);
       row.apply("Type", type => Burgs.setType(id, type), burg.type);
       row.apply(
@@ -1037,9 +984,5 @@ async function uploadBurgsCsv(text: string): Promise<void> {
   Layers.draw("burgIcons", "labels", "emblems", "population");
   refreshBurgsEditor();
 }
-
-window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
-  if (Dialog.isOpen(dialogId)) refreshBurgsEditor();
-});
 
 export const BurgsOverview = { open, showChart: showBurgsChart, exportCsv: downloadBurgsData };

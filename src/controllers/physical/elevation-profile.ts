@@ -22,7 +22,6 @@ import { HeightmapColorSchemes } from "@/renderers/heightmap/heightmap-color-sch
 import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
-import { currentEntityName } from "@/ui/entity-name";
 
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -277,23 +276,12 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
       const pop =
         pack.cells.pop[cell] +
         (burgId ? ((pack.burgs[burgId] as Burg).population ?? 0) * options.map.units.population.urbanization.rate : 0);
-      const provinceName = province
-        ? currentEntityName({ type: "province", id: province }, (pack.provinces[province] as Province).name)
-        : null;
-      const stateName = currentEntityName(
-        { type: "state", id: pack.cells.state[cell] },
-        (pack.states[pack.cells.state[cell]] as State).name
-      );
-      const religionName = currentEntityName(
-        { type: "religion", id: pack.cells.religion[cell] },
-        (pack.religions[pack.cells.religion[cell]] as { name: string }).name
-      );
-      const cultureName = currentEntityName(
-        { type: "culture", id: pack.cells.culture[cell] },
-        (pack.cultures[pack.cells.culture[cell]] as { name: string }).name
-      );
+      const provinceName = province ? (pack.provinces[province] as Province).name : null;
+      const stateName = (pack.states[pack.cells.state[cell]] as State).name;
+      const religionName = (pack.religions[pack.cells.religion[cell]] as { name: string }).name;
+      const cultureName = (pack.cultures[pack.cells.culture[cell]] as { name: string }).name;
       const dataTip = [
-        currentEntityName({ type: "biome", id: biome }, pack.biomes[biome].name),
+        pack.biomes[biome].name,
         provinceName,
         stateName,
         religionName,
@@ -399,10 +387,10 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         .attr("x", lx)
         .attr("y", ly)
         .attr("text-anchor", "middle")
-        .attr("data-tip", `Focus on ${currentEntityName({ type: "burg", id: burg.i }, burg.name)}`)
+        .attr("data-tip", `Focus on ${burg.name}`)
         .style("cursor", "pointer")
         .on("click", () => zoomTo(burg.x, burg.y, 8, 2000))
-        .text(currentEntityName({ type: "burg", id: burg.i }, burg.name ?? ""));
+        .text(burg.name ?? "");
 
       if (ly + 4 < ptY - 4) {
         labelsG

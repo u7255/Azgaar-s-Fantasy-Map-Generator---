@@ -1,8 +1,4 @@
-import { pinyin } from "pinyin-pro";
 import type { MapCommand } from "@/app/map-commands";
-import { Controllers } from "@/controllers";
-import { resolveLoreDisplayName } from "@/model/localization/entity-display-name";
-import { type LocalizedName, parseLocalizedNames } from "@/model/localization/localized-names";
 import { ENTITY_TYPES, type EntityDisplay, type EntityTarget, MapEntities } from "@/model/map-entities";
 import { Tags } from "@/model/tags";
 import { getLabelsIndex, type LabelIndexEntry } from "@/renderers/labels/label-data";
@@ -17,10 +13,6 @@ import { findEl } from "@/utils/node-utils";
 interface SearchFields {
   name: string;
   alias: string; // the name with its context, an ordering tier below the name itself
-  phonetic: string; // tone-free full pinyin, spaces and no spaces both searchable
-  initials: string; // pinyin initials
-  localizedAliases: string;
-  duplicateSources?: string[];
   note?: string;
   normalizedNote?: string;
   unnamed?: boolean; // titled by its kind only: found through its context and note, ranked last
@@ -51,11 +43,7 @@ interface LabelResult extends BaseResult {
   label: LabelIndexEntry;
 }
 
-interface LoreResult extends BaseResult {
-  kind: "lore";
-}
-
-type Result = CommandResult | EntityResult | LabelResult | LoreResult;
+type Result = CommandResult | EntityResult | LabelResult;
 
 /** A record matched by one query, kept together with the score the sort uses */
 interface Scored {
@@ -70,12 +58,6 @@ const RESULT_LIMIT = 50;
 const SNIPPET_LENGTH = 60;
 const NOTE_SCORE = 100; // the tier below any name or context match; an unnamed entity never scores above it
 const MATCHER_SCORE = 800; // a command's own matcher ranks with an alias match, beneath any name match
-const PINYIN_OPTIONS = {
-  toneType: "none" as const,
-  type: "array" as const,
-  v: true,
-  nonZh: "removed" as const
-};
 
 const textTemplate = document.createElement("template");
 
@@ -122,17 +104,13 @@ class OmnibarController {
       fields: {
         name: normalize(command.name),
         // a dialog command is named by the dialog's title; “open burgs” still finds it
-        alias: normalize(command.link ? `open ${command.name} ${command.aliases}` : command.aliases),
-        phonetic: "",
-        initials: "",
-        localizedAliases: ""
+        alias: normalize(command.link ? `open ${command.name} ${command.aliases}` : command.aliases)
       },
       command
     }));
     if (typeof pack === "undefined" || !pack.cells?.i?.length) return commands;
 
     const entities = new Map<string, Result>();
-    const lore = this.loreResult();
     for (const type of ENTITY_TYPES) {
       for (const target of MapEntities.collect(type, { located: true })) {
         const { ref, entity } = target;
@@ -142,23 +120,13 @@ class OmnibarController {
         const tags = Tags.format(entity.tags);
         const hashTags = (entity.tags || []).map(t => `#${t}`).join(" ");
         const context = [display.kind, MapEntities.getContext(ref)].filter(Boolean).join(" · ");
-        const localized = localizedSearchTerms(entity);
-        const sourceTerms = entitySearchTerms(entity);
-        const phoneticText = [name, ...localized.texts, ...sourceTerms].join(" ");
-        const phonetic = pinyinTerms(phoneticText);
-        const alias = [entity.name || name, ...sourceTerms, ...localized.texts, context, tags, hashTags]
-          .filter(Boolean)
-          .join(" ");
-        const fields = this.fields({ name, alias, note: entity.note });
-        fields.phonetic = phonetic.full;
-        fields.initials = phonetic.initials;
-        fields.localizedAliases = localized.aliases.join(" ");
+        const alias = [entity.name || name, context, tags, hashTags].filter(Boolean).join(" ");
         entities.set(key, {
           kind: "entity",
           id: `entity:${key}`,
           name: name || display.kind,
           context,
-          fields: { ...fields, unnamed: !name },
+          fields: { ...this.fields({ name, alias, note: entity.note }), unnamed: !name },
           target,
           display
         });
@@ -177,40 +145,12 @@ class OmnibarController {
         id: `label:${label.id}`,
         name,
         context: `Label · ${owner.context}`,
-        fields: {
-          ...this.fields({ name, alias: `${owner.name} ${owner.context}` }),
-          ...(() => {
-            const phonetic = pinyinTerms(name);
-            return { phonetic: phonetic.full, initials: phonetic.initials, localizedAliases: "" };
-          })()
-        },
+        fields: this.fields({ name, alias: `${owner.name} ${owner.context}` }),
         target: owner.target,
         label
       });
     }
-    const entityResults = [...entities.values()];
-    markDuplicateResults(entityResults);
-    return [...commands, ...(lore ? [lore] : []), ...entityResults];
-  }
-
-  private loreResult(): LoreResult | undefined {
-    const lore = options.map.lore;
-    if (!lore.name) return undefined;
-    const name = resolveLoreDisplayName(lore);
-    const fields = this.fields({ name, alias: lore.name });
-    const phonetic = pinyinTerms([name, lore.name].join(" "));
-    return {
-      kind: "lore",
-      id: "lore",
-      name,
-      context: t("Map"),
-      fields: {
-        ...fields,
-        phonetic: phonetic.full,
-        initials: phonetic.initials,
-        localizedAliases: ""
-      }
-    };
+    return [...commands, ...entities.values()];
   }
 
   private fields({ name, alias, note }: { name: string; alias: string; note?: string }): SearchFields {
@@ -218,9 +158,6 @@ class OmnibarController {
     return {
       name: normalize(name),
       alias: normalize(alias),
-      phonetic: "",
-      initials: "",
-      localizedAliases: "",
       note: text,
       normalizedNote: text ? normalize(text) : undefined
     };
@@ -528,20 +465,9 @@ class OmnibarController {
       const { fields } = result;
       const name = match(fields.name, query);
       const alias = match(fields.alias, query);
-      const phonetic = match(fields.phonetic, query);
-      const initials = match(fields.initials, query);
-      const localizedAlias = match(fields.localizedAliases, query);
       const note = fields.normalizedNote?.includes(query) ? NOTE_SCORE : 0;
       const matcher = result.kind === "command" && result.command.matches?.(query) ? MATCHER_SCORE : 0;
-      const score = Math.max(
-        name && name + 400,
-        phonetic && phonetic + 260,
-        initials && initials + 220,
-        localizedAlias && localizedAlias + 240,
-        alias && alias + 200,
-        matcher,
-        note
-      );
+      const score = Math.max(name && name + 400, alias && alias + 200, matcher, note);
       return fields.unnamed ? Math.min(score, NOTE_SCORE) : score;
     }
     if (result.kind !== "command") return 0;
@@ -565,8 +491,6 @@ class OmnibarController {
       prefix.className = "omnibar-icon";
       if (result.kind === "command") {
         prefix.textContent = ">"; // commands are marked, entities carry a type icon
-      } else if (result.kind === "lore") {
-        prefix.classList.add("icon-book");
       } else prefix.classList.add(result.kind === "label" ? "icon-font" : result.display.icon);
       prefix.setAttribute("aria-hidden", "true");
 
@@ -587,10 +511,6 @@ class OmnibarController {
         const snippet = document.createElement("span");
         this.highlight(snippet, excerpt(note.note, previewNote ? "" : query), query);
         detail.append(" · ", snippet);
-      }
-
-      if (result.fields.duplicateSources?.length) {
-        detail.append(" · ", t("Duplicate name: {{sources}}", { sources: result.fields.duplicateSources.join(", ") }));
       }
 
       row.title = `${result.name} · ${detail.textContent}`;
@@ -649,7 +569,7 @@ class OmnibarController {
     if (!result || this.busy) return;
     if (this.unavailable()) return;
 
-    if (result.kind !== "command" && result.kind !== "lore" && !this.current(result)) {
+    if (result.kind !== "command" && !this.current(result)) {
       this.records = this.collect();
       this.search();
       this.report(t("The map changed. Select a current result."));
@@ -664,8 +584,6 @@ class OmnibarController {
       if (result.kind === "command") {
         await result.command.run(undefined, query);
         this.remember(result.id);
-      } else if (result.kind === "lore") {
-        Controllers.LoreEditor.open();
       } else if (result.kind === "label") {
         this.navigate(result.target, { label: result.label });
       } else {
@@ -736,62 +654,6 @@ class OmnibarController {
     if (this.root || this.keys.size) return;
     this.events?.abort();
     this.events = undefined;
-  }
-}
-
-function entitySearchTerms(entity: unknown): string[] {
-  if (!entity || typeof entity !== "object") return [];
-  const record = entity as Record<string, unknown>;
-  const label = record.label && typeof record.label === "object" ? (record.label as Record<string, unknown>) : {};
-  return [record.name, record.fullName, label.text]
-    .filter((value): value is string => typeof value === "string" && Boolean(value.trim()))
-    .map(value => value.trim());
-}
-
-function localizedSearchTerms(entity: unknown): { texts: string[]; aliases: string[] } {
-  if (!entity || typeof entity !== "object") return { texts: [], aliases: [] };
-  const record = entity as Record<string, unknown>;
-  const parsed = parseLocalizedNames(record.localizedNames);
-  if (!parsed) return { texts: [], aliases: [] };
-
-  const names = [parsed.zh, parsed.zhOverride, parsed.zhPreview].filter((name): name is LocalizedName => Boolean(name));
-  return {
-    texts: [
-      ...new Set(names.flatMap(name => [name.text, name.pinyin].filter((value): value is string => Boolean(value))))
-    ],
-    aliases: [
-      ...new Set(
-        names.flatMap(name =>
-          (name.aliases || []).filter((alias): alias is string => typeof alias === "string" && Boolean(alias.trim()))
-        )
-      )
-    ]
-  };
-}
-
-function pinyinTerms(text: string): { full: string; initials: string } {
-  const syllables = pinyin(text, PINYIN_OPTIONS).filter(Boolean);
-  const initials = pinyin(text, { ...PINYIN_OPTIONS, pattern: "first" }).filter(Boolean);
-  return {
-    full: normalize([syllables.join(" "), syllables.join("")].join(" ")),
-    initials: normalize(initials.join(""))
-  };
-}
-
-function markDuplicateResults(results: Result[]): void {
-  const groups = new Map<string, Result[]>();
-  for (const result of results) {
-    if (result.kind !== "entity" || !result.name.trim()) continue;
-    const key = normalize(result.name);
-    const group = groups.get(key) || [];
-    group.push(result);
-    groups.set(key, group);
-  }
-
-  for (const group of groups.values()) {
-    if (group.length < 2) continue;
-    const sources = [...new Set(group.map(result => result.context))];
-    for (const result of group) result.fields.duplicateSources = sources;
   }
 }
 
