@@ -29,6 +29,7 @@ import {
   mountAdjustments,
   tone
 } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -85,7 +86,9 @@ function open(id: number, onApply?: () => void): void {
   render();
 
   Dialog.open(dialogId, {
-    title: t("Budget: {{- state}}", { state: state.name }),
+    title: t("Budget: {{- state}}", {
+      state: currentEntityName({ type: "state", id: state.i }, state.name)
+    }),
     width: "32em",
     position: { my: "center", at: "center", of: "svg" },
     footer: economyWikiButton("stateTaxesWiki"),
@@ -333,6 +336,7 @@ function pickStates(rule: TariffRule): void {
     title: t("Select States"),
     heading: t("States"),
     items: pack.states.filter(state => state.i !== stateId),
+    entityType: "state",
     allowed: Array.isArray(rule.states) ? rule.states : [],
     badge: item => `<span style="color:${escapeHtml(item.color ?? "")}">⬤</span>${stateEmblemIcon(item.i)}`,
     onApply: ids => {
@@ -347,6 +351,7 @@ function pickGoods(rule: TariffRule): void {
     title: t("Select Goods"),
     heading: t("Goods"),
     items: options.map.goods,
+    entityType: "good",
     allowed: Array.isArray(rule.goods) ? rule.goods : [],
     badge: item => `<svg width="1.4em" height="1.4em" style="vertical-align: middle">${goodBadge(item as Good)}</svg>`,
     onApply: ids => {

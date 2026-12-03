@@ -1,6 +1,7 @@
 import { Goods } from "@/model/economy/goods-generator";
 import { convertTemperature, getHeight } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { Catalog, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -396,7 +397,7 @@ function open(onApply: (distribution: string) => void, initialExpression = "") {
       summary.className = "ded-picker-summary";
       const refreshBiomeSummary = () => {
         summary.textContent = cond.biomeIds.length
-          ? cond.biomeIds.map(id => pack.biomes[id]?.name || `Biome ${id}`).join(", ")
+          ? cond.biomeIds.map(id => currentEntityName({ type: "biome", id }, pack.biomes[id]?.name)).join(", ")
           : "none";
       };
       refreshBiomeSummary();
@@ -813,7 +814,14 @@ export function interpretDistribution(dist: string): string {
     .replace(/\s*&&\s*/g, ` ${t("AND")} `)
     .replace(/\s*\|\|\s*/g, ` ${t("OR")} `)
     .replace(/!\s*/g, `${t("NOT")} `)
-    .replace(/biome\(([^)]+)\)/g, (_, raw) => anyOf(args(raw).map(id => pack.biomes[+id]?.name ?? id)))
+    .replace(/biome\(([^)]+)\)/g, (_, raw) =>
+      anyOf(
+        args(raw).map(id => {
+          const biomeId = +id;
+          return currentEntityName({ type: "biome", id: biomeId }, pack.biomes[biomeId]?.name);
+        })
+      )
+    )
     .replace(/minHeight\((-?\d+(?:\.\d+)?)\)/g, (_, h) =>
       +h === 20 ? t("land") : t("height {{- height}} or above", { height: getHeight(+h) })
     )

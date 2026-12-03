@@ -41,6 +41,7 @@ import {
   taxesOf,
   tone
 } from "@/ui/economy-view";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -89,11 +90,15 @@ function getTitle(kind: Kind, id: number): string | null {
   if (kind === "province") {
     const province = pack.provinces[id];
     if (!province || province.removed) return null;
-    return t("Economy of {{- province}}", { province: province.fullName || province.name });
+    return t("Economy of {{- province}}", {
+      province: currentEntityName({ type: "province", id }, province.name)
+    });
   }
   const state = pack.states[id];
   if (!state || state.removed || (!state.cells && !state.burgs)) return null;
-  return id ? t("Economy of {{- state}}", { state: state.fullName || state.name }) : t("Economy of the neutral lands");
+  return id
+    ? t("Economy of {{- state}}", { state: currentEntityName({ type: "state", id }, state.name) })
+    : t("Economy of the neutral lands");
 }
 
 const renderDialog = (id: string) => /* html */ `<div id="${id}" class="dialog stable ${DIALOG_CLASS}">
@@ -219,12 +224,12 @@ function renderPartners(partners: Map<number, { exports: number; imports: number
     .map(({ stateId, exports, imports }) => {
       const partner = pack.states[stateId];
       const balance = exports - imports;
-      const name = `<span class="swatch" style="background: ${partner?.color || "#ccc"}"></span>${escapeHtml(partner?.name || t("Neutrals"))}`;
+      const name = `<span class="swatch" style="background: ${partner?.color || "#ccc"}"></span>${escapeHtml(partner ? currentEntityName({ type: "state", id: stateId }, partner.name) : t("Neutrals"))}`;
       const part = (value: number, color: string) =>
         `<div style="width: ${(value / most) * 100}%; background: ${color}"></div>`;
       const bar = `<div class="bar stack">${part(exports, ECONOMY_COLORS.positive)}${part(imports, ECONOMY_COLORS.negative)}</div>`;
       const tip = `${t("Exports")}: ${formatPrice(exports)}. ${t("Imports")}: ${formatPrice(imports)}`;
-      return `<div data-tip="${tip}" class="row"><span class="name">${name}</span>${bar}<span class="right ${tone(balance)}">${formatPrice(balance)}</span></div>`;
+      return `<div data-tip="${tip}" class="row"><span class="economyName">${name}</span>${bar}<span class="right ${tone(balance)}">${formatPrice(balance)}</span></div>`;
     })
     .join("");
   const tipText = t("Exports to and imports from each partner state, at market prices, and the balance");
@@ -407,9 +412,9 @@ function renderGoods(title: string, values: number[], button = ""): string {
     .map(([goodId, value]) => {
       const good = Goods.get(goodId);
       if (!good) return "";
-      const name = `<svg width="1.4em" height="1.4em">${goodBadge(good)}</svg>${escapeHtml(good.name)}`;
+      const name = `<svg width="1.4em" height="1.4em">${goodBadge(good)}</svg>${escapeHtml(currentEntityName({ type: "good", id: goodId }, good.name))}`;
       const bar = `<div class="bar"><div style="width: ${(value / most) * 100}%; background: var(--header)"></div></div>`;
-      return `<div class="row"><span class="name">${name}</span>${bar}<span class="right">${formatPrice(value)}</span></div>`;
+      return `<div class="row"><span class="economyName">${name}</span>${bar}<span class="right">${formatPrice(value)}</span></div>`;
     })
     .join("");
   return `<div><h4><span>${title}</span>${top.length ? button : ""}</h4>${html || `<i>${t("None")}</i>`}</div>`;

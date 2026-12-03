@@ -8,6 +8,7 @@ import { removeRelationsMark, showRelations } from "@/renderers/overlays/diploma
 import type { Point } from "@/types/global";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { currentEntityName } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { createBrushStroke } from "@/utils/brush-utils";
@@ -92,8 +93,14 @@ function renderDialog(states: typeof pack.states): void {
     )
     .join("");
   const sources = states
-    .toSorted((a, b) => a.name.localeCompare(b.name))
-    .map(state => `<option value="${state.i}">${state.name}</option>`)
+    .toSorted((a, b) =>
+      currentEntityName({ type: "state", id: a.i }, a.name).localeCompare(
+        currentEntityName({ type: "state", id: b.i }, b.name)
+      )
+    )
+    .map(
+      state => `<option value="${state.i}">${currentEntityName({ type: "state", id: state.i }, state.name)}</option>`
+    )
     .join("");
 
   ensureEl("dialogs").insertAdjacentHTML(

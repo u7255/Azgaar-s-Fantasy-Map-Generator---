@@ -12,6 +12,7 @@ import { Layers } from "@/renderers/layers";
 import { speak } from "@/services/speech";
 import type { Meaning, NameBase, Named, Pattern, PlaceRef, PlaceType, Token } from "@/types/names";
 import { Dialog } from "@/ui/dialog/dialog";
+import { announceLocalizationChanged } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -123,6 +124,8 @@ async function open(options: NameEditorOptions): Promise<void> {
   const bases = NameBases.sorted(NameBases.all).map(
     ({ id, name }) => `<option value="${id}" ${id === baseId ? "selected" : ""}>${escapeHtml(name)}</option>`
   );
+  const ref = options.entity ? MapEntities.resolveKey(options.entity) : null;
+  const chinese = ref ? MapEntities.getNameParts(ref).chinese : "";
 
   const meaningRows = /* html */ `<label for="nameEditorPattern">${t("Meaning")}</label>
       <select id="nameEditorPattern">${choices.join("")}</select>
@@ -141,6 +144,13 @@ async function open(options: NameEditorOptions): Promise<void> {
         <span id="nameEditorSpeak" data-tip="${sentences(t("Speak the name"), t("You can change voice and language in options"))}" class="speaker">🔊</span>
       </div>
       <span id="nameEditorReroll" data-tip="${t("Generate another name")}" class="icon-shuffle pointer"></span>
+      ${
+        ref
+          ? `<label for="nameEditorChinese">${t("Chinese name")}</label>
+      <input id="nameEditorChinese" value="${escapeHtml(chinese)}" data-initial="${escapeHtml(chinese)}" data-tip="${t("Chinese name")}" autocorrect="off" spellcheck="false" />
+      <span></span>`
+          : ""
+      }
       ${options.generate ? meaningRows : ""}
       <label for="nameEditorBase">${t("Name base")}</label>
       <div id="nameEditorIn">
@@ -367,6 +377,13 @@ function apply(): boolean {
   if (name !== options.name) delete draft.own; // the own name of the old one
   if (gloss) draft.gloss = gloss;
   options.onApply({ name, meaning: structuredClone(draft) as Meaning });
+  const ref = options.entity ? MapEntities.resolveKey(options.entity) : null;
+  const chineseInput = ref ? findEl<HTMLInputElement>("nameEditorChinese") : null;
+  if (ref && chineseInput && chineseInput.value.trim() !== (chineseInput.dataset.initial ?? "")) {
+    if (chineseInput.value.trim()) MapEntities.setChineseOverride(ref, chineseInput.value.trim());
+    else MapEntities.clearChineseOverride(ref);
+  }
+  announceLocalizationChanged();
   Dialog.close(dialogId);
   return true;
 }

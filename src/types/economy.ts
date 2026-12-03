@@ -1,11 +1,13 @@
 // The economy's data shapes, free of the models that work on them
 
 import type { CultureType } from "@/data/culture-types";
+import type { LocalizedNames } from "@/model/localization/localized-names";
 
 export type DemandCategory = "food" | "utilities" | "construction" | "military" | "luxury";
 
 export interface Good {
   i: number;
+  localizedNames?: LocalizedNames;
 
   // generation
   deposits?: [number, number]; // deposits on the map, min and max
@@ -49,6 +51,7 @@ export type Market = {
   centerBurgId: number;
   color: string;
   name?: string;
+  localizedNames?: LocalizedNames;
   goods: Record<number, { stock: number; price: number }>;
   rural?: RuralDay; // its rural people's last day, kept from the economy run
   feePaid?: number; // license fee its center burg paid its state in the last economy run

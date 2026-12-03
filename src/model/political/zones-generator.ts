@@ -3,6 +3,7 @@ import { Corruption } from "@/model/economy/corruption";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Goods } from "@/model/economy/goods-generator";
 import { Routes } from "@/model/economy/routes-generator";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Stability, type StabilityPart } from "@/model/political/stability";
 import { Names } from "@/model/society/names/names-generator";
 import { Population } from "@/model/society/population-generator";
@@ -20,6 +21,7 @@ export interface Zone {
   cells: number[];
   color: string;
   hidden?: boolean;
+  localizedNames?: LocalizedNames;
   note?: string;
   tags?: string[];
 }
@@ -53,7 +55,9 @@ class ZonesModule {
 
   /** Rename a zone; its name is its description */
   rename(zoneId: number, name: string): void {
-    this.living(zoneId).name = requireName(name);
+    const zone = this.living(zoneId);
+    zone.name = requireName(name);
+    refreshEntityLocalizedNames(zone, { name: zone.name });
   }
 
   /** Set a zone's color */

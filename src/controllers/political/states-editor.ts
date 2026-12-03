@@ -6,6 +6,8 @@ import { CULTURE_TYPE_LABELS, EXPENSE_LABELS } from "@/data/id-labels";
 import { Accounts } from "@/model/economy/accounts";
 import { Corruption } from "@/model/economy/corruption";
 import { Pack } from "@/model/graph/pack-generator";
+import { localizeFormName } from "@/model/localization/entity-name-forms";
+import { MapEntities } from "@/model/map-entities";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Stability } from "@/model/political/stability";
 import { STATE_FORMS, type State, States } from "@/model/political/states-generator";
@@ -45,6 +47,13 @@ import {
   STATE_FIGURES
 } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import {
+  currentEntityName,
+  LOCALIZATION_CHANGED_EVENT,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderEntityNameCell
+} from "@/ui/entity-name";
 import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -71,23 +80,24 @@ const columns: EditorColumn<State>[] = [
     label: t("State"),
     width: "7em",
     permanent: true,
-    sortBy: s => s.name || "",
+    sortBy: s => currentEntityName({ type: "state", id: s.i }, s.name),
     sortType: "alpha"
   },
+  localizedNameColumn<State>({ getRef: state => ({ type: "state", id: state.i }) }),
   { key: "emblem", width: "1.4em" },
   {
     key: "form",
     label: t("Form"),
     width: "8em",
     mobileHidden: true,
-    sortBy: s => (s.i ? s.formName || "" : ""),
+    sortBy: s => (s.i ? localizeFormName(s.formName) : ""),
     sortType: "alpha"
   },
   {
     key: "capital",
     label: t("Capital"),
     width: "10em",
-    sortBy: s => (s.i ? pack.burgs[s.capital]?.name || "" : ""),
+    sortBy: s => (s.i ? currentEntityName({ type: "burg", id: s.capital }, pack.burgs[s.capital]?.name) : ""),
     sortType: "alpha"
   },
   {
@@ -95,7 +105,7 @@ const columns: EditorColumn<State>[] = [
     label: t("Culture"),
     width: "6em",
     mobileHidden: true,
-    sortBy: s => (s.i ? pack.cultures[s.culture]?.name || "" : ""),
+    sortBy: s => (s.i ? currentEntityName({ type: "culture", id: s.culture }, pack.cultures[s.culture]?.name) : ""),
     sortType: "alpha"
   },
   {
@@ -248,6 +258,8 @@ const columns: EditorColumn<State>[] = [
 const CSV_COLUMNS = [
   "Id",
   "State",
+  "Chinese Name",
+  "Source Name",
   "Meaning",
   "Full Name",
   "Form",
@@ -282,8 +294,9 @@ function getFilteredStates(): State[] {
   const states = pack.states.filter(s => !s.removed);
   if (!query) return states;
   return states.filter(s => {
-    if (!s.i) return Tags.matches(query, s.name);
-    return Tags.matches(query, s.name, s.tags, [s.fullName]);
+    const display = currentEntityName({ type: "state", id: s.i }, s.name);
+    if (!s.i) return Tags.matches(query, display);
+    return Tags.matches(query, display, s.tags, [s.name, s.fullName, localizeFormName(s.formName)]);
   });
 }
 
@@ -583,7 +596,7 @@ function renderStatesPage(view: TableView<State>): void {
       continue;
     }
 
-    const capital = pack.burgs[s.capital].name;
+    const capital = MapEntities.getName({ type: "burg", id: s.capital });
     EmblemRenderer.trigger(`stateCOA${s.i}`, s.coa);
     const burden = accounts?.product ? (accounts.taxes / accounts.product) * 100 : null;
     const level = development[s.i];
@@ -609,9 +622,9 @@ function renderStatesPage(view: TableView<State>): void {
       data-tags="${Tags.format(s.tags)}"
     >
       <fill-box fill="${s.color}" data-col="color"></fill-box>
-      <input data-tip="${sentences(t("Name"), t("Click to change"))}" class="stateName name pointer" value="${s.name}" readonly data-col="name" />
+      ${renderEntityNameCell({ type: "state", id: s.i }, s.name)}
       <svg data-tip="${t("Edit Emblem")}" class="coaIcon pointer" viewBox="0 0 200 200" data-col="emblem"><use href="#stateCOA${s.i}"></use></svg>
-      <input data-tip="${sentences(t("Form name"), t("Click to change"))}" class="stateForm name pointer" value="${s.formName || ""}" readonly data-col="form" />
+      <input data-tip="${sentences(t("Form name"), t("Click to change"))}" class="stateForm name pointer" value="${escapeHtml(localizeFormName(s.formName))}" readonly data-col="form" />
       <div data-col="capital">
         <span data-tip="${sentences(t("State capital"), t("Click to zoom"))}" class="icon-star-empty pointer"></span>
         <div data-tip="${t("Capital name")}" class="stateCapital">${escapeHtml(capital ?? "")}</div>
@@ -714,7 +727,8 @@ function getCultureOptions(culture: number): string {
   let options = "";
   pack.cultures.forEach(c => {
     if (!c.removed) {
-      options += `<option ${c.i === culture ? "selected" : ""} value="${c.i}">${c.name}</option>`;
+      const name = MapEntities.getName({ type: "culture", id: c.i });
+      options += `<option ${c.i === culture ? "selected" : ""} value="${c.i}">${escapeHtml(name)}</option>`;
     }
   });
   return options;
@@ -779,7 +793,10 @@ function editStateForm(state: number): void {
   const customForm = ensureEl<HTMLInputElement>("stateFormEditorCustom");
   const fullInput = ensureEl<HTMLInputElement>("stateFormEditorFull");
   ensureEl("stateFormEditor").dataset.state = String(state);
-  ensureEl("stateFormEditorName").textContent = s.name;
+  ensureEl("stateFormEditorName").textContent = currentEntityName({ type: "state", id: s.i }, s.name);
+  for (const option of selectForm.options) {
+    if (option.value) option.textContent = localizeFormName(option.value);
+  }
   applyOption(selectForm, s.formName || "");
   fullInput.value = s.fullName || "";
 
@@ -1029,7 +1046,7 @@ function toggleLegend(): void {
     pack.states
       .filter(s => s.i && !s.removed && s.cells)
       .sort((a, b) => (b.area ?? 0) - (a.area ?? 0))
-      .map((s): LegendItem => [s.i, s.color ?? "", s.name]);
+      .map((s): LegendItem => [s.i, s.color ?? "", currentEntityName({ type: "state", id: s.i }, s.name)]);
   LegendBoxes.toggle("States", getItems, t("No states to show"));
 }
 
@@ -1494,7 +1511,8 @@ function downloadStatesCsv(): void {
     const neighbors = (s.neighbors || []).filter(n => n && !pack.states[n]?.removed);
     return [
       s.i,
-      s.name,
+      currentEntityName({ type: "state", id: s.i }, s.name),
+      ...(s.i ? localizedNameCsv({ type: "state", id: s.i }) : ["", ""]),
       s.i && s.meaning ? Meanings.write(s.meaning) : "",
       s.i ? s.fullName || "" : "",
       s.i ? s.formName || "" : "",
@@ -1627,5 +1645,9 @@ function updateLockStatus(stateId: number, classList: DOMTokenList): void {
   classList.toggle("icon-lock-open");
   classList.toggle("icon-lock");
 }
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+  if (Dialog.isOpen(dialogId)) statesTable.refresh();
+});
 
 export const StatesEditor = { open, showChart: showStatesChart, refresh: refreshStatesEditor };

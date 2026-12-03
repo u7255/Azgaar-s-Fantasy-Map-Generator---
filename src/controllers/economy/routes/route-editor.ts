@@ -7,11 +7,13 @@ import { redrawRoute as redrawRouteShape, setEditedRoute } from "@/renderers/dra
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
+import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 let selectedRoute: Selection<SVGElement, unknown, HTMLElement, unknown>;
 
@@ -126,7 +128,7 @@ function getRoute(): Route {
 
 function updateRouteData(route: Route): void {
   route.name = route.name || Routes.generateName(route) || UNNAMED_ROUTE;
-  ensureEl("routeName").textContent = route.name;
+  ensureEl("routeName").textContent = currentEntityName({ type: "route", id: route.i }, route.name);
   ensureEl<HTMLInputElement>("routeTags").value = Tags.format(route.tags);
 
   const routeGroup = ensureEl<HTMLSelectElement>("routeGroup");
@@ -265,7 +267,7 @@ function openJoinRoutesDialog(): void {
       r.name = r.name || Routes.generateName(r) || UNNAMED_ROUTE;
       r.length = r.length || Routes.getLength(r.i);
       const length = `${rn(r.length * options.map.units.distance.scale)} ${options.map.units.distance.unit}`;
-      return `<option value="${r.i}">${r.name} (${length})</option>`;
+      return `<option value="${r.i}">${escapeHtml(currentEntityName({ type: "route", id: r.i }, r.name))} (${length})</option>`;
     });
     const text = Dialog.message({
       message: /* html */ `<div>${t("Route to join with")}:
@@ -331,7 +333,7 @@ function editName(): void {
     proper: () => Routes.generateName(route) || UNNAMED_ROUTE,
     onApply: ({ name }) => {
       Routes.rename(route.i, name);
-      ensureEl("routeName").textContent = name;
+      ensureEl("routeName").textContent = currentEntityName({ type: "route", id: route.i }, name);
       Layers.draw("labels");
     }
   });
@@ -416,5 +418,11 @@ function closeRouteEditor(): void {
   Dialog.destroy("routeEditor");
   selectedRoute = null!;
 }
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+  if (!findEl("routeEditor")) return;
+  const route = getRoute();
+  ensureEl("routeName").textContent = currentEntityName({ type: "route", id: route.i }, route.name);
+});
 
 export const RouteEditor = { open };

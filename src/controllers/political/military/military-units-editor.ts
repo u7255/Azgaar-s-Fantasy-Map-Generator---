@@ -191,7 +191,10 @@ function getUnitLine({ id, unit }: UnitRow, tips: ReturnType<typeof getTips>): s
   const number = (key: NumberField, attributes: string): string =>
     `<div data-col="${key}"><input data-field="${key}" data-tip="${getValueTip(tips, key, unit[key])}" type="number" ${attributes} value="${unit[key]}" /></div>`;
   const limit = (key: Limit): string => {
-    const title = unit[key]?.length ? escapeHtml(limitationTip(unit[key], pack[key] as LimitationItem[])) : "";
+    const entityType = key.slice(0, -1) as "biome" | "state" | "culture" | "religion";
+    const title = unit[key]?.length
+      ? escapeHtml(limitationTip(unit[key], pack[key] as LimitationItem[], entityType))
+      : "";
     return `<div data-col="${key}" data-tip="${tips[key]}" title="${title}" class="pointer">${getLimitText(unit[key], key)}</div>`;
   };
   const types = TYPES.map(type => `<option ${unit.type === type ? "selected" : ""} value="${type}">${type}</option>`);
@@ -259,6 +262,7 @@ function onCellClick(event: Event): void {
       title: t("Unit goods"),
       heading: t("Goods that equip the unit"),
       items: options.map.goods,
+      entityType: "good",
       allowed: row.unit.goods ?? [],
       exact: true,
       badge: item => getGoodBadge(item as Good),
@@ -274,6 +278,7 @@ function onCellClick(event: Event): void {
       title: t("Limit unit"),
       heading: t("Limit unit by {{type}}", { type }),
       items,
+      entityType: type.slice(0, -1) as "biome" | "state" | "culture" | "religion",
       allowed: row.unit[type] ?? [],
       badge:
         type === "states"
@@ -393,7 +398,7 @@ const getGoodsBadges = (goods?: number[]): string => {
 };
 
 const getGoodsTitle = (goods?: number[]): string =>
-  goods?.length ? limitationTip(goods, options.map.goods) : t("none");
+  goods?.length ? limitationTip(goods, options.map.goods, "good") : t("none");
 
 const showPower = (unit: Parameters<typeof getUnitPower>[0]): string => {
   const power = getUnitPower(unit);

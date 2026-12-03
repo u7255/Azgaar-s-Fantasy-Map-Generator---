@@ -4,6 +4,7 @@ import type { Label } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { AUTO_BURG_LIMIT } from "@/model/options/options-schema";
 import { NON_NAVIGABLE_LAKE_SUBTYPES } from "@/model/physical/features-generator";
 import type { River } from "@/model/physical/river-generator";
@@ -64,6 +65,7 @@ export interface Burg {
   adjustments?: { name: string; value: number }[]; // income a day besides trade; negative for debts or upkeep. The user's, kept on regeneration
   pollTaxPaid?: number; // poll tax paid to its state in the last economy run
   label?: Label;
+  localizedNames?: LocalizedNames;
   note?: string;
   tags?: string[];
 }
@@ -976,6 +978,12 @@ class BurgModule {
     burg.name = requireName(name);
     burg.meaning = meaning;
     if (burg.label?.text !== undefined) burg.label.text = burg.name;
+    refreshEntityLocalizedNames(burg, { name: burg.name });
+    for (const market of pack.markets ?? []) {
+      if (market.centerBurgId === burgId && !market.name) {
+        refreshEntityLocalizedNames(market, { name: burg.name });
+      }
+    }
   }
 
   /** Give a burg a new meaning that fits its place and the name its culture's base, or the base given, renders it to */

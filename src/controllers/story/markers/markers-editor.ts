@@ -7,6 +7,7 @@ import { Tags } from "@/model/tags";
 import { drawMarkers, setEditedMarker } from "@/renderers/draw-markers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteButton, refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { sourceEntityName } from "@/ui/entity-name";
 import { stopMapPlacement } from "@/ui/map/map-placement";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { sentences, t } from "@/utils/i18n";
@@ -185,7 +186,7 @@ function updateInputs(): void {
   const marker = selectedMarker;
   updateIconPaint();
 
-  ensureEl<HTMLInputElement>("markerName").value = marker.name || "";
+  ensureEl<HTMLInputElement>("markerName").value = sourceEntityName({ type: "marker", id: marker.i });
   ensureEl<HTMLInputElement>("markerType").value = marker.type || "";
   ensureEl<HTMLInputElement>("markerTags").value = Tags.format(marker.tags);
   ensureEl<HTMLInputElement>("markerIconSize").value = String(marker.px || 12);

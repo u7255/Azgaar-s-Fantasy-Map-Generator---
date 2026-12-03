@@ -1,5 +1,6 @@
 import { color, easeSinInOut, select, transition } from "d3";
 import { Icons } from "@/model/icons";
+import { MapEntities } from "@/model/map-entities";
 import type { Regiment } from "@/model/political/military-generator";
 import { Military } from "@/model/political/military-generator";
 import { regimentScale, viewport } from "@/renderers/viewport/viewport";
@@ -145,7 +146,7 @@ export const drawRegiment = (reg: Regiment, stateId: number): void => {
   const g = army
     .append("g")
     .attr("id", `regiment${stateId}-${reg.i}`)
-    .attr("data-name", reg.name)
+    .attr("data-name", MapEntities.getName({ type: "regiment", id: stateId, sub: reg.i }) || reg.name)
     .attr("data-state", stateId)
     .attr("data-id", reg.i)
     .attr("transform", `rotate(${reg.angle || 0})`)
@@ -174,7 +175,7 @@ export const drawRegiment = (reg: Regiment, stateId: number): void => {
       .attr("y", rn(reg.y + size * 2.3, 2))
       .attr("font-size", `${rn(size * 1.6, 2)}px`)
       .attr("text-rendering", "optimizeSpeed")
-      .text(reg.name);
+      .text(MapEntities.getName({ type: "regiment", id: stateId, sub: reg.i }) || reg.name);
   }
 };
 

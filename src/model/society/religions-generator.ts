@@ -2,6 +2,7 @@ import { quadtree } from "d3";
 import { Goods } from "@/model/economy/goods-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { getMixedColor, getRandomColor, requireColor } from "@/utils/color-utils";
 import { FlatQueue } from "@/utils/flat-queue";
 import { isWater } from "@/utils/height-utils";
@@ -15,6 +16,7 @@ import { Population } from "./population-generator";
 
 export interface Religion extends NamedReligion {
   i: number;
+  localizedNames?: LocalizedNames;
   code?: string;
   origins?: number[] | null;
   lock?: boolean;
@@ -1284,6 +1286,7 @@ class ReligionsModule {
       religion.name,
       pack.religions.flatMap(other => (other !== religion && other.code ? [other.code] : []))
     );
+    refreshEntityLocalizedNames(religion, { name: religion.name });
   }
 
   /** Set a religion's color */

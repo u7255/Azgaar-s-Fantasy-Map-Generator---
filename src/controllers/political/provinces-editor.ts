@@ -11,6 +11,8 @@ import {
 import { Controllers } from "@/controllers";
 import { Accounts } from "@/model/economy/accounts";
 import { Corruption } from "@/model/economy/corruption";
+import { localizeFormName } from "@/model/localization/entity-name-forms";
+import { MapEntities } from "@/model/map-entities";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Province } from "@/model/political/provinces-generator";
 import { Provinces } from "@/model/political/provinces-generator";
@@ -48,6 +50,13 @@ import {
   renderProsperityPercent
 } from "@/ui/economy-view";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
+import {
+  currentEntityName,
+  LOCALIZATION_CHANGED_EVENT,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderEntityNameCell
+} from "@/ui/entity-name";
 import { createAnnexMode } from "@/ui/map/annex-mode";
 import { highlightElement, highlightOutline } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
@@ -59,7 +68,7 @@ import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
 import { applyOption, ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
-import { errorText } from "@/utils/string-utils";
+import { errorText, escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "provincesEditor" as const;
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
@@ -69,6 +78,8 @@ let development: (number | undefined)[] = []; // the people's average by provinc
 const CSV_COLUMNS = [
   "Id",
   "Province",
+  "Chinese Name",
+  "Source Name",
   "Meaning",
   "Full Name",
   "Form",
@@ -122,23 +133,25 @@ const columns: EditorColumn<Province>[] = [
     label: t("Province"),
     width: "7em",
     permanent: true,
-    sortBy: province => province.name || "",
+    sortBy: province => currentEntityName({ type: "province", id: province.i }, province.name),
     sortType: "alpha"
   },
+  localizedNameColumn<Province>({ getRef: province => ({ type: "province", id: province.i }) }),
   { key: "emblem", width: "1.4em" },
   {
     key: "form",
     label: t("Form"),
     width: "7em",
     mobileHidden: true,
-    sortBy: province => province.formName || "",
+    sortBy: province => localizeFormName(province.formName),
     sortType: "alpha"
   },
   {
     key: "capital",
     label: t("Capital"),
     width: "7em",
-    sortBy: province => (province.burg ? pack.burgs[province.burg]?.name || "" : ""),
+    sortBy: province =>
+      province.burg ? currentEntityName({ type: "burg", id: province.burg }, pack.burgs[province.burg]?.name) : "",
     sortType: "alpha"
   },
   {
@@ -146,7 +159,7 @@ const columns: EditorColumn<Province>[] = [
     label: t("State"),
     width: "7em",
     permanent: true,
-    sortBy: province => pack.states[province.state]?.name || "",
+    sortBy: province => currentEntityName({ type: "state", id: province.state }, pack.states[province.state]?.name),
     sortType: "alpha"
   },
   {
@@ -435,9 +448,17 @@ function updateFilter(): void {
   }
   stateFilter.options.length = 0; // remove all options
   stateFilter.options.add(new Option(t("All"), "-1", false, filterState.stateId === -1));
-  const statesSorted = pack.states.filter(s => s.i && !s.removed).sort((a, b) => (a.name > b.name ? 1 : -1));
+  const statesSorted = pack.states
+    .filter(s => s.i && !s.removed)
+    .sort((a, b) =>
+      currentEntityName({ type: "state", id: a.i }, a.name).localeCompare(
+        currentEntityName({ type: "state", id: b.i }, b.name)
+      )
+    );
   statesSorted.forEach(s => {
-    stateFilter.options.add(new Option(s.name, String(s.i), false, s.i === filterState.stateId));
+    stateFilter.options.add(
+      new Option(currentEntityName({ type: "state", id: s.i }, s.name), String(s.i), false, s.i === filterState.stateId)
+    );
   });
   dialogState.set(dialogId, "filters", filterState);
 }
@@ -451,8 +472,15 @@ function getProvincesData(): Province[] {
   if (searchText) {
     filtered = filtered.filter(p => {
       const capital = p.burg ? pack.burgs[p.burg]?.name : "";
-      const state = pack.states[p.state]?.name;
-      return Tags.matches(searchText, p.name, p.tags, [p.formName, capital, state]);
+      const state = currentEntityName({ type: "state", id: p.state }, pack.states[p.state]?.name);
+      return Tags.matches(searchText, currentEntityName({ type: "province", id: p.i }, p.name), p.tags, [
+        p.name,
+        p.fullName,
+        p.formName,
+        localizeFormName(p.formName),
+        capital,
+        state
+      ]);
     });
   }
   return sortDataByColumns(dialogId, filtered, columns);
@@ -481,15 +509,15 @@ function renderProvincesPage(view: TableView<Province>): void {
         `${t("Rural population")}: ${si(rural)}`,
         `${t("Urban population")}: ${si(urban)}`
       );
-      const stateName = pack.states[p.state].name;
+      const stateName = currentEntityName({ type: "state", id: p.state }, pack.states[p.state].name);
       const separable = p.burg && p.burg !== pack.states[p.state].capital;
       const focused = select<SVGElement, unknown>("#deftemp").select(`#fog #focusProvince${p.i}`).size();
       EmblemRenderer.trigger(`provinceCOA${p.i}`, p.coa);
       return /* html */ `<div class="states" data-id=${p.i}>
       <fill-box data-col="color" fill="${p.color}"></fill-box>
-      <input data-col="name" data-tip="${sentences(t("Name"), t("Click to change"))}" class="name pointer" value="${p.name}" readonly />
+      ${renderEntityNameCell({ type: "province", id: p.i }, p.name)}
       <svg data-col="emblem" data-tip="${t("Edit Emblem")}" class="coaIcon pointer" viewBox="0 0 200 200"><use href="#provinceCOA${p.i}"></use></svg>
-      <input data-col="form" data-tip="${sentences(t("Form name"), t("Click to change"))}" class="name pointer" value="${p.formName}" readonly />
+      <input data-col="form" data-tip="${sentences(t("Form name"), t("Click to change"))}" class="name pointer" value="${escapeHtml(localizeFormName(p.formName))}" readonly />
       <div data-col="capital">
         <span data-tip="${sentences(t("Province capital"), t("Click to zoom"))}" class="icon-star-empty pointer ${p.burg ? "" : "placeholder"}"></span>
         <select data-tip="${sentences(t("Province capital"), t("Click to select from burgs within the state"), t("No capital means the province is governed from the state capital"))}" class="cultureBase ${p.burgs!.length ? "" : "placeholder"}">${p.burgs!.length ? getCapitalOptions(p.burgs!, p.burg) : ""}</select>
@@ -570,7 +598,8 @@ function provinceChangeTags(this: HTMLInputElement): void {
 function getCapitalOptions(burgs: number[], capital: number): string {
   let options = "";
   burgs.forEach(b => {
-    options += `<option ${b === capital ? "selected" : ""} value="${b}">${pack.burgs[b].name}</option>`;
+    const name = MapEntities.getName({ type: "burg", id: b });
+    options += `<option ${b === capital ? "selected" : ""} value="${b}">${escapeHtml(name)}</option>`;
   });
   return options;
 }
@@ -768,13 +797,17 @@ function editProvinceForm(province: number): void {
   renderFormEditor();
   const p = pack.provinces[province];
   ensureEl("provinceFormEditor").dataset.province = String(province);
-  ensureEl("provinceFormEditorName").textContent = p.name;
+  ensureEl("provinceFormEditorName").textContent = currentEntityName({ type: "province", id: p.i }, p.name);
   ensureEl("provinceFormEditorNameEdit").addEventListener("click", () => {
     applyFormChange(p); // the name's dialog shows the full name as it is stored
     Dialog.close("provinceFormEditor");
     editProvinceName(province);
   });
-  applyOption(ensureEl("provinceFormEditorSelect"), p.formName);
+  const formSelect = ensureEl<HTMLSelectElement>("provinceFormEditorSelect");
+  for (const option of formSelect.options) {
+    if (option.value) option.textContent = localizeFormName(option.value);
+  }
+  applyOption(formSelect, p.formName);
   ensureEl<HTMLInputElement>("provinceFormEditorFull").value = p.fullName;
 
   Dialog.open("provinceFormEditor", {
@@ -1139,7 +1172,7 @@ function openPaintEditor(): void {
     onClose: open,
     items: getProvincesData().map(province => ({
       id: province.i,
-      name: province.name,
+      name: currentEntityName({ type: "province", id: province.i }, province.name),
       color: province.color || "#ffffff"
     })),
     getValue: cell => pack.cells.province[cell],
@@ -1241,7 +1274,8 @@ function downloadProvincesData(): void {
   const headers = [...CSV_COLUMNS, ...PROVINCE_FIGURES].map(column => (column === "Area" ? `Area ${unit}` : column));
   const rows = getProvincesData().map(province => [
     province.i,
-    province.name,
+    currentEntityName({ type: "province", id: province.i }, province.name),
+    ...localizedNameCsv({ type: "province", id: province.i }),
     province.meaning ? Meanings.write(province.meaning) : "",
     province.fullName,
     province.formName,
@@ -1505,5 +1539,12 @@ async function uploadProvincesCsv(text: string): Promise<void> {
   Layers.draw("states", "provinces", "borders", "burgIcons", "labels", "emblems", "population");
   refreshProvincesEditor();
 }
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+  if (Dialog.isOpen(dialogId)) {
+    updateFilter();
+    provincesTable.refresh();
+  }
+});
 
 export const ProvincesEditor = { open, showChart };

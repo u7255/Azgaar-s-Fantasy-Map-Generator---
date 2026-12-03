@@ -49,6 +49,7 @@ export const Controllers = createRegistry(
     LabelsOverview: () => import("@/controllers/annotations/labels/labels-overview").then(m => m.LabelsOverview),
     LakesEditor: () => import("@/controllers/physical/lakes-editor").then(m => m.LakesEditor),
     LoreEditor: () => import("@/controllers/story/lore-editor").then(m => m.LoreEditor),
+    LocalizationPanel: () => import("@/controllers/localization-panel").then(m => m.LocalizationPanel),
     MarkersEditor: () => import("@/controllers/story/markers/markers-editor").then(m => m.MarkersEditor),
     MarkersSettings: () => import("@/controllers/story/markers/markers-settings").then(m => m.MarkersSettings),
     MarkerCreator: () => import("@/controllers/story/markers/marker-creator").then(m => m.MarkerCreator),

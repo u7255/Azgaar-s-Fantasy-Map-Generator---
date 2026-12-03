@@ -9,6 +9,7 @@ import { DEFAULT_TRADE_ANIMATION } from "@/data/trade-animation-options";
 import { DEFAULT_THREE_D } from "@/data/view-3d-options";
 import { Labels } from "@/model/annotations/labels-generator";
 import { DEFAULT_JITTER } from "@/model/graph/lattice";
+import { DEFAULT_CHINESE_NAME_STYLE_ID } from "@/model/localization/chinese-name-styles";
 import { adoptLegacyOptions } from "@/model/options/options-legacy";
 import {
   AUTO_BURG_LIMIT,
@@ -26,6 +27,7 @@ import { getDefaultMilitaryUnits } from "@/model/political/military-units";
 import { Development } from "@/model/society/development-generator";
 import { Transports } from "@/model/story/journeys/transports-generator";
 import { LocalDB } from "@/services/local-db";
+import { DEFAULT_UI_VARIANT } from "@/ui/ui-variants";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 import { notify } from "@/utils/notices";
@@ -90,6 +92,7 @@ class OptionsModel {
         style: { preset: "default" },
         burgs: { groups: Burgs.getDefaultGroups() },
         labels: { groups: Labels.getDefaultGroups() },
+        localization: { displayMode: "zh", mapFont: "song-ke", nameStyle: "western-medieval" },
         military: { units: getDefaultMilitaryUnits() },
         transports: Transports.getDefaults(),
         eras: Development.getDefaultEras(),
@@ -125,6 +128,7 @@ class OptionsModel {
         viewport: null,
         autosave: { interval: 15, remind: true },
         ui: {
+          variant: DEFAULT_UI_VARIANT,
           size: null,
           tooltipSize: 14,
           themeColor: DEFAULT_THEME_COLOR,
@@ -387,6 +391,7 @@ class OptionsModel {
   private repairSets(): void {
     const { map } = options;
     const defaults = this.getDefaultOptions().map;
+    if (!map.localization.nameStyle) map.localization.nameStyle = DEFAULT_CHINESE_NAME_STYLE_ID;
     if (!map.burgs.groups.length) map.burgs.groups = defaults.burgs.groups;
     if (!map.labels.groups.length) map.labels.groups = defaults.labels.groups;
     if (!map.military.units.length) map.military.units = defaults.military.units;

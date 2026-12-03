@@ -4,6 +4,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { LoopSubdivision } from "three-subdivide";
 import { Grid } from "@/model/graph/grid-generator";
+import { resolveEntityDisplayName } from "@/model/localization/entity-display-name";
+import { getConfiguredMapFontFamily } from "@/model/localization/map-fonts";
 import { Options } from "@/model/options/options-model";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { State } from "@/model/political/states-generator";
@@ -412,6 +414,11 @@ async function createTextLabel({ text, font, size, color, quality, letterSpacing
   const lines = text.split("|");
   const fontSize = size * quality;
   const lineHeight = fontSize * 1.25;
+  try {
+    await document.fonts.load(`${fontSize}px ${font}`, text);
+  } catch (error) {
+    log.warn("Cannot load the map label font for 3D rendering", error);
+  }
   const setFont = () => {
     context2d.font = `${fontSize}px ${font}`;
     context2d.letterSpacing = `${letterSpacing * quality}px`;
@@ -469,7 +476,7 @@ async function createLabels() {
     const letterSpacing = Number(burg?.label?.letterSpacing ?? groupStyle.attrs["letter-spacing"]) || 0;
 
     return {
-      font: groupStyle.attrs["font-family"],
+      font: getConfiguredMapFontFamily(groupStyle.attrs["font-family"]),
       size,
       color: groupStyle.attrs.fill || "#000",
       letterSpacing,
@@ -486,8 +493,13 @@ async function createLabels() {
     const letterSpacing = Number(state?.label?.letterSpacing ?? groupStyle.attrs["letter-spacing"]) || 0;
 
     return {
-      text: state.label?.text || state.name,
-      font: groupStyle.attrs["font-family"],
+      text: resolveEntityDisplayName(state, {
+        name: state.name,
+        fullName: state.fullName,
+        labelText: state.label?.text,
+        fallbackText: state.label?.text || state.fullName || state.name
+      }).text,
+      font: getConfiguredMapFontFamily(groupStyle.attrs["font-family"]),
       size,
       color: groupStyle.attrs.fill || "#000",
       letterSpacing,
@@ -532,7 +544,12 @@ async function createLabels() {
     const [x, y, z] = get3dCoords(burg.x, burg.y);
 
     if (Layers.isOn("labels") && !burg.label?.hidden) {
-      const burgSprite = await createTextLabel({ text: burg.label?.text ?? burg.name ?? "", ...burgOptions });
+      const text = resolveEntityDisplayName(burg, {
+        name: burg.name,
+        labelText: burg.label?.text,
+        fallbackText: burg.label?.text || burg.name
+      }).text;
+      const burgSprite = await createTextLabel({ text, ...burgOptions });
 
       burgSprite.position.set(x, y + burgOptions.elevation, z);
       burgSprite.size = burgOptions.size;

@@ -109,11 +109,11 @@ function renderDialog(): void {
 
     if (el.getAttribute("name") === "biomes") {
       const biomes = pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }));
-      return selectLimitation(el, biomes);
+      return selectLimitation(el, biomes, "biome");
     }
-    if (el.getAttribute("name") === "states") return selectLimitation(el, pack.states);
-    if (el.getAttribute("name") === "cultures") return selectLimitation(el, pack.cultures);
-    if (el.getAttribute("name") === "religions") return selectLimitation(el, pack.religions);
+    if (el.getAttribute("name") === "states") return selectLimitation(el, pack.states, "state");
+    if (el.getAttribute("name") === "cultures") return selectLimitation(el, pack.cultures, "culture");
+    if (el.getAttribute("name") === "religions") return selectLimitation(el, pack.religions, "religion");
     if (el.getAttribute("name") === "features") return selectFeaturesLimitation(el);
     if (el.getAttribute("name") === "up") {
       const prev = row.previousElementSibling;
@@ -186,12 +186,17 @@ function createRow(group: BurgGroup): string {
     </tr>`;
 }
 
-function selectLimitation(el: HTMLElement, items: LimitationItem[]): void {
+function selectLimitation(
+  el: HTMLElement,
+  items: LimitationItem[],
+  entityType: "biome" | "state" | "culture" | "religion"
+): void {
   const input = el.previousElementSibling as HTMLInputElement;
   pickLimitation({
     title: t("Limit group"),
     heading: t("Limit group by {{feature}}", { feature: el.getAttribute("name") }),
     items,
+    entityType,
     allowed: input.value ? input.value.split(",").map(Number) : [],
     onApply: allowed => {
       input.value = allowed.join(",");

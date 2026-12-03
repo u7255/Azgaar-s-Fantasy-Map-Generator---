@@ -9,6 +9,7 @@ const FIT_MARGIN = 1.7; // the length estimate is typeface-blind: a wide face ru
 export function createLabelElements(label: LabelData, document: Document) {
   const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
   text.id = label.id;
+  text.dataset.labelManaged = "true";
   text.dataset.labelType = label.type;
   text.dataset.id = String(label.entityId);
   if (label.dx || label.dy) text.setAttribute("transform", `translate(${label.dx || 0}, ${label.dy || 0})`);

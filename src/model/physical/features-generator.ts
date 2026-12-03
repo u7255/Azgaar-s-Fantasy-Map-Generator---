@@ -1,5 +1,6 @@
 import Alea from "alea";
 import { polygonArea } from "d3";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import type { Meaning, Named } from "@/types/names";
 import { TYPED_ARRAY_MAX } from "@/utils/array-utils";
@@ -32,6 +33,7 @@ export interface Feature {
   flux: number;
   evaporation: number;
   name: string;
+  localizedNames?: LocalizedNames;
   meaning?: Meaning; // what a feature's name says, kept apart from the name itself
 
   // River related
@@ -331,6 +333,8 @@ class FeatureModule {
   rename(featureId: number, name: string): void {
     this.living(featureId); // before its culture is read
     this.setName(featureId, { name, meaning: Toponyms.properOf({ type: "feature", id: featureId }, name) });
+    const feature = this.living(featureId);
+    refreshEntityLocalizedNames(feature, { name: feature.name });
   }
 
   /** Rename a feature and set what the name says: with no meaning it is a proper name, whatever the old one said */

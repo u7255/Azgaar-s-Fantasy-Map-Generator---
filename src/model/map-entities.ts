@@ -1,6 +1,15 @@
 import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
+import {
+  clearEntityChineseOverride,
+  type EntityNameParts,
+  type EntityNameState,
+  resolveEntityDisplayName,
+  resolveEntityNameState,
+  setEntityChineseOverride
+} from "@/model/localization/entity-display-name";
+import type { LocalizedNameSourceFields, LocalizedNames } from "@/model/localization/localized-names";
 import type { Burg } from "@/model/political/burgs-generator";
 import type { Regiment } from "@/model/political/military-generator";
 import { NameBases } from "@/model/society/names/name-bases";
@@ -49,6 +58,10 @@ export interface EntityRef {
 interface MapEntity {
   i: number;
   name?: string;
+  fullName?: string;
+  type?: string;
+  label?: { text?: string };
+  localizedNames?: LocalizedNames;
   removed?: boolean;
   note?: string;
   tags?: string[];
@@ -140,7 +153,11 @@ class EntityLookup {
         indexed: true,
         references: { culture: "culture", capital: "burg", provinces: "province" }
       },
-      name: id => this.byId(pack.states, id)?.fullName || this.byId(pack.states, id)?.name || "",
+      name: id => {
+        const state = this.byId(pack.states, id);
+        if (!state) return "";
+        return resolveEntityDisplayName(state, this.getSourceFields({ type: "state", id })).text;
+      },
       refs: () => this.refsOf("state", pack.states, true),
       element: id => `stateLabel${id}`,
       highlight: id => `#state${id}`,
@@ -151,7 +168,7 @@ class EntityLookup {
       cells: () => pack.cells.state,
       context: ref => {
         const capital = this.byId(pack.states, ref.id)?.capital;
-        const name = this.byId(pack.burgs, capital)?.name;
+        const name = this.byId(pack.burgs, capital) ? this.getName({ type: "burg", id: capital! }) : "";
         return name ? `Capital: ${name}` : "";
       }
     },
@@ -162,7 +179,11 @@ class EntityLookup {
       scale: 4,
       layers: ["provinces"],
       collection: { field: "provinces", indexed: true, references: { state: "state", burg: "burg" } },
-      name: id => this.byId(pack.provinces, id)?.fullName || this.byId(pack.provinces, id)?.name || "",
+      name: id => {
+        const province = this.byId(pack.provinces, id);
+        if (!province) return "";
+        return resolveEntityDisplayName(province, this.getSourceFields({ type: "province", id })).text;
+      },
       refs: () => this.refsOf("province", pack.provinces, true),
       element: id => `provinceLabel${id}`,
       highlight: id => `#province${id}`,
@@ -184,7 +205,11 @@ class EntityLookup {
         indexed: true,
         references: { culture: "culture", state: "state", port: "feature" }
       },
-      name: id => this.byId(pack.burgs, id)?.name || "",
+      name: id => {
+        const burg = this.byId(pack.burgs, id);
+        if (!burg) return "";
+        return resolveEntityDisplayName(burg, this.getSourceFields({ type: "burg", id })).text;
+      },
       refs: () => this.refsOf("burg", pack.burgs, true),
       element: id => `burg${id}`,
       isAt: (ref, cell) => pack.cells.burg[cell] === ref.id,
@@ -202,7 +227,11 @@ class EntityLookup {
       layers: ["markers"],
       previewNote: true,
       collection: { field: "markers", indexed: false },
-      name: id => this.byId(pack.markers, id)?.name || "",
+      name: id => {
+        const marker = this.byId(pack.markers, id);
+        if (!marker) return "";
+        return resolveEntityDisplayName(marker, this.getSourceFields({ type: "marker", id })).text;
+      },
       refs: () => this.refsOf("marker", pack.markers),
       element: id => `marker${id}`,
       isAt: (ref, cell) => this.byId(pack.markers, ref.id)?.cell === cell,
@@ -220,7 +249,8 @@ class EntityLookup {
       collection: { field: "rivers", indexed: false, references: { parent: "river", basin: "river" } },
       name: id => {
         const river = this.byId(pack.rivers, id);
-        return river ? `${river.name} ${river.type}` : "";
+        if (!river) return "";
+        return resolveEntityDisplayName(river, this.getSourceFields({ type: "river", id })).text;
       },
       refs: () => this.refsOf("river", pack.rivers, true),
       element: id => `river${id}`,
@@ -231,7 +261,9 @@ class EntityLookup {
       context: ref => {
         const river = this.byId(pack.rivers, ref.id);
         const basin = this.byId(pack.rivers, river?.basin);
-        return basin?.name ? `${basin.name} basin` : "";
+        if (!basin?.name) return "";
+        const localized = this.getNameParts({ type: "river", id: basin.i }).chinese;
+        return `${localized || basin.name} basin`;
       }
     },
     route: {
@@ -241,7 +273,11 @@ class EntityLookup {
       scale: 4,
       layers: ["routes"],
       collection: { field: "routes", indexed: false },
-      name: id => this.byId(pack.routes, id)?.name || "",
+      name: id => {
+        const route = this.byId(pack.routes, id);
+        if (!route) return "";
+        return resolveEntityDisplayName(route, this.getSourceFields({ type: "route", id })).text;
+      },
       refs: () => this.refsOf("route", pack.routes),
       element: id => `route${id}`,
       isAt: (ref, cell) => Object.values(pack.cells.routes?.[cell] || {}).includes(ref.id),
@@ -256,7 +292,7 @@ class EntityLookup {
         const endpoints = [route?.points[0], route?.points.at(-1)]
           .map(point => {
             const burg = point && pack.cells.burg?.[point[2]];
-            return burg ? this.byId(pack.burgs, burg)?.name : undefined;
+            return burg ? this.getName({ type: "burg", id: burg }) : undefined;
           })
           .filter(Boolean);
         return [route?.group, [...new Set(endpoints)].join(" – ")].filter(Boolean).join(" · ");
@@ -274,7 +310,8 @@ class EntityLookup {
       collection: { field: "features", indexed: true },
       name: id => {
         const feature = this.byId(pack.features, id);
-        return feature ? feature.name || `${feature.subtype || feature.type} ${id}` : "";
+        if (!feature) return "";
+        return resolveEntityDisplayName(feature, this.getSourceFields({ type: "feature", id })).text;
       },
       refs: () => this.refsOf("feature", pack.features, true),
       element: id => `feature_${id}`,
@@ -291,7 +328,11 @@ class EntityLookup {
       scale: 3,
       layers: ["zones"],
       collection: { field: "zones", indexed: false },
-      name: id => this.byId(pack.zones, id)?.name || "",
+      name: id => {
+        const zone = this.byId(pack.zones, id);
+        if (!zone) return "";
+        return resolveEntityDisplayName(zone, this.getSourceFields({ type: "zone", id })).text;
+      },
       refs: () => this.refsOf("zone", pack.zones),
       element: id => `zone${id}`,
       isAt: (ref, cell) => Boolean(this.byId(pack.zones, ref.id)?.cells?.includes(cell)),
@@ -309,10 +350,12 @@ class EntityLookup {
       entity: (id, sub) => this.journey(id, sub),
       name: (id, sub) => {
         const journey = this.byId(pack.journeys, id);
-        if (sub === undefined) return journey?.name || "";
+        if (!journey) return "";
+        const journeyName = resolveEntityDisplayName(journey, this.getSourceFields({ type: "journey", id })).text;
+        if (sub === undefined) return journeyName;
         const segment = journey?.segments?.find(s => s.i === sub);
-        if (!segment) return journey?.name || "";
-        return journey?.name ? `${journey.name} — ${segment.name || `${t("Segment")} ${sub + 1}`}` : segment.name || "";
+        if (!segment) return journeyName;
+        return journeyName ? `${journeyName} — ${segment.name || `${t("Segment")} ${sub + 1}`}` : segment.name || "";
       },
       refs: () => this.refsOf("journey", pack.journeys), // the first journey is 0
       element: (id, sub) => (sub !== undefined ? `segment${id}_${sub}` : `journey${id}`),
@@ -373,10 +416,7 @@ class EntityLookup {
       scale: 6,
       layers: ["markets"],
       collection: { field: "markets", indexed: false, references: { centerBurgId: "burg" } },
-      name: id =>
-        this.byId(pack.markets, id)?.name ||
-        this.byId(pack.burgs, this.byId(pack.markets, id)?.centerBurgId ?? -1)?.name ||
-        "",
+      name: id => this.marketName(id),
       refs: () => this.refsOf("market", pack.markets, true),
       element: id => `market${id}`,
       isAt: (ref, cell) => pack.cells.market?.[cell] === ref.id,
@@ -396,7 +436,11 @@ class EntityLookup {
       scale: 8,
       layers: ["military"],
       entity: (id, sub) => this.regiment(id, sub),
-      name: (id, sub) => this.regiment(id, sub)?.name || "",
+      name: (id, sub) => {
+        const regiment = this.regiment(id, sub);
+        if (!regiment) return "";
+        return resolveEntityDisplayName(regiment, this.getSourceFields({ type: "regiment", id, sub })).text;
+      },
       refs: () =>
         (pack.states || []).flatMap(state =>
           state?.i && !state.removed
@@ -421,7 +465,11 @@ class EntityLookup {
       scale: 8,
       layers: ["labels"],
       collection: { field: "addedLabels", indexed: false },
-      name: id => this.byId(pack.addedLabels, id)?.label?.text || "",
+      name: id => {
+        const addedLabel = this.byId(pack.addedLabels, id);
+        if (!addedLabel) return "";
+        return resolveEntityDisplayName(addedLabel, this.getSourceFields({ type: "addedLabel", id })).text;
+      },
       refs: () => this.refsOf("addedLabel", pack.addedLabels, true),
       element: id => `addedLabel${id}`,
       position: id => {
@@ -437,7 +485,10 @@ class EntityLookup {
       scale: 2,
       layers: ["cultures"],
       collection: { field: "cultures", indexed: true, references: { origins: "culture" } },
-      name: id => this.byId(pack.cultures, id)?.name || "",
+      name: id => {
+        const culture = this.byId(pack.cultures, id);
+        return culture ? resolveEntityDisplayName(culture, this.getSourceFields({ type: "culture", id })).text : "";
+      },
       refs: () => this.refsOf("culture", pack.cultures, true),
       highlight: id => `#culture${id}`,
       cells: () => pack.cells.culture,
@@ -454,13 +505,18 @@ class EntityLookup {
         indexed: true,
         references: { culture: "culture", origins: "religion" }
       },
-      name: id => this.byId(pack.religions, id)?.name || "",
+      name: id => {
+        const religion = this.byId(pack.religions, id);
+        return religion ? resolveEntityDisplayName(religion, this.getSourceFields({ type: "religion", id })).text : "";
+      },
       refs: () => this.refsOf("religion", pack.religions, true),
       highlight: id => `#religion${id}`,
       cells: () => pack.cells.religion,
       context: ref => {
         const religion = this.byId(pack.religions, ref.id);
-        const culture = this.byId(pack.cultures, religion?.culture)?.name;
+        const culture = this.byId(pack.cultures, religion?.culture)
+          ? this.getName({ type: "culture", id: religion!.culture })
+          : "";
         return [religion?.type, culture].filter(Boolean).join(" · ");
       }
     },
@@ -471,7 +527,10 @@ class EntityLookup {
       scale: 2,
       layers: ["biomes"],
       collection: { field: "biomes", indexed: true },
-      name: id => this.byId(pack.biomes, id)?.name || "",
+      name: id => {
+        const biome = this.byId(pack.biomes, id);
+        return biome ? resolveEntityDisplayName(biome, this.getSourceFields({ type: "biome", id })).text : "";
+      },
       refs: () => this.refsOf("biome", pack.biomes),
       highlight: id => `#biome${id}`,
       cells: () => pack.cells.biome
@@ -483,7 +542,10 @@ class EntityLookup {
       scale: 6,
       layers: ["goods"],
       collection: { field: "goods", indexed: false },
-      name: id => this.byId(options.map.goods, id)?.name || "",
+      name: id => {
+        const good = this.byId(options.map.goods, id);
+        return good ? resolveEntityDisplayName(good, this.getSourceFields({ type: "good", id })).text : "";
+      },
       refs: () => this.refsOf("good", options.map.goods, true),
       isAt: (ref, cell) =>
         pack.cells.good?.[cell] === ref.id || this.produces(this.byId(pack.burgs, pack.cells.burg?.[cell]), ref.id),
@@ -505,7 +567,8 @@ class EntityLookup {
       name: id => `Cell ${id}`,
       refs: () => Array.from(pack.cells?.i ?? [], id => ({ type: "cell" as const, id })),
       position: id => this.cellPoint(id),
-      context: ref => this.byId(pack.biomes, pack.cells.biome?.[ref.id])?.name || ""
+      context: ref =>
+        pack.cells.biome?.[ref.id] !== undefined ? this.getName({ type: "biome", id: pack.cells.biome[ref.id] }) : ""
     },
     ice: {
       label: t("Ice"),
@@ -566,7 +629,7 @@ class EntityLookup {
         const deal = pack.deals?.[id];
         if (!deal) return "";
         const [, , goodId] = deal;
-        return `${this.byId(options.map.goods, goodId)?.name || "Goods"} deal`;
+        return `${this.getName({ type: "good", id: goodId }) || t("Goods")} deal`;
       },
       refs: () => (pack.deals ?? []).map((_, id) => ({ type: "deal" as const, id })),
       points: ref => {
@@ -657,6 +720,126 @@ class EntityLookup {
 
   getName(ref: EntityRef): string {
     return this.types[ref.type].name(ref.id, ref.sub);
+  }
+
+  /** The stable read boundary for display, Chinese and source names */
+  getNameState(ref: EntityRef): EntityNameState {
+    const entity = this.get(ref);
+    const source = this.getSourceFields(ref);
+    if (!entity) {
+      return {
+        display: "",
+        chinese: "",
+        original: "",
+        tier: "empty",
+        hasChinese: false,
+        sourceFields: source
+      };
+    }
+
+    const state = resolveEntityNameState(entity, source);
+    return { ...state, display: this.types[ref.type].name(ref.id, ref.sub) };
+  }
+
+  /** Write a Chinese override only; source renames stay with each entity owner's rename API */
+  setChineseOverride(ref: EntityRef, text: string): boolean {
+    const entity = this.get(ref);
+    return entity ? setEntityChineseOverride(entity, this.getSourceFields(ref), text) : false;
+  }
+
+  /** Remove only the user's Chinese override and fall back through the normal display priority */
+  clearChineseOverride(ref: EntityRef): boolean {
+    const entity = this.get(ref);
+    return entity ? clearEntityChineseOverride(entity) : false;
+  }
+
+  /** Canonical editable source fields behind an entity's display name */
+  getSourceFields(ref: EntityRef): LocalizedNameSourceFields & { type?: string } {
+    const entity = this.get(ref);
+    if (!entity) return { type: ref.type };
+
+    switch (ref.type) {
+      case "state":
+      case "province": {
+        const record = entity as MapEntity & { name?: string; fullName?: string; label?: { text?: string } };
+        return {
+          name: record.name || record.label?.text || record.fullName,
+          fullName: record.fullName,
+          labelText: record.label?.text,
+          fallbackText: record.fullName || record.name,
+          type: ref.type
+        };
+      }
+      case "burg":
+        return {
+          name: entity.name,
+          labelText: entity.label?.text,
+          fallbackText: entity.name,
+          type: ref.type
+        };
+      case "marker":
+      case "zone":
+        return { name: entity.name, fallbackText: entity.name, type: entity.type || ref.type };
+      case "river":
+        return {
+          name: entity.name,
+          labelText: entity.label?.text,
+          fallbackText: entity.name ? `${entity.name} ${entity.type || "River"}` : entity.type,
+          type: entity.type
+        };
+      case "route":
+        return { name: entity.name, labelText: entity.label?.text, fallbackText: entity.name, type: ref.type };
+      case "feature": {
+        const feature = entity as MapEntity & { subtype?: string; type?: string };
+        const type = feature.subtype || feature.type;
+        return {
+          name: feature.name,
+          fallbackText: feature.name || (type ? `${type} ${ref.id}` : undefined),
+          type
+        };
+      }
+      case "journey":
+        return { name: entity.name, fallbackText: entity.name, type: entity.type };
+      case "market": {
+        const market = entity as MapEntity & { centerBurgId?: number; name?: string };
+        const center = this.byId(pack.burgs, market.centerBurgId);
+        const name = market.name?.trim() || center?.name || `${t("Market")} ${ref.id}`;
+        return { name, fallbackText: name, type: "market" };
+      }
+      case "regiment": {
+        const regiment = entity as MapEntity & { n?: number };
+        return { name: regiment.name, fallbackText: regiment.name, type: regiment.n ? "Fleet" : "Regiment" };
+      }
+      case "addedLabel":
+        return {
+          name: entity.label?.text,
+          labelText: entity.label?.text,
+          fallbackText: entity.label?.text,
+          type: "label"
+        };
+      case "culture":
+      case "religion":
+      case "biome":
+      case "good":
+        return { name: entity.name, fallbackText: entity.name, type: entity.type || ref.type };
+      default:
+        return { name: entity.name, fallbackText: entity.name, type: entity.type };
+    }
+  }
+
+  getNameParts(ref: EntityRef): EntityNameParts {
+    const state = this.getNameState(ref);
+    const parts = { current: state.display, chinese: state.chinese, original: state.original };
+    if (ref.type !== "market" || parts.chinese) return parts;
+
+    const entity = this.get(ref);
+    if (!entity) return parts;
+    const market = entity as MapEntity & { name?: string; centerBurgId?: number };
+    if (market.name) return parts;
+    const center = this.byId(pack.burgs, market.centerBurgId);
+    if (!center) return parts;
+    const centerParts = this.getNameParts({ type: "burg", id: center.i });
+    return { ...parts, current: centerParts.current, chinese: centerParts.chinese };
   }
 
   getTypeLabel(type: EntityType): string {
@@ -785,7 +968,8 @@ class EntityLookup {
   private stateName(id?: number): string {
     if (id === 0) return "Independent";
     const state = this.byId(pack.states, id);
-    return state?.fullName || state?.name || "";
+    if (!state) return "";
+    return resolveEntityDisplayName(state, this.getSourceFields({ type: "state", id: state.i })).text;
   }
 
   private cellPoint(cellId: number | undefined): Point | undefined {
@@ -821,6 +1005,18 @@ class EntityLookup {
 
   private regiment(stateId: number, regimentId?: number): Regiment | undefined {
     return this.byId(this.byId(pack.states, stateId)?.military, regimentId ?? -1);
+  }
+
+  /** A market without its own name follows its center burg's localized display */
+  private marketName(id: number): string {
+    const market = this.byId(pack.markets, id);
+    if (!market) return "";
+    const resolved = resolveEntityDisplayName(market, this.getSourceFields({ type: "market", id }));
+    if (market.name || !["label", "source", "empty"].includes(resolved.tier)) return resolved.text;
+
+    const center = this.byId(pack.burgs, market.centerBurgId);
+    if (!center) return resolved.text;
+    return resolveEntityDisplayName(center, this.getSourceFields({ type: "burg", id: center.i })).text;
   }
 
   private journey(journeyId: number, segmentId?: number): MapEntity | undefined {

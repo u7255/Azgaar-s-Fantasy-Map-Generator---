@@ -15,6 +15,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { Stability } from "@/model/political/stability";
 import { formatPrice, getDecima, getDistance } from "@/model/units";
 import type { Deal, DealKind, Good, Transaction } from "@/types/economy";
+import { currentEntityName } from "@/ui/entity-name";
 import { wiki } from "@/utils/common-utils";
 import { Catalog, sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -389,8 +390,8 @@ export const economyStyle = (dialog: string) => /* html */ `<style>
   .${dialog} .row { display: grid; grid-template-columns: minmax(0, 8em) minmax(1em, 1fr) minmax(5em, max-content); align-items: center; column-gap: 0.4em; line-height: 1.5 }
   .${dialog} .row.plain { grid-template-columns: minmax(0, 1fr) minmax(6em, max-content) }
   .${dialog} .row.budget { grid-template-columns: minmax(0, 2fr) 2.5em minmax(1em, 1fr) minmax(5em, max-content) }
-  .${dialog} .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 0.2em }
-  .${dialog} .row.plain .name, .${dialog} .row.budget .name { white-space: normal }
+  .${dialog} .row .economyName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 0.2em }
+  .${dialog} .row.plain .economyName, .${dialog} .row.budget .economyName { white-space: normal }
   .${dialog} .bar { height: 0.7em; background: #eee }
   .${dialog} .bar > div { height: 100% }
   .${dialog} .bar.stack { display: flex }
@@ -451,7 +452,7 @@ export function knownFor(stateId: number): string | null {
     const lean = (value / exports) ** 2 / (world[goodId] / worldTotal);
     if (lean > bestLean) [bestId, bestLean] = [goodId, lean];
   });
-  return Goods.get(bestId)?.name ?? null;
+  return Goods.get(bestId) ? currentEntityName({ type: "good", id: bestId }) : null;
 }
 
 /** The sector whose share of the product most exceeds its share of the world's */

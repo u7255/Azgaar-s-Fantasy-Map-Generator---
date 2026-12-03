@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { createLocalizedName } from "@/model/localization/localized-names";
 import { LABEL_TYPES } from "./labels-generator";
 
 let LabelsModule: typeof import("./labels-generator").LabelsModule;
@@ -66,6 +67,16 @@ describe("LabelsModule", () => {
   it("restores an entity label to defaults", () => {
     labels.reset("state", 1);
     expect(pack.states[1].label).toBeUndefined();
+  });
+
+  it("stores and clears the localized name layer independently of label text", () => {
+    const localizedNames = { zh: createLocalizedName({ text: "西境", sourceName: "West" }) };
+    labels.setLocalizedNames("state", 1, localizedNames);
+    expect(labels.getLocalizedNames("state", 1)).toBe(localizedNames);
+    expect(pack.states[1].label).toEqual({});
+
+    labels.setLocalizedNames("state", 1, null);
+    expect(labels.getLocalizedNames("state", 1)).toBeUndefined();
   });
 
   it("preserves an added label's base data on reset", () => {

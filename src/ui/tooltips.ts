@@ -81,6 +81,7 @@ let autoClearTimeout: number | undefined;
 export function tip(message: string, main = false, type: TipType = "info", time = 0): void {
   const tooltip = getTooltip();
   if (!tooltip) return;
+  delete tooltip.dataset.hover;
   render(tooltip, message);
   tooltip.style.background = TIP_BACKGROUND[type];
 
@@ -130,6 +131,7 @@ export function overlayMainTip(message: string, type: TipType = "info"): () => v
 export function showMainTip(): void {
   const tooltip = getTooltip();
   if (!tooltip) return;
+  delete tooltip.dataset.hover;
   tooltip.style.background = tooltip.dataset.color || "";
   render(tooltip, tooltip.dataset.main || "");
 }
@@ -141,6 +143,7 @@ export function clearMainTip(): void {
   }
   const tooltip = getTooltip();
   if (!tooltip) return;
+  delete tooltip.dataset.hover;
   tooltip.dataset.color = "";
   tooltip.dataset.main = "";
   tooltip.innerHTML = "";
@@ -152,6 +155,7 @@ export function showDataTip(event: Event): void {
   if (!target) return;
   if (target.dataset?.lockTip !== undefined) {
     showLockTip(target);
+    markHoverTip();
     return;
   }
 
@@ -161,7 +165,10 @@ export function showDataTip(event: Event): void {
   if (clippedText && !dataTip.includes(clippedText)) {
     dataTip = dataTip ? sentences(escapeHtml(clippedText), dataTip) : escapeHtml(clippedText);
   }
-  if (!dataTip) return;
+  if (!dataTip) {
+    clearHoverTip();
+    return;
+  }
 
   const shortcut = target.dataset.shortcut;
   if (shortcut && !isMobile()) dataTip = sentences(dataTip, `${t("Shortcut")}: ${shortcut}`);
@@ -175,6 +182,18 @@ export function showDataTip(event: Event): void {
   if (isRemove && !isMobile() && !dataTip.includes(removeHint)) dataTip = sentences(dataTip, removeHint);
 
   tip(dataTip);
+  markHoverTip();
+}
+
+function markHoverTip(): void {
+  const tooltip = getTooltip();
+  if (tooltip) tooltip.dataset.hover = "true";
+}
+
+function clearHoverTip(): void {
+  const tooltip = getTooltip();
+  if (!tooltip?.dataset.hover) return;
+  showMainTip();
 }
 
 /** The tip of an element or of the nearest one holding it, else the main tip: for a pointer that stays while what is
@@ -207,7 +226,11 @@ const TIP_CONTAINERS = ["dialogs", "optionsContainer", "heightmapFinalize"];
 
 function initialize(): void {
   const onDataTipMove = debounce(showDataTip, 50);
-  for (const id of TIP_CONTAINERS) findEl(id)?.addEventListener("mousemove", onDataTipMove);
+  for (const id of TIP_CONTAINERS) {
+    const container = findEl(id);
+    container?.addEventListener("mousemove", onDataTipMove);
+    container?.addEventListener("mouseleave", clearHoverTip);
+  }
 }
 
 initialize();

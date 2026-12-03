@@ -1,13 +1,16 @@
 // The Style tab's editor
 import "@/ui/elements/slider-input";
 import type { z } from "zod";
+import { View3d } from "@/controllers/view-3d";
 import { VIGNETTE_PRESET_LABELS } from "@/data/id-labels";
 import { layerLabel } from "@/data/layer-labels";
 import { VIGNETTE_PRESETS } from "@/data/vignette-presets";
+import { CHINESE_MAP_FONTS, isChineseMapFontId } from "@/model/localization/map-fonts";
 import { Options } from "@/model/options/options-model";
 import { Styles } from "@/model/styles/styles";
 import { styleMeta, stylesSchema } from "@/model/styles/styles-schema";
 import { applyVignetteOptions } from "@/renderers/draw-vignette";
+import { drawLabels } from "@/renderers/labels/labels-renderer";
 import { type LayerId, Layers } from "@/renderers/layers";
 import { StylePresetsService } from "@/services/style-presets";
 import type { StyleElement, StyleSelection } from "@/types/styles";
@@ -256,6 +259,26 @@ class StyleEditorController {
       const extra = this.extraRow(t("Cell size"), t("Distance between grid cell centers (in map scale)"), output, link);
       form.querySelector('[data-field="options.scale"]')?.after(extra);
       updateGridSizeReadout();
+    }
+
+    if (sel.element === "labels") {
+      const select = document.createElement("select");
+      for (const font of CHINESE_MAP_FONTS) select.add(new Option(t(font.label), font.id));
+      select.value = options.map.localization.mapFont;
+      select.addEventListener("change", () => {
+        if (!isChineseMapFontId(select.value)) return;
+        Options.set(options => {
+          options.map.localization.mapFont = select.value as typeof options.map.localization.mapFont;
+        });
+        drawLabels();
+        if (View3d.isOn()) View3d.redraw();
+      });
+      const extra = this.extraRow(
+        t("Chinese map font"),
+        t("Choose the offline Chinese font used for map labels"),
+        select
+      );
+      this.rootBody(form).prepend(extra);
     }
 
     // not a field: assigns a ready-made look into the vignette and asks the editor to re-render

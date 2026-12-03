@@ -4,6 +4,7 @@ import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/cu
 import { DEFAULT_DEVELOPMENT } from "@/data/development";
 import { Goods } from "@/model/economy/goods-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Emblems } from "@/model/political/emblems-generator";
 import { NameBases } from "@/model/society/names/name-bases";
 import type { Emblem } from "@/types/emblems";
@@ -23,6 +24,7 @@ import { Population } from "./population-generator";
 export interface Culture {
   name: string;
   i: number;
+  localizedNames?: LocalizedNames;
   base: string; // name base id
   shield: string;
   ancestry?: string;
@@ -1956,6 +1958,7 @@ class CulturesGenerator {
       culture.name,
       pack.cultures.flatMap(other => (other !== culture && other.code ? [other.code] : []))
     );
+    refreshEntityLocalizedNames(culture, { name: culture.name });
   }
 
   /** Set a culture's ancestry, or delete if empty */

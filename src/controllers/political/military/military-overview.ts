@@ -18,6 +18,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { EconomyTerms } from "@/ui/economy-view";
+import { currentEntityName, sourceEntityName } from "@/ui/entity-name";
 import { wiki } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -164,7 +165,7 @@ function getMilitaryColumns(): EditorColumn<MilitaryRow>[] {
       label: t("State"),
       width: "7em",
       permanent: true,
-      sortBy: row => row.state.name || "",
+      sortBy: row => currentEntityName({ type: "state", id: row.state.i }, row.state.name),
       sortType: "alpha"
     },
     ...unitColumns,
@@ -294,9 +295,11 @@ function renderMilitaryPage(view: TableView<MilitaryRow>): void {
           return `<div data-col="${`unit:${unit.name}`}" data-tip="${t("{{unit}} units number", { unit: unit.name })}">${percentage ? percent(value, totals.units[unit.name] || 0) : Military.getTroops(value)}</div>`;
         })
         .join("");
+      const stateName = currentEntityName({ type: "state", id: row.state.i }, row.state.name);
+      const sourceState = sourceEntityName({ type: "state", id: row.state.i });
       return /* html */ `<div class="states" data-id="${row.state.i}">
-        <fill-box data-col="color" data-tip="${row.state.fullName}" fill="${row.state.color}" disabled></fill-box>
-        <input data-col="state" data-tip="${row.state.fullName}" value="${row.state.name}" readonly />
+        <fill-box data-col="color" data-tip="${sourceState}" fill="${row.state.color}" disabled></fill-box>
+        <input data-col="state" data-tip="${sourceState}" value="${stateName}" readonly />
         ${unitCells}
         <div data-col="total" data-tip="${t("Total military personnel (considering crew)")}" style="font-weight: bold">${percentage ? percent(row.total, totals.total) : si(Military.getTroops(row.total))}</div>
         <div data-col="population" data-tip="${t("State population")}">${percentage ? percent(row.population, totals.population) : si(row.population)}</div>

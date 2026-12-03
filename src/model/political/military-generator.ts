@@ -3,6 +3,7 @@ import { Accounts } from "@/model/economy/accounts";
 import { Goods } from "@/model/economy/goods-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Events, type WarEvent } from "@/model/story/events";
 import type { MilitaryUnit } from "@/types/military";
 import { nth } from "@/utils/language-utils";
@@ -15,6 +16,7 @@ import { levies, type State, States } from "./states-generator";
 
 export interface Regiment {
   i: number;
+  localizedNames?: LocalizedNames;
   t: number; // total troops
   name: string;
   a: number; // regiment army, in population points
@@ -784,7 +786,9 @@ class MilitaryModule {
 
   /** Rename a regiment, addressed by its state and its own id */
   rename(stateId: number, regimentId: number, name: string): void {
-    this.living(stateId, regimentId).name = requireName(name);
+    const regiment = this.living(stateId, regimentId);
+    regiment.name = requireName(name);
+    refreshEntityLocalizedNames(regiment, { name: regiment.name });
   }
 
   /** Disband a regiment, addressed by its state and its own id */

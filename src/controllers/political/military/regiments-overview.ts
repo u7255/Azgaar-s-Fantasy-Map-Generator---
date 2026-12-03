@@ -2,6 +2,7 @@ import { select, sum } from "d3";
 import { Controllers } from "@/controllers";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
+import { MapEntities } from "@/model/map-entities";
 import type { Regiment } from "@/model/political/military-generator";
 import { Military } from "@/model/political/military-generator";
 import type { State } from "@/model/political/states-generator";
@@ -22,6 +23,13 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { last } from "@/utils/array-utils";
@@ -172,7 +180,7 @@ function getRegimentColumns(): EditorColumn<RegimentRow>[] {
       label: t("State"),
       width: "7em",
       permanent: true,
-      sortBy: row => row.state.name || "",
+      sortBy: row => MapEntities.getName({ type: "state", id: row.state.i }),
       sortType: "alpha"
     },
     { key: "emblem", width: "1.2em" },
@@ -181,9 +189,12 @@ function getRegimentColumns(): EditorColumn<RegimentRow>[] {
       label: t("Name"),
       width: "15em",
       permanent: true,
-      sortBy: row => row.regiment.name || "",
+      sortBy: row => MapEntities.getName({ type: "regiment", id: row.state.i, sub: row.regiment.i }),
       sortType: "alpha"
     },
+    localizedNameColumn<RegimentRow>({
+      getRef: row => ({ type: "regiment", id: row.state.i, sub: row.regiment.i })
+    }),
     ...unitColumns,
     {
       key: "total",
@@ -228,7 +239,16 @@ function getRegimentsData(): RegimentRow[] {
     if (!state.i || state.removed || !state.military?.length) continue;
     if (filterState.stateId !== -1 && state.i !== filterState.stateId) continue;
     for (const regiment of state.military) {
-      if (search && !Tags.matches(search, regiment.name, regiment.tags, [state.name || ""])) continue;
+      const ref = { type: "regiment", id: state.i, sub: regiment.i } as const;
+      const { chinese, original } = MapEntities.getNameParts(ref);
+      const stateName = MapEntities.getName({ type: "state", id: state.i });
+      const sourceState = sourceEntityName({ type: "state", id: state.i });
+      const sourceRegiment = sourceEntityName(ref);
+      if (
+        search &&
+        !Tags.matches(search, chinese || original, regiment.tags, [original, sourceRegiment, stateName, sourceState])
+      )
+        continue;
       rows.push({ state, regiment });
     }
   }
@@ -259,12 +279,14 @@ function renderRegimentsPage(view: TableView<RegimentRow>): void {
         })
         .join("");
       const emblem = `<span data-col="emblem" data-tip="${t("Regiment's emblem")}">${Icons.html(regiment.icon ?? "")}</span>`;
+      const stateName = MapEntities.getName({ type: "state", id: state.i });
 
       return /* html */ `<div class="states" data-id="${regiment.i}" data-s="${state.i}">
-        <fill-box data-col="color" data-tip="${state.fullName}" fill="${state.color}" disabled></fill-box>
-        <input data-col="state" data-tip="${state.fullName}" value="${state.name}" readonly />
+        <fill-box data-col="color" data-tip="${stateName}" fill="${state.color}" disabled></fill-box>
+        <input data-col="state" data-tip="${t("Original")}: ${sourceEntityName({ type: "state", id: state.i })}" value="${stateName}" readonly />
         ${emblem}
-        <input data-col="name" data-tip="${t("Name")}" value="${regiment.name}" readonly />
+        <input data-col="name" data-tip="${t("Name")}" value="${MapEntities.getName({ type: "regiment", id: state.i, sub: regiment.i })}" readonly />
+        ${renderLocalizedNameCell({ type: "regiment", id: state.i, sub: regiment.i })}
         ${unitCells}
         <div data-col="total" data-tip="${t("Total military personnel (not considering crew)")}" style="font-weight:bold">${percentage ? percent(regiment.a, total) : Military.getTroops(regiment.a)}</div>
         <div data-col="power" data-tip="${t("Military power as the forces fight: units number multiplied by unit power and by upkeep")}">${percentage ? percent(Military.getRegimentPower(regiment), power) : si(Military.getTroops(Military.getRegimentPower(regiment)))}</div>
@@ -324,9 +346,17 @@ function updateFilter(): void {
   const filter = ensureEl<HTMLSelectElement>("regimentsFilter");
   filter.options.length = 0; // remove all options
   filter.options.add(new Option(t("All"), "-1", false, filterState.stateId === -1));
-  const statesSorted = pack.states.filter(s => s.i && !s.removed).sort((a, b) => (a.name! > b.name! ? 1 : -1));
+  const statesSorted = pack.states
+    .filter(s => s.i && !s.removed)
+    .sort((a, b) =>
+      currentEntityName({ type: "state", id: a.i }, a.name).localeCompare(
+        currentEntityName({ type: "state", id: b.i }, b.name)
+      )
+    );
   statesSorted.forEach(s => {
-    filter.options.add(new Option(s.name, String(s.i), false, s.i === filterState.stateId));
+    filter.options.add(
+      new Option(MapEntities.getName({ type: "state", id: s.i }), String(s.i), false, s.i === filterState.stateId)
+    );
   });
   dialogState.set(dialogId, "filters", filterState);
 }
@@ -426,6 +456,8 @@ function downloadRegimentsData(): void {
     "Id",
     "Icon",
     "Name",
+    "Chinese Name",
+    "Original Name",
     ...units.map(u => capitalize(u)),
     "Total",
     "Power",
@@ -443,10 +475,11 @@ function downloadRegimentsData(): void {
     .filter(s => s.i && !s.removed)
     .flatMap(s =>
       (s.military ?? []).map(r => [
-        s.name,
+        MapEntities.getName({ type: "state", id: s.i }),
         r.i,
         Icons.glyphText(r.icon ?? "") ?? r.icon,
         r.name,
+        ...localizedNameCsv({ type: "regiment", id: s.i, sub: r.i }),
         ...units.map(unit => Military.getTroops(r.u[unit])),
         Military.getTroops(r.a),
         Military.getTroops(Military.getRegimentPower(r)),

@@ -18,6 +18,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { currentEntityName, sourceEntityName } from "@/ui/entity-name";
 import { highlightArea, highlightElement } from "@/ui/map/highlight";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
@@ -51,7 +52,7 @@ const columns: EditorColumn<Marker>[] = [
     label: t("Marker"),
     width: "18em",
     permanent: true,
-    sortBy: marker => marker.name || "",
+    sortBy: marker => currentEntityName({ type: "marker", id: marker.i }, marker.name),
     sortType: "alpha"
   },
   { key: "type", label: t("Type"), width: "10em", sortBy: marker => marker.type || "", sortType: "alpha" },
@@ -174,7 +175,10 @@ function fillSelect(
 function populateFilters(): void {
   const states = pack.states
     .filter(state => !state.removed)
-    .map(state => ({ value: String(state.i), label: state.fullName || state.name }));
+    .map(state => ({
+      value: String(state.i),
+      label: currentEntityName({ type: "state", id: state.i }, state.name)
+    }));
   filterState.state = fillSelect(
     ensureEl<HTMLSelectElement>("markersFilterState"),
     t("All states"),
@@ -184,7 +188,10 @@ function populateFilters(): void {
 
   const cultures = pack.cultures
     .filter(culture => !culture.removed)
-    .map(culture => ({ value: String(culture.i), label: culture.name }));
+    .map(culture => ({
+      value: String(culture.i),
+      label: currentEntityName({ type: "culture", id: culture.i }, culture.name)
+    }));
   filterState.culture = fillSelect(
     ensureEl<HTMLSelectElement>("markersFilterCulture"),
     t("All cultures"),
@@ -261,7 +268,12 @@ function getFilteredMarkers(): Marker[] {
 
   const searchText = filterState.search.toLowerCase().trim();
   if (searchText) {
-    markers = markers.filter(marker => Tags.matches(searchText, marker.name, marker.tags, [marker.type]));
+    markers = markers.filter(marker =>
+      Tags.matches(searchText, currentEntityName({ type: "marker", id: marker.i }, marker.name), marker.tags, [
+        sourceEntityName({ type: "marker", id: marker.i }),
+        marker.type
+      ])
+    );
   }
 
   if (filterState.state !== "") {

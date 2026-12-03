@@ -3,6 +3,7 @@ import { Controllers } from "@/controllers";
 import { offerNamesIn } from "@/controllers/society/named-places";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
+import { MapEntities } from "@/model/map-entities";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
@@ -17,12 +18,13 @@ import { renderDevelopment } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, nameEditButton, noteButton, offerRename, RENAME_OFFER } from "@/ui/dialog/dialog-helpers";
 import { EconomyTerms, prosperityTip, renderProsperity } from "@/ui/economy-view";
+import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { openURL } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
-import { ensureEl, getPointer } from "@/utils/node-utils";
+import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
 import { errorText } from "@/utils/string-utils";
@@ -297,8 +299,8 @@ function updateBurgValues(): void {
   const id = getSelectedId();
   const b = pack.burgs[id];
   const province = pack.cells.province[b.cell];
-  const provinceName = province ? `${pack.provinces[province].fullName}, ` : "";
-  const stateName = pack.states[b.state!].fullName || pack.states[b.state!].name;
+  const provinceName = province ? `${MapEntities.getName({ type: "province", id: province })}, ` : "";
+  const stateName = MapEntities.getName({ type: "state", id: b.state! });
   ensureEl("burgProvinceAndState").textContent = provinceName + stateName;
 
   showName(b);
@@ -314,7 +316,17 @@ function updateBurgValues(): void {
   const cultureSelect = ensureEl<HTMLSelectElement>("burgCulture");
   cultureSelect.options.length = 0;
   const cultures = pack.cultures.filter(c => !c.removed);
-  cultures.forEach(c => void cultureSelect.options.add(new Option(c.name, String(c.i), false, c.i === b.culture)));
+  cultures.forEach(
+    c =>
+      void cultureSelect.options.add(
+        new Option(
+          c.i === 0 ? t("Wildlands") : currentEntityName({ type: "culture", id: c.i }, c.name),
+          String(c.i),
+          false,
+          c.i === b.culture
+        )
+      )
+  );
 
   const temperature = grid.cells.temp[pack.cells.g[b.cell]];
   ensureEl("burgTemperature").innerHTML = convertTemperature(temperature);
@@ -348,7 +360,7 @@ function updateBurgValues(): void {
 
 /** Show the burg's name and under it what the name says; a proper name says nothing but a gloss of the user's */
 function showName(burg: Burg): void {
-  ensureEl("burgName").textContent = burg.name!;
+  ensureEl("burgName").textContent = currentEntityName({ type: "burg", id: burg.i }, burg.name);
   const says = burg.meaning && (burg.meaning.pattern !== "proper" || burg.meaning.gloss);
   ensureEl("burgMeaning").textContent = says ? Meanings.gloss(burg.meaning!) : "";
 }
@@ -794,5 +806,9 @@ function closeBurgEditor(): void {
   ensureEl("burgPreviewObject").replaceChildren();
   Dialog.destroy("burgEditor");
 }
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+  if (findEl("burgEditor")) updateBurgValues();
+});
 
 export const BurgEditor = { open, refreshName: () => showName(pack.burgs[getSelectedId()]) };

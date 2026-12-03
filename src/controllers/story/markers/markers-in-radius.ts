@@ -9,6 +9,7 @@ import { viewport } from "@/renderers/viewport/viewport";
 import { Csv } from "@/services/io/csv";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { currentEntityName } from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
 import { clearMainTip, tip } from "@/ui/tooltips";
@@ -32,7 +33,7 @@ function getRadius(): number {
 }
 
 function markerName(marker: Marker): string {
-  return marker.name || marker.type || "Marker";
+  return currentEntityName({ type: "marker", id: marker.i }, marker.name) || marker.type || "Marker";
 }
 
 function open(marker: Marker): void {

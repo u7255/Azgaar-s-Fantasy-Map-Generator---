@@ -13,6 +13,7 @@ vi.mock("@/services/assistant/provider/connection", () => ({ isConnected: () => 
 vi.mock("@/utils/node-utils", async original => ({ ...(await original<object>()), getPointer: () => [30, 40] }));
 
 import { Pack } from "@/model/graph/pack-generator";
+import { createLocalizedName } from "@/model/localization/localized-names";
 import { ContextMenu } from "./context-menu";
 
 const rows = () => Array.from(document.querySelectorAll<HTMLButtonElement>("#contextMenu button"));
@@ -68,6 +69,20 @@ describe("context menu", () => {
   it("lists the top hit first, then everything else at the spot from the narrowest, each once", () => {
     rightClick("stateLabel1", "burgIcon");
     expect(names()).toEqual(["Ardenia", "Vaeltown", "Marine"]);
+  });
+
+  it("shows localized names for state, burg and biome rows", () => {
+    pack.states[1].localizedNames = {
+      zh: createLocalizedName({ text: "雅登尼亚", sourceName: "Ardenia" })
+    };
+    pack.burgs[1].localizedNames = {
+      zh: createLocalizedName({ text: "谷镇", sourceName: "Vaeltown" })
+    };
+    pack.biomes[0].localizedNames = {
+      zh: createLocalizedName({ text: "海洋", sourceName: "Marine" })
+    };
+    rightClick("stateLabel1", "burgIcon");
+    expect(names()).toEqual(["雅登尼亚", "谷镇", "海洋"]);
   });
 
   it("opens what left-click opens for a drawn row, and reveals a row with no editor", () => {

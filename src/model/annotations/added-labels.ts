@@ -1,4 +1,5 @@
 import { Pack } from "@/model/graph/pack-generator";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { requireName, requireOneOf } from "@/utils/validation-utils";
 import type { Label } from "./labels-generator";
 import { Labels } from "./labels-generator";
@@ -9,6 +10,7 @@ export interface AddedLabel {
   x: number;
   y: number;
   label: Label;
+  localizedNames?: LocalizedNames;
   note?: string;
 }
 
@@ -38,7 +40,9 @@ export class AddedLabelsModule {
 
   /** Change the text of a label placed on the map */
   rename(labelId: number, text: string): void {
-    this.living(labelId).label.text = requireName(text);
+    const addedLabel = this.living(labelId);
+    addedLabel.label.text = requireName(text);
+    refreshEntityLocalizedNames(addedLabel, { name: addedLabel.label.text });
   }
 
   /** Remove a label placed on the map */

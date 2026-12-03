@@ -2,7 +2,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 // fonts populates the font selector at import time, which needs the real app dom
-vi.mock("@/services/fonts", () => ({ getUsedFonts: vi.fn(), loadFontsAsDataURI: vi.fn() }));
+vi.mock("@/services/fonts", () => ({
+  getActiveMapFont: vi.fn(() => undefined),
+  getUsedFonts: vi.fn(),
+  loadFontsAsDataURI: vi.fn()
+}));
 vi.mock("@/utils/file-utils", async original => ({
   ...(await original<typeof import("@/utils/file-utils")>()),
   getBase64: vi.fn()

@@ -6,6 +6,7 @@ import { EXPENSES, type Expense, noExpenses } from "@/data/expenses";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Goods } from "@/model/economy/goods-generator";
 import { Pack } from "@/model/graph/pack-generator";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import type { Feature } from "@/model/physical/features-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { Names } from "@/model/society/names/names-generator";
@@ -65,6 +66,7 @@ export interface State {
   alert?: number;
   economy: StateFinance;
   label?: Label;
+  localizedNames?: LocalizedNames;
   note?: string;
 }
 
@@ -1185,6 +1187,7 @@ class StatesModule {
     state.meaning = meaning;
     state.fullName = replaceWholeWord(state.fullName, old, state.name) ?? this.getFullName(state);
     if (state.label?.text) state.label.text = replaceWholeWord(state.label.text, old, state.name) ?? state.label.text;
+    refreshEntityLocalizedNames(state, { name: state.name, fullName: state.fullName });
   }
 
   /** Set a state's color */
@@ -1194,7 +1197,9 @@ class StatesModule {
 
   /** Set a state's full name, such as "Grand Duchy of Orwin" */
   setFullName(stateId: number, fullName: string): void {
-    this.living(stateId).fullName = requireName(fullName);
+    const state = this.living(stateId);
+    state.fullName = requireName(fullName);
+    refreshEntityLocalizedNames(state, { name: state.name, fullName: state.fullName });
   }
 
   /** Set a state's form name, such as Kingdom or Free City; empty clears it. Its government (Monarchy, Republic, Union, Theocracy or Anarchy) follows a listed name, or `form` for a custom one. The full name is rebuilt */
@@ -1207,6 +1212,7 @@ class StatesModule {
     else delete state.formName;
     if (government) state.form = government;
     state.fullName = this.getFullName(state);
+    refreshEntityLocalizedNames(state, { name: state.name, fullName: state.fullName });
   }
 
   /** Set a state's dominant culture */

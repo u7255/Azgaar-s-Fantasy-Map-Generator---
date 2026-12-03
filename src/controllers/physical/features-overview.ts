@@ -1,6 +1,7 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
 import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
+import { MapEntities } from "@/model/map-entities";
 import {
   type Feature,
   Features,
@@ -28,6 +29,13 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import {
+  currentEntityName,
+  localizedNameColumn,
+  localizedNameCsv,
+  renderLocalizedNameCell,
+  sourceEntityName
+} from "@/ui/entity-name";
 import { highlightArea, highlightOutline } from "@/ui/map/highlight";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -36,13 +44,27 @@ import { getVertexPath } from "@/utils/path-utils";
 import { escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "featuresOverview" as const;
-const CSV_COLUMNS = ["Id", "Name", "Meaning", "Type", "Subtype", "Group", "Tags", "Area", "Map area", "Cut by border"];
+const CSV_COLUMNS = [
+  "Id",
+  "Name",
+  "Chinese Name",
+  "Original Name",
+  "Meaning",
+  "Type",
+  "Subtype",
+  "Group",
+  "Tags",
+  "Area",
+  "Map area",
+  "Cut by border"
+];
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let filterState: { search: string; type: string; subtype: string };
 
 const columns: EditorColumn<Feature>[] = [
   { key: "locate", width: "1.4em", permanent: true },
   { key: "name", label: t("Feature"), width: "9em", permanent: true, sortBy: getName, sortType: "alpha" },
+  localizedNameColumn<Feature>({ getRef: feature => ({ type: "feature", id: feature.i }) }),
   { key: "type", label: t("Type"), width: "9em", sortBy: getTypeLabel, sortType: "alpha" },
   {
     key: "group",
@@ -76,7 +98,7 @@ const SUBTYPES: Record<FeatureType, readonly string[]> = {
 
 const UNNAMED = t("Unnamed");
 function getName(feature: Feature) {
-  return feature.name || UNNAMED;
+  return currentEntityName({ type: "feature", id: feature.i }, feature.name) || UNNAMED;
 }
 
 // a feature cut by the map border continues beyond it: assume it keeps its share of the map over the whole globe
@@ -106,7 +128,14 @@ function getFilteredFeatures(): Feature[] {
     if (filterState.type !== "all" && feature.type !== filterState.type) return false;
     if (filterState.subtype !== "all" && feature.subtype !== filterState.subtype) return false;
     if (!search) return true;
-    return Tags.matches(search, getName(feature), feature.tags, [feature.type, feature.subtype, feature.group]);
+    const { chinese, original } = MapEntities.getNameParts({ type: "feature", id: feature.i });
+    return Tags.matches(search, chinese || original, feature.tags, [
+      original,
+      getName(feature),
+      feature.type,
+      feature.subtype,
+      feature.group
+    ]);
   });
 }
 
@@ -275,7 +304,8 @@ function renderFeaturesPage(view: TableView<Feature>): void {
   for (const feature of view.rows) {
     lines += /* html */ `<div class="states" data-id="${feature.i}">
       <span data-tip="${t("Locate on map")}" data-col="locate" class="icon-target"></span>
-      <input data-tip="${sentences(t("Name"), t("Click to change"))}" class="featureName stateName pointer" value="${escapeHtml(feature.name || "")}" placeholder="${UNNAMED}" data-col="name" readonly />
+      <input data-tip="${sentences(t("Name"), t("Click to change"))}" class="featureName stateName pointer" value="${escapeHtml(sourceEntityName({ type: "feature", id: feature.i }))}" placeholder="${UNNAMED}" data-col="name" readonly />
+      ${renderLocalizedNameCell({ type: "feature", id: feature.i })}
       ${renderTypeCell(feature)}
       ${renderGroupCell(feature, Object.keys(styles.lakes.groups))}
       ${renderAreaCell(feature, unit)}
@@ -447,6 +477,7 @@ function downloadFeaturesData(): void {
     .all.map(feature => [
       feature.i,
       getName(feature),
+      ...localizedNameCsv({ type: "feature", id: feature.i }),
       feature.meaning ? Meanings.write(feature.meaning) : "",
       feature.type,
       feature.subtype,

@@ -45,6 +45,32 @@ describe("data tips", () => {
     showDataTip({ target: label } as unknown as Event);
     expect(document.getElementById("tooltip")!.textContent).toBe("Click to sort by Asentamientos");
   });
+
+  test("leaving a data-tip element clears the hover tip", async () => {
+    document.body.innerHTML =
+      '<div id="tooltip"></div><div data-tip="Share on Facebook"><span id="link">f</span></div><p id="plain">About text</p>';
+    const { showDataTip } = await import("./tooltips");
+    const tooltip = document.getElementById("tooltip")!;
+
+    showDataTip({ target: document.getElementById("link") } as unknown as Event);
+    expect(tooltip.textContent).toBe("Share on Facebook");
+
+    showDataTip({ target: document.getElementById("plain") } as unknown as Event);
+    expect(tooltip.textContent).toBe("");
+  });
+
+  test("leaving a data-tip element restores the pinned tip", async () => {
+    document.body.innerHTML = '<div id="tooltip"></div><div data-tip="Share on Facebook"></div><p id="plain"></p>';
+    const { showDataTip, tip } = await import("./tooltips");
+    const tooltip = document.getElementById("tooltip")!;
+    tip("Edit mode is active", true);
+
+    showDataTip({ target: document.querySelector("[data-tip]") } as unknown as Event);
+    expect(tooltip.textContent).toBe("Share on Facebook");
+
+    showDataTip({ target: document.getElementById("plain") } as unknown as Event);
+    expect(tooltip.textContent).toBe("Edit mode is active");
+  });
 });
 
 describe("pinned tips", () => {

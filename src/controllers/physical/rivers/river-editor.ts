@@ -9,6 +9,7 @@ import { redrawRiver as redrawRiverShape, setEditedRiver } from "@/renderers/dra
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
+import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -161,7 +162,7 @@ function getRiver(): River {
 function updateRiverData(): void {
   const r = getRiver();
 
-  ensureEl("riverName").textContent = r.name;
+  ensureEl("riverName").textContent = currentEntityName({ type: "river", id: r.i }, r.name);
   ensureEl<HTMLInputElement>("riverType").value = r.type;
   const groupSelect = ensureEl<HTMLSelectElement>("riverGroup");
   groupSelect.options.length = 0;
@@ -174,12 +175,24 @@ function updateRiverData(): void {
   const parentSelect = ensureEl<HTMLSelectElement>("riverMainstem");
   parentSelect.options.length = 0;
   const parent = r.parent || r.i;
-  const sortedRivers = pack.rivers.slice().sort((a: River, b: River) => (a.name > b.name ? 1 : -1));
+  const sortedRivers = pack.rivers
+    .slice()
+    .sort((a: River, b: River) =>
+      currentEntityName({ type: "river", id: a.i }, a.name).localeCompare(
+        currentEntityName({ type: "river", id: b.i }, b.name)
+      )
+    );
   sortedRivers.forEach((river: River) => {
-    const opt = new Option(river.name, String(river.i), false, river.i === parent);
+    const opt = new Option(
+      currentEntityName({ type: "river", id: river.i }, river.name),
+      String(river.i),
+      false,
+      river.i === parent
+    );
     parentSelect.options.add(opt);
   });
-  ensureEl("riverBasin").textContent = pack.rivers.find((river: River) => river.i === r.basin)!.name;
+  const basin = pack.rivers.find((river: River) => river.i === r.basin)!;
+  ensureEl("riverBasin").textContent = currentEntityName({ type: "river", id: basin.i }, basin.name);
 
   ensureEl("riverDischarge").textContent = `${r.discharge} m³/s`;
   ensureEl<HTMLInputElement>("riverSourceWidth").value = String(r.sourceWidth);
@@ -341,7 +354,8 @@ function changeParent(this: HTMLInputElement): void {
     this.value = String(r.parent || r.i);
     return;
   }
-  ensureEl("riverBasin").textContent = pack.rivers.find((river: River) => river.i === r.basin)!.name;
+  const basin = pack.rivers.find((river: River) => river.i === r.basin)!;
+  ensureEl("riverBasin").textContent = currentEntityName({ type: "river", id: basin.i }, basin.name);
 }
 
 function changeSourceWidth(this: HTMLInputElement): void {
@@ -398,5 +412,9 @@ function closeRiverEditor(): void {
   Dialog.destroy("riverEditor");
   selectedRiver = null!;
 }
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+  if (findEl("riverEditor")) updateRiverData();
+});
 
 export const RiverEditor = { open };

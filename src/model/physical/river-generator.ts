@@ -3,6 +3,7 @@ import { curveBasis, curveCatmullRom, line, mean, min, sum } from "d3";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
+import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
 import type { Meaning, Named } from "@/types/names";
 import { replaceWholeWord } from "@/utils/language-utils";
@@ -37,6 +38,7 @@ export interface River {
   cells: number[]; // cells forming the river path
   points?: Point[]; // river points (for meandering)
   label?: Label;
+  localizedNames?: LocalizedNames;
   note?: string;
   tags?: string[];
   lock?: boolean; // its course and data survive regeneration
@@ -802,6 +804,7 @@ class RiverModule {
     river.name = requireName(name);
     river.meaning = meaning;
     if (river.label?.text) river.label.text = replaceWholeWord(river.label.text, old, river.name) ?? river.label.text;
+    refreshEntityLocalizedNames(river, { name: river.name });
   }
 
   /** Lock a river so regeneration keeps its course and data, or unlock it */

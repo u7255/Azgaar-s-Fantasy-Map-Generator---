@@ -1,4 +1,5 @@
 import { Controllers } from "@/controllers";
+import { MapEntities } from "@/model/map-entities";
 import { cellEndpointLabel, getCellPoint } from "@/model/story/journeys/journey-places";
 import { Journeys } from "@/model/story/journeys/journeys-generator";
 import { convertSpeed, formatSpeed, getDistanceUnit } from "@/model/units";
@@ -20,6 +21,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { currentEntityName, localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
 import { tip } from "@/ui/tooltips";
@@ -33,7 +35,15 @@ const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 let filterState: { search: string };
 
 const columns: EditorColumn<Journey>[] = [
-  { key: "name", label: t("Journey"), width: "16em", permanent: true, sortBy: j => j.name || "", sortType: "alpha" },
+  {
+    key: "name",
+    label: t("Journey"),
+    width: "16em",
+    permanent: true,
+    sortBy: journey => currentEntityName({ type: "journey", id: journey.i }, journey.name),
+    sortType: "alpha"
+  },
+  localizedNameColumn<Journey>({ getRef: journey => ({ type: "journey", id: journey.i }) }),
   { key: "type", label: t("Type"), width: "8em", sortBy: j => j.type || "", sortType: "alpha" },
   {
     key: "from",
@@ -87,7 +97,10 @@ function getFilteredJourneys(): Journey[] {
 
   return pack.journeys.filter(journey => {
     const places = [cellEndpointLabel(getStart(journey)), cellEndpointLabel(getEnd(journey))];
-    return [journey.name, journey.type, ...places].some(value => (value || "").toLowerCase().includes(searchText));
+    const { chinese, original } = MapEntities.getNameParts({ type: "journey", id: journey.i });
+    return [chinese, original, journey.name, journey.type, ...places].some(value =>
+      (value || "").toLowerCase().includes(searchText)
+    );
   });
 }
 
@@ -173,14 +186,16 @@ function renderJourneysPage(view: TableView<Journey>): void {
 
   for (const journey of view.rows) {
     const { totalDistance, totalHours, avgSpeed, elapsedHours, hiddenSegments } = Journeys.getTotals(journey);
+    const journeyName = currentEntityName({ type: "journey", id: journey.i }, journey.name);
     const hiddenNote = hiddenSegments
       ? `. ${t("Hidden segments left out: {{segments}}", { segments: hiddenSegments })}`
       : "";
     lines += /* html */ `<div class="states" data-id="${journey.i}">
       <div data-col="name" style="width: 93%; overflow: hidden">
         <input class="journeyColor" type="color" value="${journey.color}" style="flex: none; width: 1em; height: 1em; padding: 0" data-tip="${sentences(t("Journey color"), t("Click to change"))}" />
-        <span data-tip="${t("Name")}: ${escapeHtml(journey.name)}">${escapeHtml(journey.name)}</span>
+        <span data-tip="${t("Name")}: ${escapeHtml(journeyName)}">${escapeHtml(journeyName)}</span>
       </div>
+      ${renderLocalizedNameCell({ type: "journey", id: journey.i })}
       <div data-tip="${t("Kind of travel this is")}" data-col="type">${escapeHtml(journey.type)}</div>
       ${renderEndpoint("from", getStart(journey))}
       ${renderEndpoint("to", getEnd(journey))}
@@ -306,7 +321,10 @@ function generateRandomJourney(): void {
   Layers.draw("journeys");
   journeysTable.refresh();
   tip(
-    t("Generated “{{journey}}”, segments: {{segments}}", { journey: journey.name, segments: journey.segments.length }),
+    t("Generated “{{journey}}”, segments: {{segments}}", {
+      journey: MapEntities.getName({ type: "journey", id: journey.i }),
+      segments: journey.segments.length
+    }),
     true,
     "success",
     6000
@@ -376,6 +394,8 @@ function downloadJourneysData(): void {
   const headers = [
     "Id",
     "Journey",
+    "Chinese Name",
+    "Original Name",
     "Type",
     "From",
     "To",
@@ -387,9 +407,12 @@ function downloadJourneysData(): void {
   ];
   const rows = journeysTable.view().all.map(journey => {
     const { totalDistance, totalHours, avgSpeed, totalDays } = Journeys.getTotals(journey);
+    const [chineseName, originalName] = localizedNameCsv({ type: "journey", id: journey.i });
     return [
       journey.i,
       journey.name,
+      chineseName,
+      originalName,
       journey.type,
       cellEndpointLabel(getStart(journey)),
       cellEndpointLabel(getEnd(journey)),

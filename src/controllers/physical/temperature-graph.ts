@@ -1,6 +1,7 @@
 import { axisBottom, axisLeft, curveBasis, line, pointer, scaleLinear, scaleTime, select, timeFormat } from "d3";
 import { convertTemperature } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName } from "@/ui/entity-name";
 import { tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -156,7 +157,9 @@ function open(id: number): void {
   ensureEl("dialogs").append(graph);
   drawGraph();
   Dialog.open("temperatureGraph", {
-    title: t("Average temperature in {{- burg}}", { burg: b.name }),
+    title: t("Average temperature in {{- burg}}", {
+      burg: currentEntityName({ type: "burg", id: b.i }, b.name)
+    }),
     resizable: false,
     position: { my: "center", at: "center", of: "svg" }
   });

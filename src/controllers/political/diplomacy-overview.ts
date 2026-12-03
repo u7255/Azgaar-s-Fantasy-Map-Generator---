@@ -20,6 +20,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { currentEntityName } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { clearMainTip, tip } from "@/ui/tooltips";
 import { t } from "@/utils/i18n";
@@ -34,7 +35,7 @@ const columns: EditorColumn<State>[] = [
     label: t("State"),
     width: "15em",
     permanent: true,
-    sortBy: state => state.fullName || state.name,
+    sortBy: state => currentEntityName({ type: "state", id: state.i }, state.name),
     sortType: "alpha"
   },
   {
@@ -160,11 +161,11 @@ function renderDiplomacyPage(view: TableView<State>): void {
   const body = ensureEl("diplomacyBodySection");
   const states = pack.states;
   const selectedId = selectedDiplomacyId;
-  const selectedName = states[selectedId].name;
+  const selectedName = currentEntityName({ type: "state", id: selectedId }, states[selectedId].name);
 
   EmblemRenderer.trigger(`stateCOA${selectedId}`, states[selectedId].coa);
   let lines = /* html */ `<div class="states Self" data-id=${selectedId} data-tip="${t("List below shows relations to {{state}}", { state: selectedName })}">
-    <div data-col="name"><svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${selectedId}"></use></svg><span>${states[selectedId].fullName}</span></div>
+    <div data-col="name"><svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${selectedId}"></use></svg><span>${currentEntityName({ type: "state", id: selectedId }, states[selectedId].name)}</span></div>
     <div data-col="relations"></div>
   </div>`;
 
@@ -174,15 +175,16 @@ function renderDiplomacyPage(view: TableView<State>): void {
     const known = RELATIONS[relation];
     const color = known?.color ?? "#a9a9a9";
     const label = known?.label ?? t("Invalid");
+    const stateName = currentEntityName({ type: "state", id: state.i }, state.name);
     const tipText = known
-      ? known.describe(state.name, selectedName)
-      : t("{{subject}} has an invalid relation to {{object}}", { subject: state.name, object: selectedName });
+      ? known.describe(stateName, selectedName)
+      : t("{{subject}} has an invalid relation to {{object}}", { subject: stateName, object: selectedName });
     const tipSelect = t("{{- relation}}. Click to see relations to {{state}}", {
       relation: tipText,
-      state: state.name
+      state: stateName
     });
 
-    const name = state.fullName!.length < 23 ? state.fullName : state.name;
+    const name = stateName;
     EmblemRenderer.trigger(`stateCOA${state.i}`, state.coa);
 
     lines += /* html */ `<div class="states" data-id=${state.i} data-name="${name}" data-relations="${relation}">
@@ -275,11 +277,17 @@ function showMatrix(): void {
   const diplomacyMatrixBody = ensureEl("diplomacyMatrixBody");
 
   let table = `<table><thead><tr><th data-tip='&#8205;'></th>`;
-  table += `${states.map(state => `<th data-tip="${t("Relations to {{state}}", { state: state.fullName })}">${state.name}</th>`).join("")}</tr>`;
+  table += `${states
+    .map(state => {
+      const name = currentEntityName({ type: "state", id: state.i }, state.name);
+      return `<th data-tip="${t("Relations to {{state}}", { state: name })}">${name}</th>`;
+    })
+    .join("")}</tr>`;
   table += `<tbody>`;
 
   states.forEach(state => {
-    table += `<tr data-id=${state.i}><th data-tip="${t("Relations of {{state}}", { state: state.fullName })}">${state.name}</th>${states
+    const stateName = currentEntityName({ type: "state", id: state.i }, state.name);
+    table += `<tr data-id=${state.i}><th data-tip="${t("Relations of {{state}}", { state: stateName })}">${stateName}</th>${states
       .map(objectState => {
         if (state.i === objectState.i) return `<td class="x">x</td>`;
         const relation = state.diplomacy?.[objectState.i] ?? "x";
@@ -287,7 +295,8 @@ function showMatrix(): void {
           return `<td data-tip="${t("Invalid relation")}" class="Unknown">${t("Invalid")}</td>`;
         }
         const { describe, label } = RELATIONS[relation];
-        return `<td data-tip="${describe(state.fullName!, objectState.fullName!)}" class="${relation}">${label}</td>`;
+        const objectName = currentEntityName({ type: "state", id: objectState.i }, objectState.name);
+        return `<td data-tip="${describe(stateName, objectName)}" class="${relation}">${label}</td>`;
       })
       .join("")}</tr>`;
   });
@@ -319,8 +328,11 @@ function exportCsv(): void {
   const states = pack.states.filter(s => s.i && !s.removed);
   const valid = states.map(s => s.i);
 
-  const rows = states.map(s => [s.name, ...s.diplomacy!.filter((_v, i) => valid.includes(i))]);
-  Csv.download("Relations", ["", ...states.map(s => s.name)], rows);
+  const rows = states.map(s => [
+    currentEntityName({ type: "state", id: s.i }, s.name),
+    ...s.diplomacy!.filter((_v, i) => valid.includes(i))
+  ]);
+  Csv.download("Relations", ["", ...states.map(s => currentEntityName({ type: "state", id: s.i }, s.name))], rows);
 }
 
 function closeDiplomacyOverview(): void {
