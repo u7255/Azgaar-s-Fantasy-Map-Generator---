@@ -35,7 +35,8 @@ feat(zh): complete naming quality and switchable UI variants
 ```text
 C:\Users\Vz\Documents\ChatGPT\学习\fmg1.157.0汉化工作项目\worktrees\fmg-1.160.0-sync
 branch: feat/fmg-1.160.0-sync
-HEAD:   57612c8e7199a42d5e8e1f048b9a2907d601c9f2
+HEAD:   run `git rev-parse HEAD`; handoff commits are descendants of the WIP commit below
+WIP:    57612c8e7199a42d5e8e1f048b9a2907d601c9f2
 ```
 
 当前工作区 clean。最新提交是 WIP，不代表已通过编译或测试。
@@ -86,6 +87,8 @@ f222fb9dc1f3dfeda8c16695bda0174ad6309b64
 
 57612c8e7199a42d5e8e1f048b9a2907d601c9f2
   wip: reapply Chinese localization onto FMG 1.160.0
+
+The handoff document may sit on one or more documentation-only commits after this WIP.
 ```
 
 不要删除 `.cache/official-v1.160.0*`；其中保存官方归档、commit/tree JSON 和临时精确 tree index。
