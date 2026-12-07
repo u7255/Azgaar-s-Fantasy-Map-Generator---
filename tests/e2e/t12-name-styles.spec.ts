@@ -2,26 +2,21 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { waitForMap } from "./wait-for-map";
 
-async function saveCurrentMap(page: Page): Promise<string> {
-  return page.evaluate(async () => {
-    const root = await navigator.storage.getDirectory();
-    let handle: FileSystemFileHandle | undefined;
-    Object.defineProperty(window, "showSaveFilePicker", {
-      configurable: true,
-      value: async () => {
-        handle = await root.getFileHandle("T12C-name-style.map", { create: true });
-        return handle;
-      }
-    });
+interface FMGTestApi {
+  pack: { burgs: any[]; states: any[]; cultures: any[] };
+  options: { map: { localization: { nameStyle: string } } };
+  Services: { Save: { prepareMapData(): string } };
+  Controllers: { BurgEditor: { open(id: number): unknown } };
+  Dialog: { closeAll(): void };
+}
 
-    await FMG.Services.Save.toMachine();
-    if (!handle) throw new Error("Save did not request a file handle");
-    for (let attempt = 0; attempt < 30; attempt++) {
-      const file = await handle.getFile();
-      if (file.size > 0) return file.text();
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    throw new Error("Save produced an empty map");
+declare const FMG: FMGTestApi;
+
+async function saveCurrentMap(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const map = FMG.Services.Save.prepareMapData();
+    if (!map) throw new Error("Save produced an empty map");
+    return map;
   });
 }
 
@@ -114,7 +109,7 @@ test.describe("T12-C naming styles and budgets", () => {
     );
 
     const audit = await page.evaluate(() => {
-      const preview = entity => entity.localizedNames?.zhPreview?.text ?? "";
+      const preview = (entity: any) => entity.localizedNames?.zhPreview?.text ?? "";
       const states = FMG.pack.states.filter(state => state.i > 0).map(state => preview(state));
       const portBurgs = FMG.pack.burgs
         .filter(burg => burg.i > 0 && burg.port && burg.localizedNames?.zhPreview?.styleId === "chinese-modern")

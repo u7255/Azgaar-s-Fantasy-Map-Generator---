@@ -49,6 +49,8 @@ const SOURCE_INTENT_MARKERS = [
   "renameToSame",
   "row.apply(",
   "Routes.generateName",
+  "offerRename(",
+  "pack.cultures[burg.culture!]?.name",
   "Names.getState",
   ".name =",
   ".fullName ="
@@ -81,6 +83,7 @@ const NON_NAME_MARKERS = [
   "legend.name",
   "preset.name",
   "battle.name",
+  "b.name",
   "note.name",
   "dataElement.name",
   "Icons.name",
@@ -88,7 +91,10 @@ const NON_NAME_MARKERS = [
   "options.map.military.units",
   "options.map.labels.groups",
   "styles.labels.groups",
-  "getFileName("
+  "getFileName(",
+  "d.data.name",
+  "d.parent!.data.name",
+  "|| burg.name"
 ];
 
 const ENTITY_RECEIVER =
@@ -134,6 +140,7 @@ const FOLLOW_UP_FILES = new Set([
 const SOURCE_DISPLAY_FILES = new Set([
   "src/controllers/assistant/proposals.ts",
   "src/controllers/omnibar.ts",
+  "src/controllers/economy/routes/route-editor.ts",
   "src/controllers/political/provinces-editor.ts",
   "src/controllers/political/states-editor.ts",
   "src/model/options/options-model.ts",

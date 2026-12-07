@@ -11,6 +11,7 @@ import {
 } from "@/data/id-labels";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
+import { MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
 import { Battalions } from "@/model/political/battle/battalion";
 import {
@@ -46,6 +47,7 @@ import { BattleWeather, CONDITIONS, type Condition, WEATHERS, type Weather } fro
 import { Works } from "@/model/political/battle/works";
 import type { Regiment } from "@/model/political/military-generator";
 import { Military } from "@/model/political/military-generator";
+import { getMilitaryUnitName } from "@/model/political/military-units";
 import { Stability } from "@/model/political/stability";
 import type { State } from "@/model/political/states-generator";
 import { NameBases } from "@/model/society/names/name-bases";
@@ -80,7 +82,7 @@ import { sentences, t } from "@/utils/i18n";
 import { list } from "@/utils/language-utils";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
-import { capitalize, escapeHtml } from "@/utils/string-utils";
+import { escapeHtml } from "@/utils/string-utils";
 import { BattleAnimation, type BattleSource } from "./battle-animation";
 import { BattleConfigure } from "./battle-configure";
 import type { ReportText } from "./battle-report";
@@ -92,6 +94,12 @@ const FIELD_WIDTH = 77; // em the battlefield opens at, at most: the window can 
 const POSITION = { my: "center", at: "center", of: "svg" };
 
 const AMBUSH_ODDS = 0.75; // defenders weaker than that lie in ambush where the ground hides them
+
+function unitLabel(value: string): string {
+  const match = /^(.*?)(\s+\d+)?$/u.exec(value.trim());
+  if (!match) return value;
+  return `${getMilitaryUnitName(match[1])}${match[2] ?? ""}`;
+}
 
 /** The summary of a battle: over the field at its end, and atop a battle report */
 const SUMMARY_STYLE = /* css */ `
@@ -600,7 +608,7 @@ class BattleScreenController {
     return {
       state: regiment.state,
       i: regiment.i,
-      name: regiment.name,
+      name: this.regimentName(regiment),
       icon: regiment.icon ?? "",
       troops: Object.fromEntries(
         Object.entries(regiment.u).map(([unit, points]) => [unit, Military.getTroops(points)])
@@ -1662,19 +1670,20 @@ class BattleScreenController {
     banner.querySelector(".battleEmblems")!.innerHTML = this.emblems(states);
     const title = banner.querySelector<HTMLElement>(".battleStates")!;
     title.textContent = list(states.map(state => this.stateName(state)));
-    title.dataset.tip = list(states.map(state => this.stateOf(state)?.fullName ?? this.stateName(state)));
+    title.dataset.tip = list(states.map(state => this.stateName(state)));
 
     const container = el.querySelector<HTMLElement>(".battleRegimentList")!;
     const opened = new Set([...container.querySelectorAll("details[open]")].map(details => details.id));
     container.innerHTML = regiments
       .map(regiment => {
-        const state = this.stateOf(regiment.state);
+        const stateName = this.stateName(regiment.state);
+        const regimentName = this.regimentName(regiment);
         const upkeep = rn(regiment.upkeep * 100);
         const units = b.units
           .filter(unit => regiment.troops[unit.name])
           .map(
             unit => /* html */ `<div data-unit="${escapeHtml(unit.name)}">
-              <span>${Icons.html(unit.icon)}</span><span>${escapeHtml(capitalize(unit.name.replace(/_/g, " ")))}</span>
+              <span>${Icons.html(unit.icon)}</span><span>${escapeHtml(unitLabel(unit.name))}</span>
               <span class="battleLeft"></span><span class="battleLost"></span><span class="battleCaptured icon-flag-empty"></span><span></span>
             </div>`
           )
@@ -1684,14 +1693,14 @@ class BattleScreenController {
             <summary>
               <svg viewBox="0 0 20 20"><rect width="20" height="20" fill="${this.stateColor(regiment.state)}" stroke="#333"></rect>
                 <use href="${escapeHtml(Icons.href(regiment.icon))}" x="2" y="2" width="16" height="16"></use></svg>
-              <span class="battleRegimentName" data-tip="${escapeHtml(regiment.name)}">${escapeHtml(regiment.name)}</span>
+              <span class="battleRegimentName" data-tip="${escapeHtml(regimentName)}">${escapeHtml(regimentName)}</span>
               <span class="battleLeft" data-tip="${t("Survivors")}"></span>
               <span class="battleLost" data-tip="${t("Casualties")}"></span>
               <span class="battleCaptured icon-flag-empty" data-tip="${t("Captured")}"></span>
               <button class="battleWithdraw icon-user-times" data-tip="${t("Withdraw the regiment: before the start it leaves the battle, after it marches off the field")}"></button>
             </summary>
             <div class="battleUnits">${units}</div>
-            <div class="battleRegimentInfo">${escapeHtml(state?.fullName ?? "")} <span class="${upkeep < 100 ? "negative" : ""}" data-tip="${t("Troops fight with this share of their power")}">(${t("upkeep {{upkeep}}%", { upkeep })})</span><br>
+            <div class="battleRegimentInfo">${escapeHtml(stateName)} <span class="${upkeep < 100 ? "negative" : ""}" data-tip="${t("Troops fight with this share of their power")}">(${t("upkeep {{upkeep}}%", { upkeep })})</span><br>
               <span data-tip="${t("Supply line length, affects morale")}">${t("Distance to base")}: ${regiment.distance} ${escapeHtml(options.map.units.distance.unit)}</span></div>
           </details>`;
       })
@@ -1717,7 +1726,13 @@ class BattleScreenController {
   }
 
   private stateName(id: number, event = this.watching): string {
-    return this.stateOf(id, event)?.name ?? t("former state {{id}}", { id });
+    const state = this.stateOf(id, event);
+    if (!state) return t("former state {{id}}", { id });
+    return pack.states[id] === state ? MapEntities.getName({ type: "state", id }) : state.name;
+  }
+
+  private regimentName(regiment: Pick<Regiment, "state" | "i" | "name">): string {
+    return MapEntities.getName({ type: "regiment", id: regiment.state, sub: regiment.i }) || regiment.name;
   }
 
   /** The end of the battle over the field, as games show it: who won and at what cost */
@@ -1771,7 +1786,7 @@ class BattleScreenController {
       .filter(unit => had[unit.name])
       .map(({ name, icon }) => {
         const prisoners = captured ? `<span class="n battleCaptured">${taken[name] || ""}</span>` : "";
-        return /* html */ `<span>${Icons.html(icon)}</span><span>${escapeHtml(capitalize(name.replace(/_/g, " ")))}</span>
+        return /* html */ `<span>${Icons.html(icon)}</span><span>${escapeHtml(unitLabel(name))}</span>
           <span class="n">${had[name] - lost[name] - taken[name]}</span><span class="n battleLost">${lost[name] ? `−${lost[name]}` : ""}</span>${prisoners}`;
       })
       .join("");
@@ -2031,10 +2046,12 @@ class BattleScreenController {
             : r.n && shipless
               ? t("Ships have no water to keep to on this field")
               : "";
-        return /* html */ `<div ${why ? `class="inactive" data-why="${escapeHtml(why)}"` : ""} data-s=${s.i} data-i=${r.i} data-state="${escapeHtml(s.name)}"
-          data-regiment="${escapeHtml(r.name)}" data-total=${Military.getTroops(r.a)} data-distance="${dist}" data-tip="${why || t("Click to select regiment")}">
-          <span><svg viewBox="0 0 10 10"><rect width="10" height="10" fill="${s.color}" stroke="#333"/></svg>${escapeHtml(s.name)}</span>
-          <span>${Icons.html(r.icon ?? "")} ${escapeHtml(r.name)}</span>
+        const stateName = this.stateName(s.i);
+        const regimentName = this.regimentName(r);
+        return /* html */ `<div ${why ? `class="inactive" data-why="${escapeHtml(why)}"` : ""} data-s=${s.i} data-i=${r.i} data-state="${escapeHtml(stateName)}"
+          data-regiment="${escapeHtml(regimentName)}" data-total=${Military.getTroops(r.a)} data-distance="${dist}" data-tip="${why || t("Click to select regiment")}">
+          <span><svg viewBox="0 0 10 10"><rect width="10" height="10" fill="${s.color}" stroke="#333"/></svg>${escapeHtml(stateName)}</span>
+          <span>${Icons.html(r.icon ?? "")} ${escapeHtml(regimentName)}</span>
           <span>${Military.getTroops(r.a)}</span>
           <span>${dist} ${escapeHtml(options.map.units.distance.unit)}</span>
         </div>`;
@@ -2160,19 +2177,19 @@ class BattleScreenController {
 
     if (event === "task") {
       const who =
-        params!.count === "1" ? capitalize(params!.battalion) : t("{{- number}} battalions", { number: params!.count });
+        params!.count === "1" ? unitLabel(params!.battalion) : t("{{- number}} battalions", { number: params!.count });
       if (params!.task === "attack")
-        return t("{{- who}} ordered to attack {{- target}}", { who, target: params!.target });
+        return t("{{- who}} ordered to attack {{- target}}", { who, target: unitLabel(params!.target) });
       if (params!.task === "pursue")
-        return t("{{- who}} ordered to pursue {{- target}}", { who, target: params!.target });
+        return t("{{- who}} ordered to pursue {{- target}}", { who, target: unitLabel(params!.target) });
       if (params!.task === "protect")
-        return t("{{- who}} ordered to protect {{- target}}", { who, target: params!.target });
+        return t("{{- who}} ordered to protect {{- target}}", { who, target: unitLabel(params!.target) });
       if (params!.task === "move") return t("{{- who}} ordered to move", { who });
       const order = BATTLE_ORDER_LABELS[params!.task as Command].toLowerCase();
       return t("{{- who}} ordered to {{- order}}", { who, order });
     }
 
-    const battalion = { battalion: capitalize(params!.battalion) };
+    const battalion = { battalion: unitLabel(params!.battalion) };
     if (event === "move") return t("{{- battalion}} are moved", battalion);
     if (event === "turn") return t("{{- battalion}} are turned", battalion);
     if (event === "rout") return t("{{- battalion}} break and run", battalion);

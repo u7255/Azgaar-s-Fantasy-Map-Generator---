@@ -115,21 +115,12 @@ function quotedFamily(family: string): string {
  * The family written onto rendered Chinese text. The source mode returns the original stack
  * untouched; the original is also the first fallback in Chinese mode so Latin runs keep its look.
  */
-export function resolveMapFontFamily(
-  originalFamily: unknown,
-  displayMode: unknown,
-  mapFont: unknown
-): string {
+export function resolveMapFontFamily(originalFamily: unknown, displayMode: unknown, mapFont: unknown): string {
   const original = typeof originalFamily === "string" ? originalFamily.trim() : "";
   if (displayMode === "source") return original;
 
   const font = getChineseMapFont(mapFont);
-  return [
-    quotedFamily(font.family),
-    original,
-    ...font.fallbackFamilies.map(quotedFamily),
-    font.genericFamily
-  ]
+  return [quotedFamily(font.family), original, ...font.fallbackFamilies.map(quotedFamily), font.genericFamily]
     .filter(Boolean)
     .join(", ");
 }

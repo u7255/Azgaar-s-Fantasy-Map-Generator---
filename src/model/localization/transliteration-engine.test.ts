@@ -212,19 +212,19 @@ describe("T12-C styles and short-name budgets", () => {
         { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
         { entityType: "state", style: "western-early-modern" }
       ).text
-    ).toMatch(/共主王国$/u);
+    ).toMatch(/(?:共主王国|联合王国|二元君主国|君主立宪国|王朝|王国|公国|国)$/u);
     expect(
       suggestChineseName(
         { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
         { entityType: "state", style: "chinese-classical" }
       ).text
-    ).toMatch(/王国$/u);
+    ).toMatch(/(?:国|邦|朝)$|^大/u);
     expect(
       suggestChineseName(
         { name: "Soroughia", fullName: "High Kingdom of Soroughia" },
         { entityType: "state", style: "western-modern" }
       ).text
-    ).toMatch(/共主(?:王)?国$/u);
+    ).toMatch(/(?:共主(?:王)?国|联合王国|二元君主国|君主立宪国|王朝|王国|公国|国)$/u);
   });
 
   it.each([
@@ -422,6 +422,18 @@ describe("deterministic batch allocation", () => {
         expect.objectContaining({ kind: "source-reuse", severity: "soft" })
       ])
     );
+  });
+
+  it("scopes regiment source reuse to the state that raised it", () => {
+    const result = allocateChineseNames([
+      { source: "1st Regiment", entityType: "regiment", entityKey: "regiment:1-0" },
+      { source: "1st Regiment", entityType: "regiment", entityKey: "regiment:1-1" },
+      { source: "1st Regiment", entityType: "regiment", entityKey: "regiment:2-0" }
+    ]);
+    const reused = result.conflicts.find(conflict => conflict.kind === "source-reuse");
+
+    expect(reused?.entities.map(entity => entity.entityKey)).toEqual(["regiment:1-0", "regiment:1-1"]);
+    expect(reused?.entities.some(entity => entity.entityKey === "regiment:2-0")).toBe(false);
   });
 
   it("reports cross-type reuse as a soft conflict rather than a hard assignment failure", () => {

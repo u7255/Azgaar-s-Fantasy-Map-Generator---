@@ -59,6 +59,14 @@ function handleZoomPerFrame(): void {
   pendingScaleChange = false;
   pendingPositionChange = false;
   if (!didScaleChange && !didPositionChange) return;
+  if (
+    !Number.isFinite(viewport.x) ||
+    !Number.isFinite(viewport.y) ||
+    !Number.isFinite(viewport.scale) ||
+    viewport.scale <= 0
+  ) {
+    return;
+  }
 
   ensureEl<SVGGElement>("viewbox").setAttribute(
     "transform",

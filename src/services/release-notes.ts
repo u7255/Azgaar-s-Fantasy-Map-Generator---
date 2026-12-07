@@ -49,6 +49,7 @@ const LINKS = /* html */ `<nav class="releaseNotesLinks">
 
 /** `afterUpdate` adds the F1 hint: the window opens on its own once, so say how to reopen it */
 function open({ afterUpdate = false } = {}): void {
+  if (options.app.mode) return;
   const content = document.createElement("div");
   content.className = "releaseNotes";
   content.innerHTML = STYLE + render(afterUpdate);

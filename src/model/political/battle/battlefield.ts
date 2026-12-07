@@ -21,6 +21,7 @@ export const BURG_END = 0.4; // of the field's reach from its middle, a burg a f
 const BURG_FAR = 0.85; // and a big one at most, by its radius
 
 export interface FieldRiver {
+  i?: number;
   points: Point[];
   width: number;
   name: string;
@@ -36,6 +37,7 @@ export interface FieldBridge {
 }
 
 export interface FieldBurg {
+  i?: number;
   x: number;
   y: number;
   radius: number;
@@ -437,6 +439,7 @@ class BattlefieldModule {
       // meanders some twelve widths long, too small for the map to show
       const winding = this.bend(line, wide * 12, wide * 2.5, place, 1000 + index);
       field.rivers.push({
+        i: river.i,
         points: winding,
         width: wide,
         name: `${river.name} ${river.type}`.trim(),
@@ -452,6 +455,7 @@ class BattlefieldModule {
       if (!inView([bx, by], radius)) continue;
       const polygon = cells.v[burg.cell].map(v => pack.vertices.p[v]);
       field.burgs.push({
+        i: burg.i,
         x: bx,
         y: by,
         radius,

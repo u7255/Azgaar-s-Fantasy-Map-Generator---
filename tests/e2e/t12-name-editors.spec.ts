@@ -20,25 +20,10 @@ const COMMON_FORM_LABELS: Record<string, string> = {
 };
 
 async function saveCurrentMap(page: Page): Promise<string> {
-  return page.evaluate(async () => {
-    const root = await navigator.storage.getDirectory();
-    let handle: FileSystemFileHandle | undefined;
-    Object.defineProperty(window, "showSaveFilePicker", {
-      configurable: true,
-      value: async () => {
-        handle = await root.getFileHandle("T12B-roundtrip.map", { create: true });
-        return handle;
-      }
-    });
-
-    await FMG.Services.Save.toMachine();
-    if (!handle) throw new Error("Save did not request a file handle");
-    for (let attempt = 0; attempt < 30; attempt++) {
-      const file = await handle.getFile();
-      if (file.size > 0) return file.text();
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    throw new Error("Save produced an empty map");
+  return page.evaluate(() => {
+    const map = FMG.Services.Save.prepareMapData();
+    if (!map) throw new Error("Save produced an empty map");
+    return map;
   });
 }
 
@@ -103,11 +88,14 @@ test.describe("T12-B localized entity editors", () => {
     await expect(row.locator('[data-col="province"]')).toHaveValue("曙光郡");
     await row.locator('[data-col="edit"]').click();
     await expect(page.locator("#burgEditor")).toBeVisible();
-    await expect(page.locator("#burgChineseName")).toHaveValue("鸦港");
-    await expect(page.locator("#burgName")).toHaveValue(ids.burg.name);
-
-    await page.locator("#burgChineseName").fill("鸦港新名");
-    await page.locator("#burgChineseName").dispatchEvent("change");
+    await expect(page.locator("#burgName")).toHaveText("鸦港");
+    await expect(page.locator("#burgChineseName")).toHaveCount(0);
+    await page.locator("#burgNameEdit").click();
+    await expect(page.locator("#nameEditor")).toBeVisible();
+    await expect(page.locator("#nameEditorChinese")).toHaveValue("鸦港");
+    await expect(page.locator("#nameEditorName")).toHaveValue(ids.burg.name);
+    await page.locator("#nameEditorChinese").fill("鸦港新名");
+    await page.locator(".dialog-window:has(#nameEditor) .dialog-buttonset button").first().click();
     const burgState = await page.evaluate(id => {
       const burg = FMG.pack.burgs[id];
       return {
@@ -184,6 +172,8 @@ test.describe("T12-B localized entity editors", () => {
       const texts = { state: "奥文", province: "曙光郡", burg: "鸦港", river: "赤杨河", route: "国王大道" };
       for (const [type, ref] of Object.entries(refs))
         FMG.MapEntities.setChineseOverride(ref, texts[type as keyof typeof texts]);
+      FMG.options.map.localization = { displayMode: "source", mapFont: "wen-kai", nameStyle: "western-industrial" };
+      FMG.options.app.ui.variant = "classic";
 
       const source = (entity: any) => ({
         name: entity.name,
@@ -209,6 +199,16 @@ test.describe("T12-B localized entity editors", () => {
     });
 
     const mapText = await saveCurrentMap(page);
+    const settings = JSON.parse(mapText.split("\r\n")[1]);
+    expect(settings.localization).toEqual({
+      displayMode: "source",
+      mapFont: "wen-kai",
+      nameStyle: "western-industrial"
+    });
+    expect(settings).not.toHaveProperty("app");
+    expect(settings).not.toHaveProperty("ui");
+    expect(JSON.stringify(settings)).not.toContain('"variant":"classic"');
+
     await page.locator("#mapToLoad").setInputFiles({
       name: "T12B-roundtrip.map",
       mimeType: "application/octet-stream",
@@ -240,7 +240,9 @@ test.describe("T12-B localized entity editors", () => {
           burg: pack.burgs[ids.burg]?.localizedNames?.zhOverride?.text,
           river: pack.rivers.find((item: any) => item.i === ids.river)?.localizedNames?.zhOverride?.text,
           route: pack.routes.find((item: any) => item.i === ids.route)?.localizedNames?.zhOverride?.text
-        }
+        },
+        localization: FMG.options.map.localization,
+        uiVariant: FMG.options.app.ui.variant
       };
     }, before.ids);
 
@@ -252,5 +254,11 @@ test.describe("T12-B localized entity editors", () => {
       river: "赤杨河",
       route: "国王大道"
     });
+    expect(after.localization).toEqual({
+      displayMode: "source",
+      mapFont: "wen-kai",
+      nameStyle: "western-industrial"
+    });
+    expect(after.uiVariant).toBe("classic");
   });
 });

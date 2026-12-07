@@ -337,7 +337,6 @@ function markConflicts(rows: NameReviewRow[]): NameReviewRow[] {
   const byTypeAndText = new Map<string, typeof candidateRows>();
   const byTypeAndStem = new Map<string, typeof candidateRows>();
   const byText = new Map<string, typeof candidateRows>();
-  const byTypeAndSource = new Map<string, typeof candidateRows>();
   for (const candidate of candidateRows) {
     const typeKey = `${candidate.row.type}\u0000${candidate.text}`;
     byTypeAndText.set(typeKey, [...(byTypeAndText.get(typeKey) ?? []), candidate]);
@@ -348,11 +347,6 @@ function markConflicts(rows: NameReviewRow[]): NameReviewRow[] {
       byTypeAndStem.set(stemKey, [...(byTypeAndStem.get(stemKey) ?? []), candidate]);
     }
     byText.set(candidate.text, [...(byText.get(candidate.text) ?? []), candidate]);
-    const source = candidate.row.sourceLabel.trim();
-    if (source) {
-      const sourceKey = `${candidate.row.type}\u0000${source}`;
-      byTypeAndSource.set(sourceKey, [...(byTypeAndSource.get(sourceKey) ?? []), candidate]);
-    }
   }
 
   const hardKeys = new Set<string>();
@@ -385,10 +379,6 @@ function markConflicts(rows: NameReviewRow[]): NameReviewRow[] {
   for (const group of byText.values()) {
     if (new Set(group.map(candidate => candidate.row.type)).size > 1) includeGroup(group, "soft");
   }
-  for (const group of byTypeAndSource.values()) {
-    if (group.length > 1) includeGroup(group, "soft");
-  }
-
   return rows.map(row => {
     const severity = hardKeys.has(row.key) ? "hard" : softKeys.has(row.key) ? "soft" : undefined;
     if (!severity) return row;

@@ -27,6 +27,14 @@ import { elementFor, type GroupEntry, groupEntriesFor, hasGroups, listElements }
 import { cardPreview, NEUTRAL, type PreviewValues, sampleColor } from "./preview";
 import { type FieldSpec, row, SchemaForm, STANDARD_CONTROLS } from "./schema-form";
 
+function chineseMapFontLabel(id: string): string {
+  if (id === "song-ke") return t("Song Seal");
+  if (id === "title-song") return t("Display Song");
+  if (id === "wen-kai") return t("Literary Kai");
+  if (id === "xing-shu") return t("Running Script");
+  return id;
+}
+
 class StyleEditorController {
   private wired = false;
   private glowTimer?: number;
@@ -263,7 +271,7 @@ class StyleEditorController {
 
     if (sel.element === "labels") {
       const select = document.createElement("select");
-      for (const font of CHINESE_MAP_FONTS) select.add(new Option(t(font.label), font.id));
+      for (const font of CHINESE_MAP_FONTS) select.add(new Option(chineseMapFontLabel(font.id), font.id));
       select.value = options.map.localization.mapFont;
       select.addEventListener("change", () => {
         if (!isChineseMapFontId(select.value)) return;

@@ -61,12 +61,19 @@ function entityRecords() {
       i: 1,
       name: "Ravenshire",
       fullName: "County of Ravenshire",
+      center: 0,
       localizedNames: chinese("渡鸦郡", "Ravenshire", "County of Ravenshire")
     },
     burg: { i: 1, name: "Ravenhold", localizedNames: chinese("鸦堡", "Ravenhold") },
-    river: { i: 1, name: "Alder", type: "River", localizedNames: chinese("赤杨河", "Alder") },
+    river: { i: 1, name: "Alder", type: "River", mouth: 0, localizedNames: chinese("赤杨河", "Alder") },
     route: { i: 0, name: "King's Road", localizedNames: chinese("国王大道", "King's Road") },
-    feature: { i: 1, name: "Mirror Lake", localizedNames: chinese("镜湖", "Mirror Lake") },
+    feature: {
+      i: 1,
+      name: "Mirror Lake",
+      type: "lake",
+      shoreline: [0],
+      localizedNames: chinese("镜湖", "Mirror Lake")
+    },
     marker: { i: 1, name: "Mount Doom", localizedNames: chinese("末日山", "Mount Doom") },
     zone: { i: 1, name: "Plague", localizedNames: chinese("疫病", "Plague") },
     journey: { i: 0, name: "Pilgrimage", localizedNames: chinese("朝圣之旅", "Pilgrimage") },
@@ -76,7 +83,13 @@ function entityRecords() {
 
 function extendedEntityRecords() {
   return {
-    culture: { i: 1, name: "Aeloran", type: "Generic", localizedNames: chinese("精灵文化", "Aeloran") },
+    culture: {
+      i: 1,
+      name: "Aeloran",
+      base: "english",
+      type: "Generic",
+      localizedNames: chinese("精灵文化", "Aeloran")
+    },
     religion: { i: 1, name: "Sun Cult", type: "Cult", localizedNames: chinese("太阳教团", "Sun Cult") },
     biome: { i: 1, name: "Taiga", color: "#456", localizedNames: chinese("泰加林", "Taiga") },
     good: { i: 1, name: "Salt", localizedNames: chinese("盐", "Salt") },
@@ -102,7 +115,7 @@ beforeEach(() => {
     religions: [{ i: 0 }, extendedEntityRecords().religion],
     biomes: [{ i: 0 }, extendedEntityRecords().biome],
     markets: [extendedEntityRecords().market],
-    cells: { p: [[0, 0]], i: [0] }
+    cells: { p: [[0, 0]], i: [0], culture: [1] }
   } as unknown as typeof pack;
   pack.states[1].military = [extendedEntityRecords().regiment] as never;
   options.map.goods = [extendedEntityRecords().good] as never;

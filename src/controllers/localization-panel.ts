@@ -2,8 +2,8 @@ import { Controllers } from "@/controllers";
 import { NovelGazetteer } from "@/controllers/novel-gazetteer";
 import {
   CHINESE_NAME_STYLE_CATEGORIES,
-  CHINESE_NAME_STYLE_CATEGORY_LABELS,
   type ChineseNameStyleCategory,
+  type ChineseNameStyleId,
   DEFAULT_CHINESE_NAME_STYLE_ID,
   getChineseNameStylesByCategory,
   isChineseNameStyleCategory,
@@ -249,6 +249,32 @@ function displayModeLabel(mode: LocalizedNameDisplayMode): string {
   return t("Chinese");
 }
 
+function nameStyleCategoryLabel(category: ChineseNameStyleCategory): string {
+  if (category === "classic") return t("Classic styles");
+  return t("Other naming styles");
+}
+
+function nameStyleLabel(id: ChineseNameStyleId): string {
+  switch (id) {
+    case "western-medieval":
+      return t("Western medieval");
+    case "western-early-modern":
+      return t("Western early modern");
+    case "western-industrial":
+      return t("Western industrial");
+    case "western-modern":
+      return t("Western modern");
+    case "chinese-classical":
+      return t("Chinese classical");
+    case "chinese-early-modern":
+      return t("Chinese early modern");
+    case "chinese-modern":
+      return t("Chinese modern");
+    case "mixed-chinese-slavic":
+      return t("Mixed Chinese and Slavic");
+  }
+}
+
 function statusLabel(row: NameReviewRow): string {
   if (row.isConflict) return t("Conflict");
   if (row.isStale) return t("Stale");
@@ -437,7 +463,7 @@ function renderPanel(
         <select id="localizationNameStyleCategory">
           ${CHINESE_NAME_STYLE_CATEGORIES.map(
             category =>
-              `<option value="${category}" ${category === nameStyleCategory ? "selected" : ""}>${escapeHtml(t(CHINESE_NAME_STYLE_CATEGORY_LABELS[category]))}</option>`
+              `<option value="${category}" ${category === nameStyleCategory ? "selected" : ""}>${escapeHtml(nameStyleCategoryLabel(category))}</option>`
           ).join("")}
         </select>
       </label>
@@ -448,7 +474,7 @@ function renderPanel(
           ${categoryStyles
             .map(
               style =>
-                `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(t(style.label))}</option>`
+                `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(nameStyleLabel(style.id))}</option>`
             )
             .join("")}
         </select>
@@ -607,7 +633,7 @@ function renderClassicPanel(
         <select id="localizationNameStyleCategory">
           ${CHINESE_NAME_STYLE_CATEGORIES.map(
             category =>
-              `<option value="${category}" ${category === nameStyleCategory ? "selected" : ""}>${escapeHtml(t(CHINESE_NAME_STYLE_CATEGORY_LABELS[category]))}</option>`
+              `<option value="${category}" ${category === nameStyleCategory ? "selected" : ""}>${escapeHtml(nameStyleCategoryLabel(category))}</option>`
           ).join("")}
         </select>
       </label>
@@ -618,7 +644,7 @@ function renderClassicPanel(
           ${categoryStyles
             .map(
               style =>
-                `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(t(style.label))}</option>`
+                `<option value="${style.id}" ${style.id === nameStyle ? "selected" : ""}>${escapeHtml(nameStyleLabel(style.id))}</option>`
             )
             .join("")}
         </select>

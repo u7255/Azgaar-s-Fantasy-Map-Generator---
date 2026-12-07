@@ -51,6 +51,11 @@ interface OptionBinding {
   event?: "change";
 }
 
+function uiVariantLabel(id: UiVariantId): string {
+  if (id === "classic") return t("Classic interface");
+  return t("Refined interface");
+}
+
 interface OptionDefinition<T extends string | number> {
   read: (config: OptionsData) => T | null;
   write: (config: OptionsData, value: T) => void;
@@ -403,7 +408,7 @@ const TEMPLATE = /* html */ `
         <select id="interfaceVariant" data-option="uiVariant">
           ${UI_VARIANTS.map(
             variant =>
-              `<option value="${variant.id}" ${variant.id === options.app.ui.variant ? "selected" : ""}>${escapeHtml(t(variant.label))}</option>`
+              `<option value="${variant.id}" ${variant.id === options.app.ui.variant ? "selected" : ""}>${escapeHtml(uiVariantLabel(variant.id))}</option>`
           ).join("")}
         </select>
       </td>

@@ -31,6 +31,38 @@ const OUT_OF_ERA_OR_MECHANICAL_TERMS = [
 ] as const;
 
 describe("Chinese early-modern name style", () => {
+  it("keeps known city names out of country stems while leaving them for minor places", () => {
+    const realCities = [
+      "江宁",
+      "苏州",
+      "杭州",
+      "福州",
+      "济南",
+      "开封",
+      "太原",
+      "西安",
+      "成都",
+      "武昌",
+      "长沙",
+      "广州",
+      "桂林",
+      "云南",
+      "贵阳",
+      "安庆",
+      "天津",
+      "扬州",
+      "宁波",
+      "泉州"
+    ];
+    const stateStems = CHINESE_EARLY_MODERN_STYLE.nativeStems.state;
+    const markerStems = CHINESE_EARLY_MODERN_STYLE.nativeStems.marker;
+
+    expect(realCities.filter(city => stateStems.some(stem => stem === city))).toEqual([]);
+    expect(realCities).toEqual(
+      expect.arrayContaining(markerStems.filter(stem => realCities.some(city => city === stem)))
+    );
+  });
+
   it("covers early-modern institutions, commerce, culture and communication with semantic roots", () => {
     expect(Object.keys(CHINESE_EARLY_MODERN_STYLE.words).length).toBeGreaterThanOrEqual(80);
     expect(CHINESE_EARLY_MODERN_STYLE.words).toMatchObject(REQUIRED_CORE_ROOTS);

@@ -710,7 +710,7 @@ function showBurgsChart(): void {
   // build hierarchy tree
   const states = pack.states.map(s => {
     const color = s.color ? s.color : "#ccc";
-    const name = s.fullName ? s.fullName : s.name;
+    const name = s.i ? MapEntities.getName({ type: "state", id: s.i }) : t("Neutrals");
     return { id: s.i, state: s.i ? 0 : null, color, name };
   });
 
@@ -729,7 +729,7 @@ function showBurgsChart(): void {
         culture: b.culture,
         province,
         parent,
-        name: b.name,
+        name: MapEntities.getName({ type: "burg", id: b.i }),
         population,
         capital,
         x: b.x,
@@ -812,26 +812,36 @@ function showBurgsChart(): void {
     const getStatesData = () =>
       pack.states.map(s => {
         const color = s.color ? s.color : "#ccc";
-        const name = s.fullName ? s.fullName : s.name;
+        const name = s.i ? MapEntities.getName({ type: "state", id: s.i }) : t("Neutrals");
         return { id: s.i, state: s.i ? 0 : null, color, name };
       });
 
     const getCulturesData = () =>
       pack.cultures.map(c => {
         const color = c.color ? c.color : "#ccc";
-        return { id: c.i, culture: c.i ? 0 : null, color, name: c.name };
+        return {
+          id: c.i,
+          culture: c.i ? 0 : null,
+          color,
+          name: c.i ? MapEntities.getName({ type: "culture", id: c.i }) : t("Neutrals")
+        };
       });
 
     const getParentData = () => {
       const states = pack.states.map(s => {
         const color = s.color ? s.color : "#ccc";
-        const name = s.fullName ? s.fullName : s.name;
+        const name = s.i ? MapEntities.getName({ type: "state", id: s.i }) : t("Neutrals");
         return { id: s.i, parent: s.i ? 0 : null, color, name };
       });
       const provinces = pack.provinces
         .filter(p => p.i && !p.removed)
         .map(p => {
-          return { id: p.i + states.length - 1, parent: p.state, color: p.color, name: p.fullName };
+          return {
+            id: p.i + states.length - 1,
+            parent: p.state,
+            color: p.color,
+            name: MapEntities.getName({ type: "province", id: p.i })
+          };
         });
       return [...states, ...provinces];
     };
@@ -839,7 +849,7 @@ function showBurgsChart(): void {
     const getProvincesData = () =>
       pack.provinces.map(p => {
         const color = p.color ? p.color : "#ccc";
-        const name = p.fullName ? p.fullName : p.name;
+        const name = p.i ? MapEntities.getName({ type: "province", id: p.i }) : t("Neutrals");
         return { id: p.i ? p.i : 0, province: p.i ? 0 : null, color, name };
       });
 

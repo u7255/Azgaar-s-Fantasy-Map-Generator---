@@ -1,6 +1,7 @@
 // Where on the map a battle is fought. Kept apart from the battlefield, so the map's screens ask it without loading the battle
 
 import { Pack } from "@/model/graph/pack-generator";
+import { MapEntities } from "@/model/map-entities";
 import { Coastline } from "@/model/physical/coastline-generator";
 import { Names } from "@/model/society/names/names-generator";
 import type { Point } from "@/types/global";
@@ -31,10 +32,14 @@ class BattleSiteModule {
   /** What a battle is named after: the burg, the river or the land, whose name is rolled */
   getPlaceName(cell: number): string | null {
     const { cells } = pack;
-    if (cells.burg[cell]) return pack.burgs[cells.burg[cell]].name ?? null;
+    if (cells.burg[cell]) {
+      const burg = cells.burg[cell];
+      return MapEntities.getName({ type: "burg", id: burg }) || pack.burgs[burg]?.name || null;
+    }
     const river = cells.r[cell] && pack.rivers.find(river => river.i === cells.r[cell]);
-    if (river) return `${river.name} ${river.type}`;
-    return Names.getCulture(cells.culture[cell]);
+    if (river) return MapEntities.getName({ type: "river", id: river.i }) || `${river.name} ${river.type}`;
+    const culture = cells.culture[cell];
+    return MapEntities.getName({ type: "culture", id: culture }) || Names.getCulture(culture);
   }
 
   /** A road or a trail leads through the cell: a column on the march can be caught there */

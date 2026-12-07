@@ -2,6 +2,7 @@
 
 import type { BattleLook } from "@/data/battle-options";
 import { VIEW_ASPECT } from "@/model/political/battle/battle-scale";
+import { getMilitaryUnitName } from "@/model/political/military-units";
 import { getLengthUnit } from "@/model/units";
 import { escapeHtml } from "@/utils/string-utils";
 
@@ -61,7 +62,7 @@ class BattleOverlayRenderer {
     const span = (count * unit.metres * OVERLAY_WIDTH) / viewWidth;
     return /* html */ `<g transform="translate(${(OVERLAY_WIDTH - 52 - span).toFixed(1)} 46)" fill="none" stroke="${INK}" stroke-width="1.5">
         <path d="M0 -5V0H${span.toFixed(1)}V-5M${(span / 2).toFixed(1)} 0V-3"/>
-        <text x="${(span / 2).toFixed(1)}" y="-9" text-anchor="middle" font-size="12" fill="${INK}" stroke="none">${+count.toPrecision(3)} ${unit.name}</text>
+        <text x="${(span / 2).toFixed(1)}" y="-9" text-anchor="middle" font-size="12" fill="${INK}" stroke="none">${+count.toPrecision(3)} ${escapeHtml(getMilitaryUnitName(unit.name))}</text>
       </g>`;
   }
 }

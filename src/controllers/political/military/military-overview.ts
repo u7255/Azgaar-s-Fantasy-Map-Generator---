@@ -1,6 +1,7 @@
 import { interpolateString, select, sum } from "d3";
 import { Controllers } from "@/controllers";
 import { Military } from "@/model/political/military-generator";
+import { getMilitaryUnitName } from "@/model/political/military-units";
 import type { State } from "@/model/political/states-generator";
 import { drawRegiment } from "@/renderers/draw-military";
 import { Layers } from "@/renderers/layers";
@@ -151,10 +152,10 @@ async function openRegimentsOverview(state: number): Promise<void> {
 function getMilitaryColumns(): EditorColumn<MilitaryRow>[] {
   const unitColumns: EditorColumn<MilitaryRow>[] = options.map.military.units.map(unit => ({
     key: `unit:${unit.name}`,
-    label: capitalize(unit.name.replace(/_/g, " ")),
+    label: getMilitaryUnitName(unit.name),
     width: "5em",
     mobileHidden: true,
-    tip: sentences(t("{{unit}} units number", { unit: unit.name }), t("Click to sort")),
+    tip: sentences(t("{{unit}} units number", { unit: getMilitaryUnitName(unit.name) }), t("Click to sort")),
     sortBy: row => row.forces[unit.name] || 0
   }));
 

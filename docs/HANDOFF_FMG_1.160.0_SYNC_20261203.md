@@ -162,3 +162,19 @@ node node_modules/typescript/bin/tsc --noEmit
 - 不修复 3 个已知 Windows Vitest 基线失败。
 - 官方功能优先，然后中文层，再 UI，最后文案和版本。
 - 保留 `release-t12-v1.0.5/`。
+
+## 8. 2026-12-03 续接结果
+
+- `node node_modules/typescript/bin/tsc --noEmit` 通过。
+- `extract-strings` 与 `--check` 通过；`zh.json` 相对英文目录缺失项、未翻译项均为 0。
+- `lint-locales` 返回 0；其他语言和旧 1.159 键仍有既有目录噪声。
+- 八套命名风格、字符串型 `Culture.base`、官方 `NameEditor`、Namesbase 和 Chronicle 已兼容。
+- 全量 Vitest：3124 通过 / 2 失败；失败仅为 `model/icon-sets.test.ts` 的已知 Windows 路径基线。本轮未复现 Assistant context 基线。
+- `npm run test:scripts`：76/76 通过；名称直读审计 `followUp: 0`。
+- 相关 Playwright：24/24 通过。
+- Electron：单测 9/9、真实窗口 4/4；DPI 1.25/1.5 下 classic 3 列、refined 4 列，无横向溢出。
+- Web 与 Electron 构建通过；`package.json`、`package-lock.json` 和运行时常量均为 1.160.0。
+- 官方 1.160.0 双向保存往返通过：国家、城镇、文化 `localizedNames` 保留；`options.map.localization` 原样留在地图 settings；`options.app.ui.variant` 不进入 `.map`。
+- 官方往返证据：`.cache\official-v1.160.0-localized-roundtrip.json`。
+- DPI 截图与证据：`.cache\t15-electron-dpi\`。
+- 当前改动尚未提交、未打包、未发布；等待用户最终视觉验收。

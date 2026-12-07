@@ -426,7 +426,7 @@ function getProducers(goodId: number): Producer[] {
       const [x, y] = region.pole ?? cells.p[region.center ?? neutralCell];
       return [
         {
-          type: t(type === "state" ? "State" : "Province"),
+          type: type === "state" ? t("State") : t("Province"),
           name: MapEntities.getName({ type, id }),
           units: amount,
           x,

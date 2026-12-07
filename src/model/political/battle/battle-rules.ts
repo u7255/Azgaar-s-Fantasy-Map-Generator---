@@ -1,4 +1,5 @@
 import { minmax } from "@/utils/number-utils";
+import { t } from "@/utils/i18n";
 export type Side = "attackers" | "defenders";
 export type BattleType = "field" | "naval" | "siege" | "ambush" | "landing" | "bombardment" | "air";
 export type Stance = "hold" | "shoot" | "advance" | "flee";
@@ -290,20 +291,23 @@ class BattleRulesModule {
   }
 
   getName(type: BattleType, place: string | null): string {
-    if (type === "field") return `Battle of ${place}`;
-    if (type === "naval") return `Naval Battle of ${place}`;
-    if (type === "siege") return `Siege of ${place}`;
-    if (type === "ambush") return `${place} Ambush`;
-    if (type === "landing") return `${place} Landing`;
-    if (type === "bombardment") return `Bombardment of ${place}`;
-    return `${place} Air Battle`;
+    if (type === "field") return t("Battle of {{place}}", { place });
+    if (type === "naval") return t("Naval Battle of {{place}}", { place });
+    if (type === "siege") return t("Siege of {{place}}", { place });
+    if (type === "ambush") return t("{{place}} Ambush", { place });
+    if (type === "landing") return t("{{place}} Landing", { place });
+    if (type === "bombardment") return t("Bombardment of {{place}}", { place });
+    return t("{{place}} Air Battle", { place });
   }
 
   getTypeName(type: BattleType): string {
-    if (type === "field") return "field battle";
-    if (type === "naval") return "naval battle";
-    if (type === "air") return "battle";
-    return type;
+    if (type === "field") return t("field battle");
+    if (type === "naval") return t("naval battle");
+    if (type === "air") return t("Battle");
+    if (type === "siege") return t("Siege");
+    if (type === "ambush") return t("Ambush");
+    if (type === "landing") return t("Landing");
+    return t("Bombardment");
   }
 
   /**

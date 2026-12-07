@@ -60,8 +60,8 @@ test("fits and separates a long localized state name", async ({ page }) => {
   await redrawLocalizedLabels(page);
 
   const metrics = await page.evaluate(id => {
-    const text = document.getElementById(`stateLabel${id}`) as SVGTextElement;
-    const path = document.getElementById(`textPath_stateLabel${id}`) as SVGPathElement;
+    const text = document.getElementById(`stateLabel${id}`) as unknown as SVGTextElement;
+    const path = document.getElementById(`textPath_stateLabel${id}`) as unknown as SVGPathElement;
     const rect = text.getBoundingClientRect();
     const map = document.getElementById("map")!.getBoundingClientRect();
     return {
@@ -116,8 +116,8 @@ test("fits a long localized river name on its path", async ({ page }) => {
   await redrawLocalizedLabels(page);
 
   const metrics = await page.evaluate(id => {
-    const text = document.getElementById(`riverLabel${id}`) as SVGTextElement;
-    const path = document.getElementById(`textPath_riverLabel${id}`) as SVGPathElement;
+    const text = document.getElementById(`riverLabel${id}`) as unknown as SVGTextElement;
+    const path = document.getElementById(`textPath_riverLabel${id}`) as unknown as SVGPathElement;
     const rect = text.getBoundingClientRect();
     return {
       text: text.textContent,
@@ -158,7 +158,7 @@ test("shows a long localized province name without truncation", async ({ page })
   await redrawLocalizedLabels(page);
 
   const metrics = await page.evaluate(id => {
-    const text = document.getElementById(`provinceLabel${id}`) as SVGTextElement;
+    const text = document.getElementById(`provinceLabel${id}`) as unknown as SVGTextElement;
     const rect = text.getBoundingClientRect();
     return {
       text: text.textContent,

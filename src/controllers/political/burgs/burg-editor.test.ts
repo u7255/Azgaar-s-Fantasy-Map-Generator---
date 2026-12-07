@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 vi.mock("@/renderers/layers", () => ({ Layers: { show: vi.fn(), draw: vi.fn() } }));
 vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
-vi.mock("@/controllers", () => ({ Controllers: {} }));
+vi.mock("@/controllers", () => ({ Controllers: { NameEditor: { openPlace: vi.fn() } } }));
 vi.mock("@/renderers/draw-emblems", () => ({ removeEmblem: vi.fn() }));
 vi.mock("@/renderers/emblems/renderer", () => ({ EmblemRenderer: { trigger: vi.fn() } }));
 vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
@@ -12,6 +12,7 @@ vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
   return { noteButton, nameEditButton };
 });
 
+import { Controllers } from "@/controllers";
 import { Production } from "@/model/economy/production-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -64,7 +65,7 @@ it("does not reparent a loaded preview when opening or closing the dialog", () =
   expect(document.getElementById("burgEditor")).toBeNull();
 });
 
-it("edits the Chinese display name into zhOverride without renaming the burg", () => {
+it("opens the unified NameEditor to edit the Chinese display name", () => {
   document.body.innerHTML = '<div id="dialogs"></div><svg id="labels"></svg><svg id="burgIcons"></svg>';
   options.app.mode = null;
   vi.stubGlobal("grid", { cells: { temp: [20] } });
@@ -79,14 +80,12 @@ it("edits the Chinese display name into zhOverride without renaming the burg", (
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
   BurgEditor.open(1);
-  const input = document.querySelector<HTMLInputElement>("#burgChineseName")!;
-  input.value = "波尔马巴斯";
-  input.dispatchEvent(new Event("change"));
+  expect(document.querySelector("#burgChineseName")).toBeNull();
+  document.querySelector<HTMLElement>("#burgNameEdit")!.click();
 
-  expect(pack.burgs[1]).toMatchObject({
-    name: "Polmabas",
-    localizedNames: {
-      zhOverride: { text: "波尔马巴斯", source: "user", status: "confirmed", sourceName: "Polmabas" }
-    }
-  });
+  expect(Controllers.NameEditor.openPlace).toHaveBeenCalledWith(
+    "burg",
+    1,
+    expect.objectContaining({ owner: "burgEditor" })
+  );
 });

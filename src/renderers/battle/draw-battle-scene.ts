@@ -2,6 +2,7 @@ import { color, contours, curveBasisClosed, curveCatmullRom, line, select } from
 import { type BattleLook, DEFAULT_BATTLE_OPTIONS } from "@/data/battle-options";
 import { BATTLE_ACTION_LABELS, BATTLE_STATUS_LABELS } from "@/data/id-labels";
 import { Icons } from "@/model/icons";
+import { MapEntities } from "@/model/map-entities";
 import { type Battalion, type Battle, Battles } from "@/model/political/battle/battle";
 import type { Side } from "@/model/political/battle/battle-rules";
 import { BattleScale } from "@/model/political/battle/battle-scale";
@@ -869,14 +870,16 @@ class BattleSceneRenderer {
       const x = burg.x + dx;
       const top = Math.min(...ys) - BURG_NAME_GAP * pt;
       const below = top < box.y + 24 * pt ? Math.max(...ys) + (BURG_NAME_GAP + 9) * pt : top;
-      const name = `${burg.name} ${burg.group.toLowerCase()}`;
+      const burgName = burg.i ? MapEntities.getName({ type: "burg", id: burg.i }) : burg.name;
+      const name = `${burgName || burg.name} ${burg.group.toLowerCase()}`;
       this.label(labels, field, name, x, below, 13, INK);
     }
 
     const course = line<Point>().curve(curveCatmullRom.alpha(0.5));
     field.rivers.forEach((river, i) => {
-      if (!river.name) return;
-      const stretch = this.getRiverStretch(river, field, (river.name.length * RIVER_NAME_EM + 1) * 11 * pt);
+      const riverName = river.i ? MapEntities.getName({ type: "river", id: river.i }) : river.name;
+      if (!riverName) return;
+      const stretch = this.getRiverStretch(river, field, (riverName.length * RIVER_NAME_EM + 1) * 11 * pt);
       if (stretch.length < 2) return;
       if (stretch[0][0] > stretch.at(-1)![0]) stretch.reverse(); // read left to right
       // the text runs along the course, a turn to its right puts the bend's outer side above it
@@ -896,7 +899,7 @@ class BattleSceneRenderer {
         .attr("href", `#battleRiverCourse${i}`)
         .attr("startOffset", "50%")
         .attr("text-anchor", "middle")
-        .text(river.name);
+        .text(riverName);
       this.sizeRiverName(name.node()!, pt);
     });
   }

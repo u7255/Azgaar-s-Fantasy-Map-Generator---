@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { MilitaryUnit } from "@/types/military";
-import { getUnitPower, upgradeLegacyMilitaryUnit } from "./military-units";
+import { Catalog } from "@/utils/i18n";
+import { getMilitaryUnitName, getUnitPower, upgradeLegacyMilitaryUnit } from "./military-units";
 
 const legacy = (name: string, type: string, power: number) =>
   upgradeLegacyMilitaryUnit({ icon: "x", name, rural: 0, urban: 0, crew: 1, type, separate: 0, power }) as MilitaryUnit;
+
+afterEach(() => Catalog.use("en", {}));
 
 describe("upgradeLegacyMilitaryUnit", () => {
   it("keeps the power of every default unit saved before v1.159.0", () => {
@@ -28,5 +31,13 @@ describe("upgradeLegacyMilitaryUnit", () => {
   it("leaves a unit that has its traits alone", () => {
     const unit = { name: "x", attack: 2, defense: 1, speed: 4.3, range: 0, morale: 1 };
     expect(upgradeLegacyMilitaryUnit({ ...unit, power: 9 })).toEqual(unit);
+  });
+
+  it("shows default unit names in the interface language", () => {
+    Catalog.use("zh", { Cavalry: "骑兵", Infantry: "步兵", Levies: "征召兵" });
+
+    expect(getMilitaryUnitName("levies")).toBe("征召兵");
+    expect(getMilitaryUnitName("infantry")).toBe("步兵");
+    expect(getMilitaryUnitName("cavalry")).toBe("骑兵");
   });
 });

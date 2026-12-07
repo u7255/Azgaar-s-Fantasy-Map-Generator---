@@ -6,6 +6,7 @@ import { Corruption } from "@/model/economy/corruption";
 import { Goods } from "@/model/economy/goods-generator";
 import { PROSPERITY_LEVELS } from "@/model/economy/prosperity";
 import { StateOrders } from "@/model/economy/state-orders";
+import { MapEntities } from "@/model/map-entities";
 import { Stability } from "@/model/political/stability";
 import { formatPrice } from "@/model/units";
 import { goodBadge } from "@/renderers/draw-goods";
@@ -476,14 +477,18 @@ function downloadCsv(kind: Kind, id: number): void {
     byGood
       .flatMap((value, goodId) => (value > 0 ? [[goodId, value] as const] : []))
       .sort((a, b) => b[1] - a[1])
-      .map(([goodId, value]) => [section, Goods.get(goodId)?.name ?? goodId, rn(value, 2)]);
+      .map(([goodId, value]) => {
+        const good = Goods.get(goodId);
+        return [section, good ? Goods.getName(good) : goodId, rn(value, 2)];
+      });
 
   const rows = summary.map(([item, value]) => ["Summary", item, value]);
   if (kind === "province") rows.push(...goods("Goods Made", (accounts as ProvinceAccounts).output));
   else {
     const trade = Accounts.getTrade(id);
     const partners = [...trade.partners].sort((a, b) => b[1].exports + b[1].imports - a[1].exports - a[1].imports);
-    const partnerName = (stateId: number) => pack.states[stateId]?.name || "Neutrals";
+    const partnerName = (stateId: number) =>
+      pack.states[stateId]?.i ? MapEntities.getName({ type: "state", id: stateId }) : t("Neutrals");
     rows.push(
       ...goods("Goods Made", Accounts.getOutput(id)),
       ...goods("Exports", trade.exported),
@@ -492,7 +497,7 @@ function downloadCsv(kind: Kind, id: number): void {
       ...partners.map(([stateId, { imports }]) => ["Imports From", partnerName(stateId), rn(imports, 2)])
     );
   }
-  Csv.download(`Economy_${entity.name || id}`, ["Section", "Item", "Value"], rows);
+  Csv.download(`Economy_${MapEntities.getName({ type: kind, id }) || id}`, ["Section", "Item", "Value"], rows);
 }
 
 export const EconomyOverview = { open };

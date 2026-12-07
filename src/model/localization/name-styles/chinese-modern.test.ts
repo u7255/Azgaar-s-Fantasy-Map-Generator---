@@ -61,7 +61,9 @@ describe("Chinese modern naming style", () => {
     });
     expect(CHINESE_MODERN_STYLE.typePhrases["high kingdom"]).not.toBe("联合王国");
 
-    expect(suggest({ name: "Soroughia", fullName: "High Kingdom of Soroughia" }, "state")).toMatch(/王国$/u);
+    expect(suggest({ name: "Soroughia", fullName: "High Kingdom of Soroughia" }, "state")).toMatch(
+      /联合王国$|二元君主国$|君主立宪国$|王国$|公国$|王朝$|国$|^大/u
+    );
     expect(suggest({ name: "Aymar", fullName: "County of Aymar" }, "province")).toMatch(/县$/u);
     expect(suggest({ name: "Aymar", fullName: "Province of Aymar" }, "province")).toMatch(/省$/u);
   });

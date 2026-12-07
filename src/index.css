@@ -1131,7 +1131,11 @@ fieldset {
   font-size: calc(12px + 0.5vw);
   white-space: pre-line;
   z-index: 99999;
-  background: linear-gradient(0.1turn, #ffffff00, #c71d1d66, #ffffff00);
+  background: none;
+}
+
+#tooltip:empty {
+  opacity: 0 !important;
 }
 
 #optionsContent table {

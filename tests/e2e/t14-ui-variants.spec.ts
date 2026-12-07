@@ -65,6 +65,7 @@ test("classic is applied before boot and keeps the compact menu, About, and flat
 
 test("refined stays the default and keeps the sidebar, review area, and edition cards", async ({ page }) => {
   await page.setViewportSize({ width: 1161, height: 875 });
+  await page.addInitScript(() => localStorage.setItem("fmg-options", JSON.stringify({ app: { language: "zh" } })));
   await page.goto("/?seed=t14-refined&width=1161&height=875");
   await waitForMap(page);
 
@@ -73,6 +74,9 @@ test("refined stays the default and keeps the sidebar, review area, and edition 
   expect(
     await page.evaluate(() => getComputedStyle(document.getElementById("mapLayers")!).gridTemplateColumns.split(" ").length)
   ).toBe(4);
+  await page.click("#optionsTab");
+  await expect(page.locator("#interfaceVariant option:checked")).toHaveText("近视友好");
+  await page.click("#layersTab");
   await page.click("#styleTab");
   await page.locator("#styleForm .row").first().waitFor({ state: "attached" });
   expect(
@@ -132,6 +136,46 @@ test("the selector applies immediately, survives reload, and leaves generated ma
 
   mkdirSync(EVIDENCE, { recursive: true });
   await page.screenshot({ path: `${EVIDENCE}/classic-menu-480x800.png` });
+});
+
+test("the panel edge never turns the whole About text into a tooltip", async ({ page }) => {
+  await page.goto("/?seed=t14-tooltip-empty&width=1280&height=720");
+  await waitForMap(page);
+
+  await page.click("#optionsTrigger");
+  await page.click("#aboutTab");
+  await page.locator("#aboutTab").hover();
+  await expect(page.locator("#tooltip")).not.toBeEmpty();
+
+  const panelEdge = await page.evaluate(() => {
+    const panel = document.getElementById("options")!.getBoundingClientRect();
+    const content = document.getElementById("aboutContent")!.getBoundingClientRect();
+    const x = Math.round(panel.right - 1);
+    const y = Math.round(content.top + 1);
+    return { x, y, targetId: document.elementFromPoint(x, y)?.id };
+  });
+  expect(panelEdge.targetId).toBe("options");
+  await page.waitForTimeout(75);
+  await page.locator("#options").dispatchEvent("mousemove", {
+    clientX: panelEdge.x,
+    clientY: panelEdge.y
+  });
+  await expect(page.locator("#tooltip")).toHaveText("", { timeout: 2000 });
+  const emptyTooltip = await page.locator("#tooltip").evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      text: element.textContent,
+      opacity: style.opacity,
+      backgroundImage: style.backgroundImage,
+      height: element.getBoundingClientRect().height
+    };
+  });
+  expect(emptyTooltip).toMatchObject({
+    text: "",
+    opacity: "0",
+    backgroundImage: "none",
+    height: 0
+  });
 });
 
 test("both variants fit the desktop and narrow acceptance viewports", async ({ page }) => {

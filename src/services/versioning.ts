@@ -122,10 +122,15 @@ function announceVersion(): void {
 
   const storedVersion = localStorage.getItem("version");
   if (!storedVersion || compareVersions(storedVersion, VERSION, { major: true, minor: true, patch: false }).isOlder) {
-    setTimeout(() => {
+    const openWhenIdle = () => {
+      if (options.app.mode) {
+        setTimeout(openWhenIdle, 2000);
+        return;
+      }
       localStorage.setItem("version", VERSION); // stored once shown, so the window opens once
       Services.ReleaseNotes.open({ afterUpdate: true });
-    }, 6000);
+    };
+    setTimeout(openWhenIdle, 6000);
   } else if (compareVersions(storedVersion, VERSION).isOlder) {
     localStorage.setItem("version", VERSION);
     tip(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), true, "success", 6000);

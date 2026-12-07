@@ -46,6 +46,17 @@ describe("data tips", () => {
     expect(document.getElementById("tooltip")!.textContent).toBe("Click to sort by Asentamientos");
   });
 
+  test("a clipped panel does not turn its whole text into a tooltip", async () => {
+    document.body.innerHTML =
+      '<div id="tooltip"></div><section id="panel" style="overflow-x: hidden"><p>Check out our other projects</p><p>Armoria: a tool for creating coats of arms</p><p>Deorum: gallery of fantasy characters</p></section>';
+    const { showDataTip } = await import("./tooltips");
+    const panel = document.getElementById("panel") as HTMLElement;
+
+    cutTo(panel, 800);
+    showDataTip({ target: panel } as unknown as Event);
+    expect(document.getElementById("tooltip")!.textContent).toBe("");
+  });
+
   test("leaving a data-tip element clears the hover tip", async () => {
     document.body.innerHTML =
       '<div id="tooltip"></div><div data-tip="Share on Facebook"><span id="link">f</span></div><p id="plain">About text</p>';
@@ -57,6 +68,7 @@ describe("data tips", () => {
 
     showDataTip({ target: document.getElementById("plain") } as unknown as Event);
     expect(tooltip.textContent).toBe("");
+    expect(tooltip.style.background).toBe("none");
   });
 
   test("leaving a data-tip element restores the pinned tip", async () => {

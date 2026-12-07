@@ -659,7 +659,7 @@ export function getBurgFigures(burg: Burg, flows = getFlows()): (string | number
     goods
       .flatMap(([goodId, units]) => {
         const good = Goods.get(goodId);
-        return good && units ? [`${good.name}: ${rn(units, 2)}`] : [];
+        return good && units ? [`${Goods.getName(good)}: ${rn(units, 2)}`] : [];
       })
       .join("; ");
   return [

@@ -10,6 +10,7 @@ export function drawScaleBar(
   width = viewport.width,
   height = viewport.height
 ): void {
+  if (!Number.isFinite(scaleLevel) || scaleLevel <= 0) return;
   const parentEl = parent || ensureEl<SVGSVGElement>("map");
   const scaleBar = select(parentEl).select<SVGGElement>("#scaleBar");
 

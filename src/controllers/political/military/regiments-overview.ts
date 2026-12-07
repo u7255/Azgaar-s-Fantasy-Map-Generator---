@@ -5,6 +5,7 @@ import { Icons } from "@/model/icons";
 import { MapEntities } from "@/model/map-entities";
 import type { Regiment } from "@/model/political/military-generator";
 import { Military } from "@/model/political/military-generator";
+import { getMilitaryUnitName } from "@/model/political/military-units";
 import type { State } from "@/model/political/states-generator";
 import { Tags } from "@/model/tags";
 import { drawRegiment } from "@/renderers/draw-military";
@@ -166,7 +167,7 @@ const unitColumnKey = (name: string) => `unit:${name}`;
 function getRegimentColumns(): EditorColumn<RegimentRow>[] {
   const unitColumns: EditorColumn<RegimentRow>[] = options.map.military.units.map(unit => ({
     key: unitColumnKey(unit.name),
-    label: capitalize(unit.name.replace(/_/g, " ")),
+    label: getMilitaryUnitName(unit.name),
     width: "5em",
     mobileHidden: true,
     tip: sentences(t("{{unit}} units number", { unit: unit.name }), t("Click to sort")),
@@ -275,7 +276,7 @@ function renderRegimentsPage(view: TableView<RegimentRow>): void {
       const unitCells = options.map.military.units
         .map(unit => {
           const value = regiment.u[unit.name] || 0;
-          return `<div data-col="${unitColumnKey(unit.name)}" data-tip="${t("{{unit}} units number", { unit: capitalize(unit.name) })}">${percentage ? percent(value, unitTotals[unit.name]) : Military.getTroops(value)}</div>`;
+          return `<div data-col="${unitColumnKey(unit.name)}" data-tip="${t("{{unit}} units number", { unit: getMilitaryUnitName(unit.name) })}">${percentage ? percent(value, unitTotals[unit.name]) : Military.getTroops(value)}</div>`;
         })
         .join("");
       const emblem = `<span data-col="emblem" data-tip="${t("Regiment's emblem")}">${Icons.html(regiment.icon ?? "")}</span>`;
@@ -313,7 +314,7 @@ function renderRegimentsPage(view: TableView<RegimentRow>): void {
 
   const footer = ensureEl("regimentsFooter");
   footer.innerHTML = /* html */ `<div style="margin-left:4px">${t("Regiments")}:&nbsp;${view.all.length}</div>
-    ${options.map.military.units.map(unit => `<div data-col="${unitColumnKey(unit.name)}" style="margin-left:12px">${capitalize(unit.name)}:&nbsp;${si(Military.getTroops(unitTotals[unit.name]))}</div>`).join("")}
+    ${options.map.military.units.map(unit => `<div data-col="${unitColumnKey(unit.name)}" style="margin-left:12px">${getMilitaryUnitName(unit.name)}:&nbsp;${si(Military.getTroops(unitTotals[unit.name]))}</div>`).join("")}
     <div data-col="total" style="margin-left:12px">${t("Total")}:&nbsp;${si(Military.getTroops(total))}</div>
     <div data-col="power" style="margin-left:12px">${t("Power")}:&nbsp;${si(Military.getTroops(power))}</div>`;
   renderEditorPagination(footer, view, regimentsTable.goto);

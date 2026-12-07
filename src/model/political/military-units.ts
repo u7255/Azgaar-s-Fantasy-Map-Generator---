@@ -1,7 +1,9 @@
 import { GOODS_DATA } from "@/data/goods";
 import { Icons } from "@/model/icons";
 import type { MilitaryUnit } from "@/types/military";
+import { t } from "@/utils/i18n";
 import { rn } from "@/utils/number-utils";
+import { capitalize } from "@/utils/string-utils";
 
 export const FOOT_SPEED = 4.3; // km/h of troops on foot: 1.2 m/s
 const RANGE_POWER = 680; // metres of range that double the power
@@ -15,6 +17,18 @@ export function getUnitPower(unit: Traits): number {
   const range = 1 + Math.max(unit.range, 0) / RANGE_POWER;
   const morale = Math.max(unit.morale, 0); // losses shake a unit the less the steadier it is
   return strength * speed * range * morale || 0;
+}
+
+/** Military unit names are saved in English; their display label follows the interface language. */
+export function getMilitaryUnitName(name: string): string {
+  const label = capitalize(name.replace(/_/g, " "));
+  if (label === "Levies") return t("Levies");
+  if (label === "Infantry") return t("Infantry");
+  if (label === "Archers") return t("Archers");
+  if (label === "Cavalry") return t("Cavalry");
+  if (label === "Artillery") return t("Artillery");
+  if (label === "Fleet") return t("Fleet");
+  return label;
 }
 
 /** A unit saved with a single power gets the traits of the default unit of its type, else of infantry, scaled to keep that power */

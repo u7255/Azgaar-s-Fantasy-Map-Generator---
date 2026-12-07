@@ -62,7 +62,7 @@ export function pickLimitation({
 }): void {
   const entries = items
     .filter(item => item.i && !item.removed)
-    .sort((a, b) => (a.fullName || a.name).localeCompare(b.fullName || b.name));
+    .sort((a, b) => itemName(a, entityType).localeCompare(itemName(b, entityType)));
 
   const rows = entries.map(
     item => /* html */ `<div style="break-inside: avoid; display: flex; align-items: center; gap: .2em">

@@ -132,8 +132,9 @@ export function showMainTip(): void {
   const tooltip = getTooltip();
   if (!tooltip) return;
   delete tooltip.dataset.hover;
-  tooltip.style.background = tooltip.dataset.color || "";
-  render(tooltip, tooltip.dataset.main || "");
+  const main = tooltip.dataset.main || "";
+  render(tooltip, main);
+  tooltip.style.background = main ? tooltip.dataset.color || TIP_BACKGROUND.info : "none";
 }
 
 export function clearMainTip(): void {
@@ -147,6 +148,7 @@ export function clearMainTip(): void {
   tooltip.dataset.color = "";
   tooltip.dataset.main = "";
   tooltip.innerHTML = "";
+  tooltip.style.background = "none";
 }
 
 /** Show the hovered element's data-tip, led by its full text if cut, with its desktop shortcut */
@@ -209,7 +211,10 @@ function getClippedText(element: HTMLElement): string {
   if (element.closest("[data-no-clipped-tip]")) return "";
   if (element.scrollWidth <= element.clientWidth || getComputedStyle(element).overflowX === "visible") return "";
   const text = element instanceof HTMLInputElement ? element.value : element.textContent;
-  return text?.trim() ?? "";
+  const trimmed = text?.trim() ?? "";
+  // Only a short leaf label is a clipped value. Panels and sections contain
+  // whole pages of text and must never become one oversized tooltip.
+  return element.children.length === 0 && trimmed.length <= 160 ? trimmed : "";
 }
 
 function showLockTip(target: HTMLElement): void {

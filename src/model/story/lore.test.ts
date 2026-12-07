@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  createLocalizedName,
-  type LocalizedNames
-} from "@/model/localization/localized-names";
+import { createLocalizedName, type LocalizedNames } from "@/model/localization/localized-names";
 import { Options } from "@/model/options/options-model";
 import { mapSchema } from "@/model/options/options-schema";
 import { Lore } from "./lore";

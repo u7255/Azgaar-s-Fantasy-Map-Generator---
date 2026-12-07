@@ -177,11 +177,11 @@ describe("Omnibar public behavior", () => {
     pack.cells.good = Uint16Array.from([0, 1]);
     pack.markets = [{ i: 1, centerBurgId: 1, color: "#fff", goods: {} }];
     pack.cultures = [
-      { i: 0, name: "Wildlands", base: 0, shield: "", type: "Generic" },
+      { i: 0, name: "Wildlands", base: "human-generic", shield: "", type: "Generic" },
       {
         i: 1,
         name: "Aeloran",
-        base: 0,
+        base: "human-generic",
         shield: "",
         type: "Generic",
         center: 0,

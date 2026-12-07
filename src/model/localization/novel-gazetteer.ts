@@ -1,3 +1,4 @@
+import { pinyin } from "pinyin-pro";
 import {
   combineBilingualName,
   type LocalizedName,
@@ -6,7 +7,6 @@ import {
 } from "@/model/localization/localized-names";
 import { ENTITY_TYPES, type EntityRef, type EntityType, MapEntities } from "@/model/map-entities";
 import { getPeople } from "@/model/units";
-import { pinyin } from "pinyin-pro";
 
 export const NOVEL_GAZETTEER_MODES = [
   "zh",

@@ -192,6 +192,19 @@ describe("T06 review model", () => {
     expect(store.applyPreviews(rows)).toMatchObject({ changed: 0 });
   });
 
+  it("does not mark repeated source labels as a conflict when the Chinese names differ", () => {
+    pack.states.push({
+      i: 2,
+      name: "Ardenia",
+      fullName: "Kingdom of Ardenia",
+      localizedNames: { zh: localized("另一国", "Ardenia") }
+    } as never);
+    pack.states[1].localizedNames = { zh: localized("阿登国", "Ardenia") };
+
+    const rows = listNameReviewRows().filter(row => row.type === "state");
+    expect(rows.every(row => !row.isConflict)).toBe(true);
+  });
+
   it("rechecks the current map before applying a stale preview snapshot", () => {
     pack.states[1].localizedNames = { zhPreview: localized("共同国名", "Ardenia", "preview") };
     const store = new NameReviewStore();

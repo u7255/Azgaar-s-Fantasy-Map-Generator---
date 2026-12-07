@@ -2,6 +2,7 @@
 import { pointer } from "d3";
 import { Controllers } from "@/controllers";
 import { Pack } from "@/model/graph/pack-generator";
+import { MapEntities } from "@/model/map-entities";
 import { Dates } from "@/model/story/dates";
 import { Events, type EventType, isSided, type MapEvent } from "@/model/story/events";
 import { Tags } from "@/model/tags";
@@ -165,8 +166,9 @@ function typeOptions(): string {
 function stateOptions(exclude: number[] = []): string {
   return pack.states
     .filter(state => state.i && !state.removed && !exclude.includes(state.i))
+    .map(state => ({ id: state.i, name: MapEntities.getName({ type: "state", id: state.i }) }))
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map(state => `<option value="${state.i}">${escapeHtml(state.name)}</option>`)
+    .map(({ id, name }) => `<option value="${id}">${escapeHtml(name)}</option>`)
     .join("");
 }
 
