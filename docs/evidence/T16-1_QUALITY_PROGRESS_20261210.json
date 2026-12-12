@@ -1,0 +1,101 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-10",
+  "status": "in-progress",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 1851,
+  "suffixConcentrationGroups": 0,
+  "byStyle": [
+    {
+      "style": "western-medieval",
+      "hardFailures": 0,
+      "softFailures": 176
+    },
+    {
+      "style": "western-early-modern",
+      "hardFailures": 0,
+      "softFailures": 307
+    },
+    {
+      "style": "western-industrial",
+      "hardFailures": 0,
+      "softFailures": 536
+    },
+    {
+      "style": "western-modern",
+      "hardFailures": 0,
+      "softFailures": 538
+    },
+    {
+      "style": "chinese-classical",
+      "hardFailures": 0,
+      "softFailures": 9
+    },
+    {
+      "style": "chinese-early-modern",
+      "hardFailures": 0,
+      "softFailures": 3
+    },
+    {
+      "style": "chinese-modern",
+      "hardFailures": 0,
+      "softFailures": 2
+    },
+    {
+      "style": "mixed-chinese-slavic",
+      "hardFailures": 0,
+      "softFailures": 280
+    }
+  ],
+  "duplicateStemAnalysis": {
+    "duplicateGroups": 1616,
+    "sameSourceNaturalInstances": 145,
+    "differentSourceCollisionEntries": 1842,
+    "oneCharacterStems": 62,
+    "twoCharacterStems": 310,
+    "threePlusCharacterStems": 1479,
+    "notes": [
+      "Duplicate stems from the same source are now treated as natural source reuse and are not counted as quality failures.",
+      "Duplicate stems across different sources remain soft failures.",
+      "Most remaining collisions are transliteration compression or shared source roots, so they belong primarily to T16-2 rather than continued suffix tuning."
+    ]
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 20,
+      "tests": 445,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 86,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "extractStringsCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261210-v7.json",
+    "duplicateStemAnalysis": ".cache/t16-1-duplicate-stem-analysis-20261210-v2.json",
+    "manualLanguageSamples": "docs/evidence/T16-1_MANUAL_LANGUAGE_SAMPLES_20261210.md"
+  },
+  "manualReview": {
+    "sampleCount": 240,
+    "samplesPerStyle": 30,
+    "status": "awaiting-human-review"
+  },
+  "notes": [
+    "The audit suffix table now recognizes all context-specific endings used by the name generator.",
+    "The live audit now distinguishes same-source reuse from different-source stem collisions.",
+    "Zone suffix balancing was extended after the expanded audit exposed a 53.3 percent concentration.",
+    "No package, release, upload, full Playwright run, or official external roundtrip was performed in this step."
+  ]
+}

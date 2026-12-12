@@ -34,7 +34,7 @@ describe("western medieval naming style", () => {
 
   it("keeps restrained settlement and route suffixes", () => {
     expect(WESTERN_MEDIEVAL_STYLE.suffixes.burg).toEqual(["堡", "镇", "村", "港", "寨"]);
-    expect(WESTERN_MEDIEVAL_STYLE.suffixes.route).toEqual(["道", "路", "径", "桥", "关"]);
+    expect(WESTERN_MEDIEVAL_STYLE.suffixes.route).toEqual(["道", "路", "径", "关"]);
     expect(WESTERN_MEDIEVAL_STYLE.suffixes.burg).not.toContain("厂");
     expect(WESTERN_MEDIEVAL_STYLE.suffixes.route).not.toContain("铁路");
   });

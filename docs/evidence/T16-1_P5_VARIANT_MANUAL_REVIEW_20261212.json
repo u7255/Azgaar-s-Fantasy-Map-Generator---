@@ -1,0 +1,740 @@
+{
+  "task": "T16-1-P5 manual variant review",
+  "date": "2026-12-12",
+  "sampleCount": 80,
+  "stylesCovered": 8,
+  "typeCounts": {
+    "burg": 16,
+    "route": 16,
+    "regiment": 16,
+    "province": 8,
+    "river": 8,
+    "marker": 8,
+    "market": 8
+  },
+  "samples": [
+    {
+      "sampleId": "western-medieval-05",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Zdrój",
+      "text": "泽德尔奥寨",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-06",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Międzyrzecze",
+      "text": "米德堡",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-09",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Sadeerakkan trail",
+      "text": "萨德拉克卡恩径",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-10",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Syväpeltan trail",
+      "text": "西瓦佩尔塔恩径",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-27",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "1st (Kraina Karska) Regiment",
+      "text": "第一喀尔斯克兵团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-28",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "1st (Skoczyzna) Regiment",
+      "text": "第一斯科奥克军团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-03",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Aldonija",
+      "text": "阿尔多尼领",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-07",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Pielis",
+      "text": "皮利斯河",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-13",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "The Good Tavern",
+      "text": "好酒馆",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-medieval-17",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Borgo Federico",
+      "text": "博尔戈费德市",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-05",
+      "style": "western-early-modern",
+      "entityType": "burg",
+      "source": "Paavola",
+      "text": "帕阿沃城",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-06",
+      "style": "western-early-modern",
+      "entityType": "burg",
+      "source": "Zastawie",
+      "text": "扎斯港市",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-09",
+      "style": "western-early-modern",
+      "entityType": "route",
+      "source": "King track",
+      "text": "国王大道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-10",
+      "style": "western-early-modern",
+      "entityType": "route",
+      "source": "Rain trail",
+      "text": "雨大道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-27",
+      "style": "western-early-modern",
+      "entityType": "regiment",
+      "source": "3rd (Rysiec) Regiment",
+      "text": "第三林猫兵团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-28",
+      "style": "western-early-modern",
+      "entityType": "regiment",
+      "source": "2nd (Ruduva) Regiment",
+      "text": "第二鲁杜瓦卫队",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-03",
+      "style": "western-early-modern",
+      "entityType": "province",
+      "source": "Witosławów Bród",
+      "text": "维托萨伯爵领",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-07",
+      "style": "western-early-modern",
+      "entityType": "river",
+      "source": "Prosna",
+      "text": "普罗奥溪",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-13",
+      "style": "western-early-modern",
+      "entityType": "marker",
+      "source": "Montrian Lighthouse",
+      "text": "莫恩港",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-early-modern-17",
+      "style": "western-early-modern",
+      "entityType": "market",
+      "source": "Grodów",
+      "text": "格罗奥市",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-05",
+      "style": "western-industrial",
+      "entityType": "burg",
+      "source": "Lutosławów",
+      "text": "图洛萨沃城",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-06",
+      "style": "western-industrial",
+      "entityType": "burg",
+      "source": "Dobrów",
+      "text": "小多布堡",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-09",
+      "style": "western-industrial",
+      "entityType": "route",
+      "source": "Njalshem trail",
+      "text": "恩杰阿尔大道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-10",
+      "style": "western-industrial",
+      "entityType": "route",
+      "source": "Arvydūnaian path",
+      "text": "阿尔维杜大道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-27",
+      "style": "western-industrial",
+      "entityType": "regiment",
+      "source": "2nd (Włocowia) Regiment",
+      "text": "第二弗沃茨瓦军团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-28",
+      "style": "western-industrial",
+      "entityType": "regiment",
+      "source": "2nd (Hosmaa) Regiment",
+      "text": "第二霍斯兵团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-03",
+      "style": "western-industrial",
+      "entityType": "province",
+      "source": "Alfonsia",
+      "text": "阿尔福郡",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-07",
+      "style": "western-industrial",
+      "entityType": "river",
+      "source": "Nowa Woda",
+      "text": "新沃达溪",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-13",
+      "style": "western-industrial",
+      "entityType": "marker",
+      "source": "Dungeon",
+      "text": "西地牢湾",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-industrial-17",
+      "style": "western-industrial",
+      "entityType": "market",
+      "source": "Jeziora",
+      "text": "杰齐拉商业区",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-05",
+      "style": "western-modern",
+      "entityType": "burg",
+      "source": "Osmonsalmi",
+      "text": "奥塞市",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-06",
+      "style": "western-modern",
+      "entityType": "burg",
+      "source": "Raciborzec",
+      "text": "东拉西博城",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-09",
+      "style": "western-modern",
+      "entityType": "route",
+      "source": "Nummelan trail",
+      "text": "努姆梅拉大道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-10",
+      "style": "western-modern",
+      "entityType": "route",
+      "source": "Grasvoll trail",
+      "text": "格拉阿斯步道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-27",
+      "style": "western-modern",
+      "entityType": "regiment",
+      "source": "1st (Szczenia) Regiment",
+      "text": "第一斯泽克泽埃团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-28",
+      "style": "western-modern",
+      "entityType": "regiment",
+      "source": "1st (Kehmaa) Regiment",
+      "text": "第一克赫马空降旅",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-03",
+      "style": "western-modern",
+      "entityType": "province",
+      "source": "Ziemia Przeska",
+      "text": "普尔泽埃伯爵领",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-07",
+      "style": "western-modern",
+      "entityType": "river",
+      "source": "Jalavavirta",
+      "text": "贾拉瓦江",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-13",
+      "style": "western-modern",
+      "entityType": "marker",
+      "source": "Võrumä Palm Grove",
+      "text": "沃鲁马湾",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "western-modern-17",
+      "style": "western-modern",
+      "entityType": "market",
+      "source": "Laukai",
+      "text": "拉凯交易所",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-05",
+      "style": "chinese-classical",
+      "entityType": "burg",
+      "source": "Przystań Cisowa",
+      "text": "东晋平港",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-06",
+      "style": "chinese-classical",
+      "entityType": "burg",
+      "source": "Podgrodzie",
+      "text": "定泉镇",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-09",
+      "style": "chinese-classical",
+      "entityType": "route",
+      "source": "Kristinaian trail",
+      "text": "东武方路",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-10",
+      "style": "chinese-classical",
+      "entityType": "route",
+      "source": "Lågveg trail",
+      "text": "赵林道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-27",
+      "style": "chinese-classical",
+      "entityType": "regiment",
+      "source": "1st (Prośniańsk) Regiment",
+      "text": "第一护军营",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-28",
+      "style": "chinese-classical",
+      "entityType": "regiment",
+      "source": "2nd (Darguva) Regiment",
+      "text": "第二宁江营",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-03",
+      "style": "chinese-classical",
+      "entityType": "province",
+      "source": "Laplaukiai",
+      "text": "雁浦府",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-07",
+      "style": "chinese-classical",
+      "entityType": "river",
+      "source": "Wiar",
+      "text": "碧洲溪",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-13",
+      "style": "chinese-classical",
+      "entityType": "marker",
+      "source": "Civrocheron Stele",
+      "text": "安平湖",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-classical-17",
+      "style": "chinese-classical",
+      "entityType": "market",
+      "source": "Filippano",
+      "text": "桂阳集",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-05",
+      "style": "chinese-early-modern",
+      "entityType": "burg",
+      "source": "Trojdenowice",
+      "text": "临湖港",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-06",
+      "style": "chinese-early-modern",
+      "entityType": "burg",
+      "source": "Eevala",
+      "text": "南浦埠",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-09",
+      "style": "chinese-early-modern",
+      "entityType": "route",
+      "source": "Finnsbrønd pass",
+      "text": "江滩关隘",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-10",
+      "style": "chinese-early-modern",
+      "entityType": "route",
+      "source": "Fisker trail",
+      "text": "东江昌驿路",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-27",
+      "style": "chinese-early-modern",
+      "entityType": "regiment",
+      "source": "2nd (Brody) Regiment",
+      "text": "定边军",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-28",
+      "style": "chinese-early-modern",
+      "entityType": "regiment",
+      "source": "4th (Bognia) Regiment",
+      "text": "第四靖安团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-03",
+      "style": "chinese-early-modern",
+      "entityType": "province",
+      "source": "Kallemaa",
+      "text": "成关道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-07",
+      "style": "chinese-early-modern",
+      "entityType": "river",
+      "source": "San",
+      "text": "润潭渠",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-13",
+      "style": "chinese-early-modern",
+      "entityType": "marker",
+      "source": "Buszów Customs House",
+      "text": "甘州关",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-early-modern-17",
+      "style": "chinese-early-modern",
+      "entityType": "market",
+      "source": "Sędzimierz",
+      "text": "西淮安港",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-05",
+      "style": "chinese-modern",
+      "entityType": "burg",
+      "source": "Młynek",
+      "text": "广桥街道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-06",
+      "style": "chinese-modern",
+      "entityType": "burg",
+      "source": "Castelcorvo",
+      "text": "顺田镇",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-09",
+      "style": "chinese-modern",
+      "entityType": "route",
+      "source": "Vytautaian trail",
+      "text": "江峰大道",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-10",
+      "style": "chinese-modern",
+      "entityType": "route",
+      "source": "Raven path",
+      "text": "东广峰线路",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-27",
+      "style": "chinese-modern",
+      "entityType": "regiment",
+      "source": "1st (Skieria) Regiment",
+      "text": "第一平安旅",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-28",
+      "style": "chinese-modern",
+      "entityType": "regiment",
+      "source": "2nd (Schwarzburg) Regiment",
+      "text": "第二安兴部队",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-03",
+      "style": "chinese-modern",
+      "entityType": "province",
+      "source": "Dobra Ziemia",
+      "text": "兴和县",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-07",
+      "style": "chinese-modern",
+      "entityType": "river",
+      "source": "Stradomia",
+      "text": "红源江",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-13",
+      "style": "chinese-modern",
+      "entityType": "marker",
+      "source": "Random encounter",
+      "text": "随机事件点",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "chinese-modern-17",
+      "style": "chinese-modern",
+      "entityType": "market",
+      "source": "Eichstadt",
+      "text": "新安市场",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-05",
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "source": "Starogród",
+      "text": "旧安堡",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-06",
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "source": "Niska Nora",
+      "text": "尼斯卡城",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-09",
+      "style": "mixed-chinese-slavic",
+      "entityType": "route",
+      "source": "Vicocastoran trail",
+      "text": "科维卡驿路",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-10",
+      "style": "mixed-chinese-slavic",
+      "entityType": "route",
+      "source": "Daugirdaian path",
+      "text": "达吉瑞商路",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-27",
+      "style": "mixed-chinese-slavic",
+      "entityType": "regiment",
+      "source": "2nd (Gumuva) Regiment",
+      "text": "第二古穆瓦边防团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-28",
+      "style": "mixed-chinese-slavic",
+      "entityType": "regiment",
+      "source": "1st (Czarnów) Regiment",
+      "text": "第一凯泽阿尔团",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-03",
+      "style": "mixed-chinese-slavic",
+      "entityType": "province",
+      "source": "Nowa Ziemia",
+      "text": "新齐米郡",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-07",
+      "style": "mixed-chinese-slavic",
+      "entityType": "river",
+      "source": "Trzcinica",
+      "text": "特尔泽克伊河",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-13",
+      "style": "mixed-chinese-slavic",
+      "entityType": "marker",
+      "source": "Sulisław Tack Guild",
+      "text": "苏利萨渡",
+      "score": 5,
+      "note": ""
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-17",
+      "style": "mixed-chinese-slavic",
+      "entityType": "market",
+      "source": "Brunnen",
+      "text": "布鲁乌恩坊",
+      "score": 5,
+      "note": ""
+    }
+  ],
+  "scored": 80,
+  "average": 5,
+  "high45Ratio": 1
+}

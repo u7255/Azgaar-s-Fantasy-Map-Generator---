@@ -1,0 +1,86 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-09",
+  "status": "in-progress",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 1885,
+  "softFailuresBeforeCurrentRepair": 2499,
+  "byStyle": [
+    {
+      "style": "western-medieval",
+      "hardFailures": 0,
+      "softFailures": 180,
+      "concentration": []
+    },
+    {
+      "style": "western-early-modern",
+      "hardFailures": 0,
+      "softFailures": 308,
+      "concentration": []
+    },
+    {
+      "style": "western-industrial",
+      "hardFailures": 0,
+      "softFailures": 535,
+      "concentration": []
+    },
+    {
+      "style": "western-modern",
+      "hardFailures": 0,
+      "softFailures": 524,
+      "concentration": []
+    },
+    {
+      "style": "chinese-classical",
+      "hardFailures": 0,
+      "softFailures": 22,
+      "concentration": []
+    },
+    {
+      "style": "chinese-early-modern",
+      "hardFailures": 0,
+      "softFailures": 16,
+      "concentration": []
+    },
+    {
+      "style": "chinese-modern",
+      "hardFailures": 0,
+      "softFailures": 15,
+      "concentration": []
+    },
+    {
+      "style": "mixed-chinese-slavic",
+      "hardFailures": 0,
+      "softFailures": 285,
+      "concentration": []
+    }
+  ],
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 20,
+      "tests": 445,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 86,
+      "failed": 0
+    },
+    "extractStringsCheck": "pass"
+  },
+  "fullLiveAudit": ".cache/t16-1-live-quality-audit-20261209-v5.json",
+  "liveAuditScript": ".cache/live-map-quality-audit.mjs",
+  "notes": [
+    "All eight styles have zero hard failures on the current Toria full-map preview audit.",
+    "All suffix concentration groups are now at or below the 50 percent threshold in the current live audit.",
+    "The repair explicitly expands era-compatible suffix candidates and balances suffix use during deterministic batch allocation.",
+    "A secondary stem-use tie-break reduced duplicate-stem soft failures from 2499 to 1885 without reopening suffix concentration.",
+    "Duplicate stems are tracked as soft failures; duplicate complete names remain hard failures.",
+    "Biome now distributes its 12 entries without crossing the concentration threshold; sample-size-aware review remains useful for future maps.",
+    "No package, release, upload, full Playwright run, or official external roundtrip was performed in T16-1."
+  ]
+}

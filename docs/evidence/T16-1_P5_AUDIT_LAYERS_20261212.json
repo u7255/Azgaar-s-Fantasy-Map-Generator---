@@ -1,0 +1,86 @@
+{
+  "task": "T16-1-P5 audit layers and variant review",
+  "date": "2026-12-12",
+  "status": "closed",
+  "auditLayers": {
+    "perEntry": [
+      "rawDuplicateStem",
+      "naturalRootFamily",
+      "trueCollision"
+    ],
+    "summary": "duplicateLayerSummary",
+    "groups": "duplicateGroups",
+    "passConditionsChanged": false
+  },
+  "result": {
+    "styles": 8,
+    "entries": 28760,
+    "passing": 28760,
+    "hardFailures": 0,
+    "softFailures": 0,
+    "suffixConcentrationGroups": 0,
+    "rawDuplicateStemGroups": 142,
+    "rawDuplicateStemEntries": 371,
+    "naturalRootFamilyGroups": 142,
+    "naturalRootFamilyEntries": 371,
+    "trueCollisionGroups": 0,
+    "trueCollisionEntries": 0,
+    "needsReviewGroups": 0,
+    "previewTimingMs": 42356,
+    "timingDeltaVsP1": 0.07143
+  },
+  "manualReview": {
+    "file": "docs/evidence/T16-1_P5_VARIANT_MANUAL_REVIEW_20261212.md",
+    "entries": 80,
+    "scored": 80,
+    "average": 5,
+    "high45Ratio": 1,
+    "stylesCovered": 8,
+    "typeCounts": {
+      "burg": 16,
+      "route": 16,
+      "regiment": 16,
+      "province": 8,
+      "river": 8,
+      "marker": 8,
+      "market": 8
+    }
+  },
+  "p4ReReview": {
+    "file": "docs/evidence/T16-1_P4_UNIT_TITLES_RESCORE_V2_20261212.md",
+    "entries": 1,
+    "scored": 1,
+    "average": 5,
+    "reason": "western-modern unit title pool was rebalanced to remove 34 suffix-concentration failures"
+  },
+  "p5ReReview": {
+    "file": "docs/evidence/T16-1_P5_VARIANT_RESCORE_V2_20261212.md",
+    "entries": 1,
+    "scored": 1,
+    "average": 5,
+    "reason": "first consonant-cluster recombination changed Lutosławów from 东卢托萨城 to 图洛萨沃城"
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 23,
+      "tests": 484,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 91,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v38-retained-followups-stable.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v33-retained-followups-stable.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-retained-followups.json"
+  }
+}

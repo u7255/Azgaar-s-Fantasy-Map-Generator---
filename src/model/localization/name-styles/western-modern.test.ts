@@ -68,7 +68,9 @@ describe("western modern naming style", () => {
   it("removes old fortress and county suffixes while keeping modern settlement and route forms", () => {
     expect(WESTERN_MODERN_STYLE.suffixes.burg).toEqual(["市", "城", "镇"]);
     expect(WESTERN_MODERN_STYLE.suffixes.burg).not.toEqual(expect.arrayContaining(["堡", "寨", "郡"]));
-    expect(WESTERN_MODERN_STYLE.suffixes.route).toEqual(expect.arrayContaining(["公路", "大道", "桥"]));
+    expect(WESTERN_MODERN_STYLE.suffixes.route).toEqual(["大道", "公路", "步道"]);
+    expect(WESTERN_MODERN_STYLE.suffixes.river).toEqual(["河", "江", "水道"]);
+    expect(WESTERN_MODERN_STYLE.suffixes.religion).toEqual(["教会", "教团", "教派"]);
   });
 
   it("declares balanced proper-name limits and blocks obsolete administrative terms", () => {

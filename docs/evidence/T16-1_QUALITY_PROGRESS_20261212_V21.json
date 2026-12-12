@@ -1,0 +1,63 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "status": "in-progress-manual-name-library-reviewed",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 1820,
+  "suffixConcentrationGroups": 0,
+  "manualNameLibrary": {
+    "rules": 59,
+    "changedSamples": 45,
+    "implementation": "src/model/localization/manual-name-library.ts",
+    "reviewMarkdown": "docs/evidence/T16-1_MANUAL_NAME_LIBRARY_REVIEW_20261212.md",
+    "reviewJson": "docs/evidence/T16-1_MANUAL_NAME_LIBRARY_REVIEW_20261212.json",
+    "followupFile": "docs/evidence/T16-1_RESCORE_MANUAL_LIBRARY_FOLLOWUP_20261212.md",
+    "affectedIn66SampleSet": 12
+  },
+  "comparisonToPreviousAudit": {
+    "softFailuresBefore": 1838,
+    "softFailuresAfter": 1820,
+    "softFailureDelta": -18
+  },
+  "manualRescore": {
+    "samples": 66,
+    "scored": 65,
+    "missing": 1,
+    "averageOfScored": 4.585,
+    "fourOrFiveShareOfScored": 0.9385,
+    "followupFile": "docs/evidence/T16-1_RESCORE_FOLLOWUP_20261212.md"
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 20,
+      "tests": 452,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 86,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v22-allocation.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v17.json",
+    "baselineAllocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v15.json"
+  },
+  "notes": [
+    "The manual library is scoped by style, entity type and source name.",
+    "Conditional suggestions are used only as collision candidates.",
+    "Middle-dot punctuation in a reviewed name was normalized to Han-only text to preserve the hard gate.",
+    "The four-item follow-up rescore file is still blank."
+  ]
+}

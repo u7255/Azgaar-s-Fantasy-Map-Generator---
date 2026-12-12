@@ -1,0 +1,1339 @@
+[
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "burg",
+    "source": "Podgrodzie",
+    "preferred": "定泉镇"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "burg",
+    "source": "Przystań Cisowa",
+    "preferred": "东晋平港"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "culture",
+    "source": "Angshire",
+    "preferred": "江东部"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "culture",
+    "source": "Polan",
+    "preferred": "燕赵民"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "feature",
+    "source": "Kępa Markowa",
+    "preferred": "山西岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "feature",
+    "source": "Kruczy Ostrów",
+    "preferred": "辽南岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托尔录"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "marker",
+    "source": "Civrocheron Stele",
+    "preferred": "安平湖"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "marker",
+    "source": "Minia Column",
+    "preferred": "河东山"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "market",
+    "source": "Filippano",
+    "preferred": "桂阳集"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "market",
+    "source": "Jaunutūnai",
+    "preferred": "北地坊"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "province",
+    "source": "Ilgynė",
+    "preferred": "上泉州"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "province",
+    "source": "Laplaukiai",
+    "preferred": "雁浦府"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "regiment",
+    "source": "1st (Sędziwój) Regiment",
+    "preferred": "第一平海军"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "regiment",
+    "source": "2nd (Gumuva) Regiment",
+    "preferred": "第二镇勇军"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "regiment",
+    "source": "2nd (Włocowia) Regiment",
+    "preferred": "第二威平军"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "religion",
+    "source": "Astellian Beliefs",
+    "preferred": "正一祠"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "religion",
+    "source": "Jotaut Iconoclasm",
+    "preferred": "紫阳庙"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "river",
+    "source": "Czarnowica",
+    "preferred": "长泉河"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "river",
+    "source": "Wiar",
+    "preferred": "碧洲溪"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "route",
+    "source": "Kristinaian trail",
+    "preferred": "武方路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "route",
+    "source": "Warcisławowan route",
+    "preferred": "鱼贯道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "state",
+    "source": "Kvassland",
+    "preferred": "巴山君国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "state",
+    "source": "Polania",
+    "preferred": "魏公国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "zone",
+    "source": "Berbach Eruption",
+    "preferred": "辽泉野"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-classical",
+    "entityType": "zone",
+    "source": "Skeid Fault",
+    "preferred": "京南野"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "burg",
+    "source": "Eevala",
+    "preferred": "南浦埠"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "burg",
+    "source": "Trojdenowice",
+    "preferred": "临湖港"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "culture",
+    "source": "Norse",
+    "preferred": "诺斯"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "culture",
+    "source": "Tallian",
+    "preferred": "山左族"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "feature",
+    "source": "Aller",
+    "preferred": "岳源湖"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "feature",
+    "source": "Kępa Przelowa",
+    "preferred": "福源岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚录"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "marker",
+    "source": "Buszów Customs House",
+    "preferred": "甘州关"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "marker",
+    "source": "Raala Customs House",
+    "preferred": "襄阳城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "market",
+    "source": "Sędzimierz",
+    "preferred": "淮安港"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "market",
+    "source": "Szymonowo",
+    "preferred": "西临江商埠"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "province",
+    "source": "Kallemaa",
+    "preferred": "成关道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "province",
+    "source": "Stradomsk",
+    "preferred": "扬湖县"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "regiment",
+    "source": "1st (Stara Kraina) Regiment",
+    "preferred": "第一镇平营"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "regiment",
+    "source": "2nd (Gumuva) Regiment",
+    "preferred": "第二常胜营"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "regiment",
+    "source": "2nd (Hosmaa) Regiment",
+    "preferred": "勇海营"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "religion",
+    "source": "Dziesięć Religion",
+    "preferred": "福音教会"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "religion",
+    "source": "Idols of the Sad Buffalo",
+    "preferred": "城隍教团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "river",
+    "source": "Fox's Run",
+    "preferred": "滇滩河"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "river",
+    "source": "San",
+    "preferred": "润潭渠"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "route",
+    "source": "Finnsbrønd pass",
+    "preferred": "江滩关隘"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "route",
+    "source": "Fisker trail",
+    "preferred": "江昌驿路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "state",
+    "source": "Żurawia Ziemia",
+    "preferred": "弘治诸侯国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "zone",
+    "source": "Langdongayan Tsunami",
+    "preferred": "济泰境"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-early-modern",
+    "entityType": "zone",
+    "source": "Skeid Fault",
+    "preferred": "洛湾境"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "burg",
+    "source": "Castelcorvo",
+    "preferred": "顺田镇"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "burg",
+    "source": "Młynek",
+    "preferred": "广桥街道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "culture",
+    "source": "Polan",
+    "preferred": "山南族"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "culture",
+    "source": "Soumi",
+    "preferred": "海宁族"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "feature",
+    "source": "Briedžasala",
+    "preferred": "高石岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "feature",
+    "source": "Vėjasala",
+    "preferred": "临城岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚记录"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "market",
+    "source": "Eichstadt",
+    "preferred": "新安市场"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "market",
+    "source": "Przystań",
+    "preferred": "西东平商业区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "province",
+    "source": "Cherschina",
+    "preferred": "红兴伯爵领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "province",
+    "source": "Dobra Ziemia",
+    "preferred": "兴和县"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "regiment",
+    "source": "1st (Rycerska Rubież) Regiment",
+    "preferred": "第一西海团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "regiment",
+    "source": "1st (Szczenia) Regiment",
+    "preferred": "安海旅"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "regiment",
+    "source": "2nd (Gumuva) Regiment",
+    "preferred": "第二安平团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "religion",
+    "source": "Dobromir Religion",
+    "preferred": "公理寺院"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "religion",
+    "source": "Spytek Religion",
+    "preferred": "新民协会"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "river",
+    "source": "Mała",
+    "preferred": "广口河"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "river",
+    "source": "Stradomia",
+    "preferred": "红源江"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "route",
+    "source": "Raven path",
+    "preferred": "广峰线路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "route",
+    "source": "Vytautaian trail",
+    "preferred": "江峰大道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "state",
+    "source": "Jędowszczyzna",
+    "preferred": "丰林君主立宪国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "state",
+    "source": "Krasna Ziemia",
+    "preferred": "兴城联合王国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "zone",
+    "source": "Bisian Hunger",
+    "preferred": "高新片区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "chinese-modern",
+    "entityType": "zone",
+    "source": "Langdongayan Tsunami",
+    "preferred": "龙和片区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "burg",
+    "source": "Biskupiec",
+    "preferred": "临比斯镇"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "burg",
+    "source": "Gród Antoniowy",
+    "preferred": "奥托韦伊城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "culture",
+    "source": "Astellian",
+    "preferred": "阿斯特埃尔利恩"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "culture",
+    "source": "Tallian",
+    "preferred": "塔尔利恩"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "feature",
+    "source": "Baltasala",
+    "preferred": "巴尔塔萨岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "feature",
+    "source": "Lygasala",
+    "preferred": "利加萨拉岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚录"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "marker",
+    "source": "House of Treniota",
+    "preferred": "特雷埃家族"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "marker",
+    "source": "Valkeatalo — gemstones mining town",
+    "preferred": "瓦尔克宝石矿镇"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "market",
+    "source": "Borgo Federico",
+    "preferred": "博尔戈集"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "market",
+    "source": "Skomantiškis",
+    "preferred": "斯科奥坊"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "province",
+    "source": "Kopria",
+    "preferred": "科普郡"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "province",
+    "source": "Osmonsalmi",
+    "preferred": "奥斯曼领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "regiment",
+    "source": "1st (Rolfland) Regiment",
+    "preferred": "第一罗尔卫队"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "regiment",
+    "source": "1st (Rycerska Rubież) Regiment",
+    "preferred": "第一瑞卡瑞兹军团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "religion",
+    "source": "Polan Spirits",
+    "preferred": "波拉恩教团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "religion",
+    "source": "Soumi Beliefs",
+    "preferred": "索米教会"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "river",
+    "source": "Alta",
+    "preferred": "阿尔塔溪"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "river",
+    "source": "Trzcinica",
+    "preferred": "特尔泽克伊河"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "route",
+    "source": "Tranquil water way",
+    "preferred": "特拉阿恩商路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "route",
+    "source": "Wojciesz track",
+    "preferred": "沃杰西商路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "mixed-chinese-slavic",
+    "entityType": "state",
+    "source": "Litvija",
+    "preferred": "利特维神权国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "burg",
+    "source": "Barborai",
+    "preferred": "巴尔博城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "burg",
+    "source": "Paavola",
+    "preferred": "帕阿沃城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "culture",
+    "source": "Rucian",
+    "preferred": "鲁西恩"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "culture",
+    "source": "Shwazen",
+    "preferred": "施瓦岑"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "feature",
+    "source": "Locholm",
+    "preferred": "洛乔奥岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "feature",
+    "source": "Orli Ostrówek",
+    "preferred": "奥尔利奥岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚志"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "marker",
+    "source": "Vistad Battlefield",
+    "preferred": "维斯港"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "market",
+    "source": "Skomantiškis",
+    "preferred": "斯科奥市"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "market",
+    "source": "Stierenbaken",
+    "preferred": "斯蒂伊坊"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "province",
+    "source": "Gilesia",
+    "preferred": "吉莱西郡"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "province",
+    "source": "Nowa Kraina",
+    "preferred": "诺瓦科瑞娜伯爵领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "regiment",
+    "source": "2nd (Ruduva) Regiment",
+    "preferred": "第二鲁杜瓦卫队"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "regiment",
+    "source": "3rd (Rysiec) Regiment",
+    "preferred": "第三林猫兵团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "religion",
+    "source": "Batavan Beliefs",
+    "preferred": "巴塔范教派"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "religion",
+    "source": "Word of Trzebiesław",
+    "preferred": "沃尔德教团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "river",
+    "source": "Trzcinica",
+    "preferred": "特尔泽克伊江"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "river",
+    "source": "Wielkowoda",
+    "preferred": "维尔科河"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "route",
+    "source": "Langgjerdian trail",
+    "preferred": "拉恩格驿路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "route",
+    "source": "Leszczec route",
+    "preferred": "莱斯泽克大道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "state",
+    "source": "Blanchie",
+    "preferred": "布拉恩亲王国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "state",
+    "source": "Ziemia Steska",
+    "preferred": "斯特斯卡同盟"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "zone",
+    "source": "Jotaut Crusade",
+    "preferred": "乔塔地域"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-early-modern",
+    "entityType": "zone",
+    "source": "Ziemia Bilska Incursion",
+    "preferred": "比尔领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "burg",
+    "source": "Adamów",
+    "preferred": "阿达莫城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "burg",
+    "source": "Stanisławiec",
+    "preferred": "斯塔沃瑟镇"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "culture",
+    "source": "Angshire",
+    "preferred": "安恩格希"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "culture",
+    "source": "Luari",
+    "preferred": "卢里"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "feature",
+    "source": "Kredowy Ostrówek",
+    "preferred": "克雷埃多岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "feature",
+    "source": "Platani",
+    "preferred": "普拉阿塔岭"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚纪"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "marker",
+    "source": "House of Sędziwój",
+    "preferred": "塞德齐家族"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "marker",
+    "source": "Ruined Mausoleum",
+    "preferred": "废墟陵墓"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "marker",
+    "source": "Sele Monster",
+    "preferred": "塞莱湖"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "market",
+    "source": "Przystanów",
+    "preferred": "普尔伊塔集"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "market",
+    "source": "Zbylutów",
+    "preferred": "泽布伊商业区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "province",
+    "source": "Małe Lutosławowice",
+    "preferred": "马卢托伯爵领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "regiment",
+    "source": "2nd (Hosmaa) Regiment",
+    "preferred": "第二霍斯兵团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "regiment",
+    "source": "2nd (Włocowia) Regiment",
+    "preferred": "第二弗沃茨瓦军团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "religion",
+    "source": "Rucian Beliefs",
+    "preferred": "鲁西恩教派"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "religion",
+    "source": "Shwazen Pantheon",
+    "preferred": "斯赫沃教派"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "river",
+    "source": "Ru-Rouge",
+    "preferred": "鲁罗格川"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "route",
+    "source": "Infernal route",
+    "preferred": "地狱之路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "route",
+    "source": "Prestkulp trail",
+    "preferred": "普雷埃斯特大道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "state",
+    "source": "Polania",
+    "preferred": "波拉尼君合国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "state",
+    "source": "Ziemia Steska",
+    "preferred": "瑟特卡密联邦"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "zone",
+    "source": "Jotautagojus Crusade",
+    "preferred": "卓陶区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-industrial",
+    "entityType": "zone",
+    "source": "Skeldock Tsunami",
+    "preferred": "斯克埃尔区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "burg",
+    "source": "Hvitlyng",
+    "preferred": "赫维伊特村"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "burg",
+    "source": "Krasnów",
+    "preferred": "克拉阿堡"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "burg",
+    "source": "Zdrój",
+    "preferred": "泽德尔奥寨"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "culture",
+    "source": "Litvan",
+    "preferred": "利特宛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "culture",
+    "source": "Luari",
+    "preferred": "卢里"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "feature",
+    "source": "Łęg",
+    "preferred": "埃格林"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "feature",
+    "source": "Pojezierze Zdzisławowe",
+    "preferred": "波杰齐尔泽峰"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚境"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "marker",
+    "source": "Ruined City",
+    "preferred": "废墟城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "marker",
+    "source": "The Good Tavern",
+    "preferred": "好酒馆"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "market",
+    "source": "Przystanów",
+    "preferred": "普尔泽伊港市"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "market",
+    "source": "Uostupiai",
+    "preferred": "沃斯图乌皮坊"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "province",
+    "source": "Aldonija",
+    "preferred": "阿尔多尼领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "province",
+    "source": "Jędzia",
+    "preferred": "杰德佩郡"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "regiment",
+    "source": "1st (Kraina Karska) Regiment",
+    "preferred": "第一喀尔斯克兵团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "regiment",
+    "source": "1st (Skoczyzna) Regiment",
+    "preferred": "第一斯科奥克军团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "religion",
+    "source": "Kryžav Way",
+    "preferred": "克里伊教派"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "religion",
+    "source": "Warownese Church",
+    "preferred": "奥内赛战争教派"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "river",
+    "source": "Krasnowica",
+    "preferred": "克拉阿川"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "river",
+    "source": "Pielis",
+    "preferred": "皮利斯河"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "route",
+    "source": "Sadeerakkan trail",
+    "preferred": "萨德拉克卡恩径"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "state",
+    "source": "Ziemia Bilska",
+    "preferred": "比尔斯卡教国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "zone",
+    "source": "Bisian Dearth",
+    "preferred": "比西恩地"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-medieval",
+    "entityType": "zone",
+    "source": "Ziemia Bilska Incursion",
+    "preferred": "比尔斯卡境"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "burg",
+    "source": "Raciborzec",
+    "preferred": "东拉西博城"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "culture",
+    "source": "Norse",
+    "preferred": "诺斯"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "culture",
+    "source": "Rucian",
+    "preferred": "鲁西恩"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "feature",
+    "source": "Isola Vano",
+    "preferred": "伊索拉瓦岛"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "lore",
+    "source": "Toria",
+    "preferred": "托里亚纪"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "marker",
+    "source": "House of Sędziwój",
+    "preferred": "塞德齐家族"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "marker",
+    "source": "Pirates",
+    "preferred": "海盗营地"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "marker",
+    "source": "Travelling Extraordinary Circus",
+    "preferred": "巡回非凡马戏团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "market",
+    "source": "Torstenvik",
+    "preferred": "托尔商业区"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "province",
+    "source": "Fronania",
+    "preferred": "富丹娜伯爵领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "province",
+    "source": "Rysiec",
+    "preferred": "里西克伯爵领"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "regiment",
+    "source": "1st (Konstancyn) Regiment",
+    "preferred": "第一康斯坦钦军团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "regiment",
+    "source": "2nd (Rubież Łogilska) Regiment",
+    "preferred": "第二鲁比兹奥部队"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "religion",
+    "source": "Norse Pantheon",
+    "preferred": "诺尔塞教会"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "religion",
+    "source": "Tallian Spirits",
+    "preferred": "塔尔利教团"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "river",
+    "source": "Krasnowica",
+    "preferred": "柯瑞安水道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "river",
+    "source": "Lėvuo",
+    "preferred": "莱乌水道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "route",
+    "source": "Eagle trail",
+    "preferred": "老鹰公路"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "route",
+    "source": "Skirmanto Miestelis path",
+    "preferred": "密兹斯曼通大道"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "state",
+    "source": "Pakosławia",
+    "preferred": "帕科萨维侯国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "state",
+    "source": "Ziemia Steska",
+    "preferred": "斯特斯卡国"
+  },
+  {
+    "reviewed": true,
+    "styleId": "western-modern",
+    "entityType": "zone",
+    "source": "Wordan Proselytism",
+    "preferred": "沃尔丹传教区"
+  }
+]

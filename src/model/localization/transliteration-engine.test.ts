@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHINESE_NAME_STYLES, type ChineseNameStyle } from "./chinese-name-styles";
 import { getLocalizedNameSourceHash, resolveLocalizedName } from "./localized-names";
+import { getManualNameRule } from "./manual-name-library";
 import { assessChineseNameLength, countChineseNameCharacters } from "./name-length-budget";
 import {
   allocateChineseNames,
+  buildFirstClusterRecombinationVariants,
   type ChineseNameSource,
   findLocalizedNameCollisions,
   suggestChineseName,
@@ -108,6 +110,60 @@ describe("required name classes", () => {
   });
 });
 
+describe("semantic source modifiers", () => {
+  it("distinguishes shared Polish modifiers instead of repeating their transliteration", () => {
+    const names = ["Nowa Włość", "Nowa Kraina", "Nowa Ziemia"].map(name =>
+      suggestChineseName(
+        { name },
+        {
+          entityType: "province",
+          style: "western-industrial"
+        }
+      ).text
+    );
+
+    expect(names).toEqual(["新沃斯克省", "新克拉艾省", "新齐米区"]);
+    expect(new Set(names).size).toBe(3);
+    expect(names.every(name => name.startsWith("新"))).toBe(true);
+    expect(names.every(name => /^\p{Script=Han}{2,7}$/u.test(name))).toBe(true);
+    expect(names.some(name => name.startsWith("诺阿"))).toBe(false);
+  });
+
+  it("keeps a reviewed manual name ahead of semantic modifier generation", () => {
+    expect(
+      suggestChineseName(
+        { name: "Nowa Kraina" },
+        {
+          entityType: "province",
+          style: "western-early-modern"
+        }
+      ).text
+    ).toBe("诺瓦科瑞娜伯爵领");
+  });
+
+  it("generates analyzed modifier names deterministically", () => {
+    const source = { name: "Czarna Woda" };
+    const options = { entityType: "river" as const, style: "western-modern" };
+    expect(suggestChineseName(source, options)).toEqual(suggestChineseName(source, options));
+  });
+});
+
+describe("first cluster recombination", () => {
+  it("recombines the first two onsets with an anchor and deterministic output", () => {
+    const options = { entityType: "burg" as const, style: "western-medieval" };
+    const first = buildFirstClusterRecombinationVariants("普尔泽伊", "Przystań", options);
+    const second = buildFirstClusterRecombinationVariants("普尔泽伊", "Przystań", options);
+
+    expect(first).toEqual(second);
+    expect(first.length).toBeLessThanOrEqual(1);
+    for (const text of first) {
+      expect(text).toMatch(/^\p{Script=Han}+$/u);
+      expect(text).not.toBe("普尔泽伊");
+      expect([...text].some((character, index) => character === [..."普尔泽伊"][index])).toBe(true);
+    }
+  });
+});
+
 describe("preview-only T04 output", () => {
   it("returns a transliteration preview with the source identity attached", () => {
     const suggestion = suggestChineseName({
@@ -180,10 +236,10 @@ describe("T12-C styles and short-name budgets", () => {
       style => suggestChineseName({ name: "Frostmere" }, { entityType: "burg", style }).text
     );
     expect(new Set(burgs).size).toBeGreaterThanOrEqual(6);
-    expect(burgs[0]).toBe("霜湖堡");
-    expect(burgs[1]).toMatch(/城$/u);
+    expect(burgs[0]).toMatch(/^霜湖[堡镇村港寨]$/u);
+    expect(burgs[1]).toMatch(/[城镇]$/u);
     expect(burgs[2]).toContain("池");
-    expect(burgs[3]).toMatch(/市$/u);
+    expect(burgs[3]).toMatch(/[市城]$/u);
     expect(burgs[4]).toMatch(/[城镇]$/u);
     expect(burgs[7]).toMatch(/^[临云青白]/u);
 
@@ -191,18 +247,18 @@ describe("T12-C styles and short-name budgets", () => {
       style => suggestChineseName({ name: "Lietersbach", type: "River" }, { entityType: "river", style }).text
     );
     expect(new Set(rivers).size).toBeGreaterThanOrEqual(3);
-    expect(rivers[0]).toMatch(/河$/u);
-    expect(rivers[1]).toMatch(/江$/u);
-    expect(rivers[2]).toMatch(/河$/u);
+    expect(rivers[0]).toMatch(/[河川溪]$/u);
+    expect(rivers[1]).toMatch(/[河江溪]$/u);
+    expect(rivers[2]).toMatch(/[河川溪]$/u);
     expect(rivers[4]).toMatch(/[川河溪]$/u);
 
     const routes = CHINESE_NAME_STYLES.map(
       style => suggestChineseName({ name: "Silberwolfsweg route" }, { entityType: "route", style }).text
     );
     expect(new Set(routes).size).toBeGreaterThanOrEqual(6);
-    expect(routes[1]).toMatch(/驿路$/u);
-    expect(routes[2]).toMatch(/铁路$/u);
-    expect(routes[3]).toMatch(/公路$/u);
+    expect(routes[1]).toMatch(/(?:大道|驿路)$/u);
+    expect(routes[2]).toMatch(/(?:铁路|大道)$/u);
+    expect(routes[3]).toMatch(/(?:公路|大道)$/u);
     expect(routes[4]).toMatch(/[道路]$/u);
   });
 
@@ -398,7 +454,8 @@ describe("deterministic batch allocation", () => {
 
     expect(result.allocations.map(allocation => allocation.entityKey)).toEqual(["burg:1", "burg:2"]);
     expect(new Set(result.allocations.map(allocation => allocation.localizedName.text)).size).toBe(2);
-    expect(result.allocations[1].selectedCandidateIndex).toBeGreaterThan(0);
+    expect(result.allocations.every(allocation => /^霜[城镇关]$/u.test(allocation.localizedName.text))).toBe(true);
+    expect(result.allocations.every(allocation => allocation.candidates.length > 1)).toBe(true);
     expect(result.conflicts).toEqual([]);
   });
 
@@ -463,6 +520,50 @@ describe("deterministic batch allocation", () => {
     const options = { style, overrides: { Alpha: "霜", Beta: "霜", Gamma: "霜" } };
 
     expect(allocateChineseNames(requests, options)).toEqual(allocateChineseNames([...requests].reverse(), options));
+  });
+
+  it("varies repeated random encounter markers instead of stacking direction prefixes", () => {
+    const style = CHINESE_NAME_STYLES.find(candidate => candidate.id === "chinese-modern");
+    if (!style) throw new Error("Missing chinese-modern style");
+    const requests = Array.from({ length: 24 }, (_, index) => ({
+      source: "Random encounter",
+      entityType: "marker" as const,
+      entityKey: `marker:random-${String(index + 1).padStart(2, "0")}`
+    }));
+
+    const result = allocateChineseNames(requests, { style });
+    const texts = result.allocations.map(allocation => allocation.localizedName.text);
+    const rule = getManualNameRule("chinese-modern", "marker", "Random encounter");
+    const expectedTexts = [rule?.preferred, ...(rule?.collisions ?? [])];
+
+    expect(new Set(texts).size).toBe(24);
+    expect(texts).toEqual(expectedTexts);
+    expect(texts.every(text => /^\p{Script=Han}{2,7}$/u.test(text))).toBe(true);
+    expect(texts).toContain("偶遇地点");
+    expect(texts.some(text => text.includes("随机遭遇地"))).toBe(false);
+    expect(result.conflicts.filter(conflict => conflict.severity === "hard")).toEqual([]);
+    expect(allocateChineseNames([...requests].reverse(), { style })).toEqual(result);
+  });
+
+  it("keeps related mixed-style province names on distinct stems", () => {
+    const style = CHINESE_NAME_STYLES.find(candidate => candidate.id === "mixed-chinese-slavic");
+    if (!style) throw new Error("Missing mixed-chinese-slavic style");
+    const result = allocateChineseNames(
+      [
+        { source: "Aarnemaa", entityType: "province", entityKey: "province:1" },
+        { source: "Alseikiškiai", entityType: "province", entityKey: "province:2" }
+      ],
+      { style }
+    );
+
+    expect(new Set(result.allocations.map(allocation => allocation.localizedName.text)).size).toBe(2);
+    expect(
+      new Set(
+        result.allocations.map(allocation =>
+          allocation.localizedName.text.replace(/(?:伯爵领|男爵领|领地|郡|省|领)$/u, "")
+        )
+      ).size
+    ).toBe(2);
   });
 
   it("rejects conflicting sources for the same entity regardless of request order", () => {

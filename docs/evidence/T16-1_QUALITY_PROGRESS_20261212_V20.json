@@ -1,0 +1,59 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "status": "in-progress-awaiting-four-followup-scores",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 1838,
+  "suffixConcentrationGroups": 0,
+  "manualRescore": {
+    "samples": 66,
+    "scored": 65,
+    "missing": 1,
+    "averageOfScored": 4.585,
+    "fourOrFiveShareOfScored": 0.9385,
+    "scoreCounts": {
+      "1": 0,
+      "2": 0,
+      "3": 4,
+      "4": 19,
+      "5": 42
+    },
+    "followupFile": "docs/evidence/T16-1_RESCORE_FOLLOWUP_20261212.md",
+    "resultsFile": "docs/evidence/T16-1_RESCORE_RESULTS_20261212.json"
+  },
+  "repairsAfterScoring": [
+    "Duplicate ruined markers now use 遗址 for non-primary variants instead of a terrain suffix such as 关.",
+    "Polish coda dz now transliterates as 兹, changing Ziemia Bodzka from 博德泽郡 to 博兹卡郡."
+  ],
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 20,
+      "tests": 450,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 86,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v20-allocation.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v15.json"
+  },
+  "remainingWork": [
+    "Fill the four blank scores in T16-1_RESCORE_FOLLOWUP_20261212.md.",
+    "If the mixed-chinese-slavic state 斯特斯卡邦 remains below 4, capture the specific stylistic objection before changing it.",
+    "Do not close the human language-quality gate until the follow-up scores are complete."
+  ]
+}

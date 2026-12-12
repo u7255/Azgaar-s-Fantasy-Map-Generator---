@@ -1,0 +1,48 @@
+{
+  "task": "T16-1 staged soft-failure refactor",
+  "date": "2026-12-12",
+  "status": "complete",
+  "stages": {
+    "P0": {
+      "status": "closed",
+      "baselineSoftFailures": 1820
+    },
+    "P1": {
+      "status": "closed",
+      "softFailures": 0,
+      "humanAverage": 5,
+      "humanHigh45Ratio": 1
+    },
+    "P2": {
+      "status": "closed",
+      "humanAverage": 5,
+      "humanHigh45Ratio": 1
+    },
+    "P3": {
+      "status": "closed",
+      "humanAverage": 5,
+      "humanHigh45Ratio": 1
+    },
+    "P4": {
+      "status": "closed",
+      "humanAverage": 5,
+      "pendingEntries": 0
+    },
+    "P5": {
+      "status": "closed",
+      "humanAverage": 5,
+      "humanHigh45Ratio": 1,
+      "pendingEntries": 0
+    }
+  },
+  "finalTechnical": {
+    "styles": 8,
+    "entries": 28760,
+    "hardFailures": 0,
+    "softFailures": 0,
+    "suffixConcentrationGroups": 0,
+    "trueCollisionGroups": 0,
+    "previewTimingMs": 42356,
+    "humanReviewComplete": true
+  }
+}

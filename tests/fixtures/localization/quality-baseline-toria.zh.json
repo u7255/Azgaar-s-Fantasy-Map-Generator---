@@ -1,0 +1,1916 @@
+{
+  "localization": {
+    "displayMode": "zh",
+    "mapFont": "song-ke",
+    "nameStyle": "western-medieval"
+  },
+  "state": {
+    "count": 30,
+    "lengths": {
+      "3": 1,
+      "4": 1,
+      "5": 4,
+      "6": 20,
+      "7": 4
+    },
+    "topEndings": [
+      [
+        "王国",
+        11
+      ],
+      [
+        "公国",
+        10
+      ],
+      [
+        "权国",
+        6
+      ],
+      [
+        "帝国",
+        2
+      ],
+      [
+        "和国",
+        1
+      ]
+    ],
+    "adjacentRepeats": [],
+    "samples": [
+      {
+        "source": "Pakosławia",
+        "text": "帕科萨维公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Adamia",
+        "text": "阿达米王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Przeria",
+        "text": "普尔泽埃公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Żurawia Ziemia",
+        "text": "祖拉维齐公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Geldija",
+        "text": "格尔迪共和国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Żelazna Kraina",
+        "text": "泽拉兹神权国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ziemia Bilska",
+        "text": "齐米比尔神权国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Prosnia",
+        "text": "普罗奥大公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Rytvaldė",
+        "text": "里特神权国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ognista Ziemia",
+        "text": "奥格尼齐王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Litvija",
+        "text": "利特维神权国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Szymonia",
+        "text": "斯泽伊大公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Hetimaa",
+        "text": "赫蒂马亲王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Czysta Ziemia",
+        "text": "克泽伊齐王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Polania",
+        "text": "波拉尼亲王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dzicza Ziemia",
+        "text": "德泽伊克大公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kvassland",
+        "text": "克维阿斯公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ziemia Tarska",
+        "text": "齐米塔尔王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Jędowszczyzna",
+        "text": "杰王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Stabija",
+        "text": "斯塔阿神权国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Krasna Ziemia",
+        "text": "克拉阿齐王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Samasinmaa",
+        "text": "萨马西恩帝国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ziemia Czeska",
+        "text": "齐米神权国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Sędzimiria",
+        "text": "塞德齐米公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ziemia Steska",
+        "text": "齐米斯特埃公国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Blanchie",
+        "text": "布拉阿恩亲王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Bisia",
+        "text": "比西恩帝国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kehia",
+        "text": "克希王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Njalmark",
+        "text": "恩杰阿尔王国",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Oboria",
+        "text": "奥博里亚公国",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "province": {
+    "count": 398,
+    "lengths": {
+      "1": 1,
+      "2": 2,
+      "3": 20,
+      "4": 51,
+      "5": 112,
+      "6": 199,
+      "7": 9,
+      "8": 4
+    },
+    "topEndings": [
+      [
+        "爵领",
+        64
+      ],
+      [
+        "贾省",
+        16
+      ],
+      [
+        "瓦省",
+        15
+      ],
+      [
+        "领地",
+        11
+      ],
+      [
+        "恩郡",
+        10
+      ],
+      [
+        "克郡",
+        9
+      ],
+      [
+        "尔省",
+        9
+      ],
+      [
+        "亚郡",
+        9
+      ],
+      [
+        "民地",
+        9
+      ],
+      [
+        "阿郡",
+        8
+      ],
+      [
+        "米省",
+        8
+      ],
+      [
+        "阿省",
+        8
+      ]
+    ],
+    "adjacentRepeats": [
+      {
+        "source": "Cuthfall",
+        "text": "库斯法尔尔郡"
+      },
+      {
+        "source": "Little Lowersand",
+        "text": "利特特伯爵领"
+      },
+      {
+        "source": "Uusimaa",
+        "text": "乌乌西马阿省"
+      },
+      {
+        "source": "Aarnemaa",
+        "text": "阿阿尔内马省"
+      },
+      {
+        "source": "Užežeris",
+        "text": "乌泽泽伯爵领"
+      },
+      {
+        "source": "Hosmaa",
+        "text": "霍斯马阿阿郡"
+      },
+      {
+        "source": "Calalana",
+        "text": "卡拉拉纳省"
+      },
+      {
+        "source": "Kłeczyzna",
+        "text": "克克男爵领"
+      },
+      {
+        "source": "Aarnenvuori",
+        "text": "阿阿尔内恩省"
+      },
+      {
+        "source": "Uusinikamaa",
+        "text": "乌乌西殖民地"
+      }
+    ],
+    "samples": [
+      {
+        "source": "Kraina Karska",
+        "text": "克拉艾纳省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Opalenów",
+        "text": "奥帕莱诺省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Cicha Rubież",
+        "text": "西查阿鲁郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Jedzia",
+        "text": "杰德齐地墓郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wolna Ziemia",
+        "text": "沃尔纳齐米郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wszeboria",
+        "text": "沃斯泽埃伯爵领",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Jarzębów",
+        "text": "贾尔泽男爵领",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pańska Ziemia",
+        "text": "帕恩斯卡阿郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Radogoszcz",
+        "text": "拉多伯爵领",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Świętopełkowa",
+        "text": "斯维伊托佩郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Skoczyzna",
+        "text": "斯科奥克省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dobia",
+        "text": "多比省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ziemia Bodzka",
+        "text": "齐米博德泽郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Nowa Włość",
+        "text": "诺阿沃斯克郡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kryžava",
+        "text": "克里伊扎瓦州",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Piliakalnis",
+        "text": "皮利卡尔省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Baltuva",
+        "text": "巴尔图瓦省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Audėjava",
+        "text": "奥德贾瓦省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kapčuva",
+        "text": "卡普库瓦省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Senija",
+        "text": "塞尼贾省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kaluva",
+        "text": "卡卢瓦省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Gumuva",
+        "text": "古穆瓦省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Daumantuva",
+        "text": "达曼图瓦省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Gelgaudai",
+        "text": "格尔加达省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Juodija",
+        "text": "朱迪贾省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Viesulija",
+        "text": "维苏利贾省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Erškėtynė",
+        "text": "埃尔斯克埃省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Vytenija",
+        "text": "维特尼贾省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kybartija",
+        "text": "基巴尔蒂贾省",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Viduruva",
+        "text": "维杜鲁瓦省",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "burg": {
+    "count": 1663,
+    "lengths": {
+      "1": 3,
+      "2": 47,
+      "3": 142,
+      "4": 665,
+      "5": 737,
+      "6": 69
+    },
+    "topEndings": [
+      [
+        "尔港",
+        29
+      ],
+      [
+        "尔镇",
+        26
+      ],
+      [
+        "尔寨",
+        25
+      ],
+      [
+        "恩村",
+        23
+      ],
+      [
+        "尔堡",
+        23
+      ],
+      [
+        "恩寨",
+        22
+      ],
+      [
+        "恩堡",
+        20
+      ],
+      [
+        "斯堡",
+        17
+      ],
+      [
+        "恩镇",
+        17
+      ],
+      [
+        "尔村",
+        17
+      ],
+      [
+        "纳堡",
+        16
+      ],
+      [
+        "萨沃",
+        15
+      ]
+    ],
+    "adjacentRepeats": [
+      {
+        "source": "Uusilinna",
+        "text": "乌乌西村"
+      },
+      {
+        "source": "Dwór Dziczy",
+        "text": "德奥奥尔"
+      },
+      {
+        "source": "Popów",
+        "text": "波波堡"
+      },
+      {
+        "source": "Senininkai",
+        "text": "塞尼尼恩村"
+      },
+      {
+        "source": "Sieciechów",
+        "text": "西西乔奥"
+      },
+      {
+        "source": "Bartautai",
+        "text": "巴尔塔塔"
+      },
+      {
+        "source": "Dwór Andrzejów",
+        "text": "德奥奥尔港"
+      },
+      {
+        "source": "Calalana",
+        "text": "卡拉拉纳"
+      },
+      {
+        "source": "Ridderstad",
+        "text": "里德德尔堡"
+      },
+      {
+        "source": "Nørre Vadstad",
+        "text": "恩尔尔埃村"
+      },
+      {
+        "source": "Starowola",
+        "text": "星奥奥拉"
+      },
+      {
+        "source": "Jotautagojus",
+        "text": "乔塔塔戈港"
+      },
+      {
+        "source": "Uusitalo",
+        "text": "乌乌西塔村"
+      },
+      {
+        "source": "Twierdza",
+        "text": "特伊伊尔德港"
+      },
+      {
+        "source": "Gottesbach",
+        "text": "戈特特斯堡"
+      },
+      {
+        "source": "Nowy Ignaców",
+        "text": "诺伊伊格寨"
+      },
+      {
+        "source": "Terralago",
+        "text": "特尔拉拉村"
+      },
+      {
+        "source": "Skała Radosławowa",
+        "text": "斯卡阿阿村"
+      },
+      {
+        "source": "Uusi-Seponvuori",
+        "text": "乌乌西塞寨"
+      },
+      {
+        "source": "La Lancelotière",
+        "text": "拉拉恩塞寨"
+      }
+    ],
+    "samples": [
+      {
+        "source": "Konradów",
+        "text": "科恩拉多",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Mostki",
+        "text": "莫斯特基",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Popielów",
+        "text": "波皮洛堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Zamoście",
+        "text": "扎莫堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kryžava",
+        "text": "克里伊扎村",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dziesięć Mostów",
+        "text": "德泽伊莫镇",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Warownia",
+        "text": "战争奥尼",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Prośniańsk",
+        "text": "普罗奥港",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Treniotava",
+        "text": "特雷埃尼堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Przystań",
+        "text": "普尔泽伊港",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Vyturmiestis",
+        "text": "维图尔米港",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Szymonowo",
+        "text": "斯泽伊莫寨",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Uusilinna",
+        "text": "乌乌西村",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Stradomsk",
+        "text": "斯特拉阿镇",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Krynica",
+        "text": "克里伊尼镇",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Sulisław",
+        "text": "苏利萨沃",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Hognaheim",
+        "text": "霍格纳堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wisłoka",
+        "text": "维索卡堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Mateuszów",
+        "text": "马特斯佐",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pilis",
+        "text": "皮利斯堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wojciesz",
+        "text": "沃杰寨",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ruokolinna",
+        "text": "鲁科利恩村",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Leszczynów",
+        "text": "莱斯泽克堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Sędzimierz",
+        "text": "塞德齐堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Krzesimirów Brzeg",
+        "text": "克尔泽埃村",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Donjon",
+        "text": "多恩乔恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Rudy",
+        "text": "鲁迪堡",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lammaslinna",
+        "text": "拉姆马",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Skogen",
+        "text": "斯科奥港",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Zdrój",
+        "text": "泽德尔奥杰堡",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "river": {
+    "count": 101,
+    "lengths": {
+      "2": 6,
+      "3": 22,
+      "4": 52,
+      "5": 14,
+      "6": 7
+    },
+    "topEndings": [
+      [
+        "阿河",
+        11
+      ],
+      [
+        "恩河",
+        7
+      ],
+      [
+        "尔河",
+        6
+      ],
+      [
+        "尼河",
+        6
+      ],
+      [
+        "卡河",
+        5
+      ],
+      [
+        "维河",
+        3
+      ],
+      [
+        "克河",
+        3
+      ],
+      [
+        "拉河",
+        3
+      ],
+      [
+        "伊河",
+        3
+      ],
+      [
+        "纳河",
+        2
+      ],
+      [
+        "斯河",
+        2
+      ],
+      [
+        "泽河",
+        2
+      ]
+    ],
+    "adjacentRepeats": [
+      {
+        "source": "Popowa",
+        "text": "波波阿河"
+      },
+      {
+        "source": "Starowoda",
+        "text": "星奥奥达河"
+      }
+    ],
+    "samples": [
+      {
+        "source": "Avilys",
+        "text": "阿维河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Virvytė",
+        "text": "维尔维河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pielinen",
+        "text": "皮利内恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wiar",
+        "text": "维尔河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lapua",
+        "text": "拉普河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Czarnowica",
+        "text": "克泽阿尔河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wełna",
+        "text": "韦纳河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kwisa",
+        "text": "克沃伊萨",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Luodis",
+        "text": "卢迪斯河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wilkowica",
+        "text": "维尔科河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Iłżanka",
+        "text": "伊扎恩河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Osinica",
+        "text": "奥西尼河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Päijänne",
+        "text": "帕贾恩河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Radunia",
+        "text": "拉杜尼河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Łosośnica",
+        "text": "奥索河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Rzeka Wschodnia",
+        "text": "尔泽埃河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lazdupė",
+        "text": "拉兹杜河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Senupė",
+        "text": "塞努佩河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wydrowica",
+        "text": "维河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Bystrzyca",
+        "text": "比斯特尔河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "San",
+        "text": "萨恩河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lagan",
+        "text": "拉加恩河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Fox's Run",
+        "text": "狐奔流河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Gawronica",
+        "text": "加河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ančia",
+        "text": "安西河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Mleczna",
+        "text": "姆尔埃克泽河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Šventupis",
+        "text": "斯维埃恩溪",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Barycz",
+        "text": "巴河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Stara Struga",
+        "text": "星阿河",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Wisłok",
+        "text": "维索克河",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "route": {
+    "count": 784,
+    "lengths": {
+      "1": 1,
+      "2": 13,
+      "3": 34,
+      "4": 114,
+      "5": 366,
+      "6": 115,
+      "7": 141
+    },
+    "topEndings": [
+      [
+        "大道",
+        768
+      ],
+      [
+        "森林",
+        2
+      ],
+      [
+        "安",
+        1
+      ],
+      [
+        "新安",
+        1
+      ],
+      [
+        "旧安",
+        1
+      ],
+      [
+        "大安",
+        1
+      ],
+      [
+        "小安",
+        1
+      ],
+      [
+        "临安",
+        1
+      ],
+      [
+        "滨安",
+        1
+      ],
+      [
+        "清安",
+        1
+      ],
+      [
+        "东安",
+        1
+      ],
+      [
+        "西安",
+        1
+      ]
+    ],
+    "adjacentRepeats": [
+      {
+        "source": "Twisted trail",
+        "text": "特伊伊小径大道"
+      },
+      {
+        "source": "Langgjerdian trail",
+        "text": "拉恩格格大道"
+      },
+      {
+        "source": "Aarnenvuorian track",
+        "text": "阿阿尔大道"
+      },
+      {
+        "source": "Nowowolan path",
+        "text": "诺奥奥大道"
+      },
+      {
+        "source": "Vytautaian trail",
+        "text": "维塔塔大道"
+      },
+      {
+        "source": "The Great Wschodni Borek track",
+        "text": "东大大道"
+      },
+      {
+        "source": "Starowolan trail",
+        "text": "星奥奥拉恩大道"
+      },
+      {
+        "source": "Twilight trail",
+        "text": "西特伊伊大道"
+      },
+      {
+        "source": "Radocician trail",
+        "text": "拉多西西恩大道"
+      },
+      {
+        "source": "Bartautaian trail",
+        "text": "巴尔塔塔安大道"
+      },
+      {
+        "source": "Schafheim pass",
+        "text": "施阿阿夫大道"
+      },
+      {
+        "source": "Dworzysko Antoniowe track",
+        "text": "德奥奥尔大道"
+      },
+      {
+        "source": "Grand route",
+        "text": "西大大道"
+      },
+      {
+        "source": "Great route",
+        "text": "大大道"
+      },
+      {
+        "source": "Whirlwind lane",
+        "text": "维伊尔尔大道"
+      },
+      {
+        "source": "Wraith route",
+        "text": "拉拉艾斯大道"
+      },
+      {
+        "source": "Wraith lane",
+        "text": "拉拉艾斯拉大道"
+      },
+      {
+        "source": "Uusi-Seponvuori lane",
+        "text": "乌乌西大道"
+      },
+      {
+        "source": "Twisted route",
+        "text": "特伊伊大道"
+      },
+      {
+        "source": "The Fabled Grand route",
+        "text": "法大大道"
+      }
+    ],
+    "samples": [
+      {
+        "source": "The Shaky Zdrój route",
+        "text": "沙阿基大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Flame road",
+        "text": "焰大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pojezierzian route",
+        "text": "波杰大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Stardust road",
+        "text": "西星杜斯特大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Vehnäpeltan road",
+        "text": "维赫纳大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Breezy Sun road",
+        "text": "布雷伊齐日大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Sacred Stradomsk route",
+        "text": "萨克雷埃德大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dziesięć Mostów way",
+        "text": "德泽伊大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Silent Moonlit way",
+        "text": "西月照大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dusk road",
+        "text": "暮大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Sable road",
+        "text": "萨大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Silver highway",
+        "text": "银高瓦大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Misty Eldritch highway",
+        "text": "雾伊埃尔大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Shaky Południowy Orzechów road",
+        "text": "沙阿基波德大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Forest route",
+        "text": "大道森林",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Obscure Pilis route",
+        "text": "奥布皮大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kryžavan road",
+        "text": "克里伊大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Popielów road",
+        "text": "波皮洛大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Sędzimierz way",
+        "text": "塞德齐瓦大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Ancient route",
+        "text": "东古老大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Molten route",
+        "text": "莫尔特恩大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Royal route",
+        "text": "皇家大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Sacred Wisłokan road",
+        "text": "萨维索大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Thunder route",
+        "text": "雷大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pikkupesä path",
+        "text": "皮克库佩萨大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Yrjönpeltan trail",
+        "text": "伊尔大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Vihertalan track",
+        "text": "维赫尔大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "The Winding Haapalan pass",
+        "text": "风伊恩格哈大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Yrjönpeltan trail",
+        "text": "伊尔乔恩大道",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Urhonhiekkan trail",
+        "text": "乌尔大道",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "feature": {
+    "count": 146,
+    "lengths": {
+      "2": 15,
+      "3": 16,
+      "4": 24,
+      "5": 69,
+      "6": 20,
+      "7": 2
+    },
+    "topEndings": [
+      [
+        "拉岛",
+        7
+      ],
+      [
+        "萨岛",
+        6
+      ],
+      [
+        "阿山",
+        5
+      ],
+      [
+        "阿岛",
+        5
+      ],
+      [
+        "尔岛",
+        4
+      ],
+      [
+        "格山",
+        4
+      ],
+      [
+        "奥岛",
+        4
+      ],
+      [
+        "尔湾",
+        3
+      ],
+      [
+        "拉山",
+        3
+      ],
+      [
+        "多岛",
+        3
+      ],
+      [
+        "斯山",
+        2
+      ],
+      [
+        "德岛",
+        2
+      ]
+    ],
+    "adjacentRepeats": [
+      {
+        "source": "Pearl",
+        "text": "佩尔尔湾"
+      },
+      {
+        "source": "East",
+        "text": "东东海"
+      },
+      {
+        "source": "Ostrów Sieciechów",
+        "text": "奥西西岛"
+      },
+      {
+        "source": "Jeziora Raciborowe",
+        "text": "杰齐拉拉西原"
+      }
+    ],
+    "samples": [
+      {
+        "source": "North",
+        "text": "北海",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Aklynė",
+        "text": "阿克利内山",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "North",
+        "text": "北洋",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Melisala",
+        "text": "梅利萨拉岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Druskasala",
+        "text": "德鲁乌岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Obelis",
+        "text": "奥贝利斯山",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Vėjasala",
+        "text": "维贾萨拉岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Vaišvilkasala",
+        "text": "瓦斯维尔岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Briedžasala",
+        "text": "布里伊德岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lukštas",
+        "text": "卢克原",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Tautgino Ežerėlis",
+        "text": "塔特吉诺埃山",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Deep",
+        "text": "深湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dysna",
+        "text": "迪斯纳阿山",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Žalioji Sala",
+        "text": "扎利吉萨岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Night",
+        "text": "夜湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lygiosios Salos",
+        "text": "利吉西斯岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Molasala",
+        "text": "莫拉萨拉岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Margirsala",
+        "text": "马尔吉尔岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Broken",
+        "text": "布罗奥湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Butauto Kūdra",
+        "text": "布塔托库原",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kirvasala",
+        "text": "基尔瓦萨岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lucky",
+        "text": "卢克基湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pagasala",
+        "text": "帕加萨拉岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Lygasala",
+        "text": "利加萨拉岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Whale's",
+        "text": "瓦阿莱斯湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Baltasala",
+        "text": "巴尔塔萨岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Sail",
+        "text": "萨尔湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pearl",
+        "text": "佩尔尔湾",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kerasala",
+        "text": "克拉萨拉岛",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Pyhäjoki",
+        "text": "皮哈乔基山",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "culture": {
+    "count": 12,
+    "lengths": {
+      "2": 2,
+      "3": 6,
+      "4": 1,
+      "6": 2,
+      "7": 1
+    },
+    "topEndings": [
+      [
+        "利恩",
+        2
+      ],
+      [
+        "拉恩",
+        2
+      ],
+      [
+        "伊雷",
+        1
+      ],
+      [
+        "卢里",
+        1
+      ],
+      [
+        "特范",
+        1
+      ],
+      [
+        "尔塞",
+        1
+      ],
+      [
+        "西恩",
+        1
+      ],
+      [
+        "索米",
+        1
+      ],
+      [
+        "泽恩",
+        1
+      ],
+      [
+        "塔范",
+        1
+      ]
+    ],
+    "adjacentRepeats": [],
+    "samples": [
+      {
+        "source": "Angshire",
+        "text": "阿恩格希伊雷",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Astellian",
+        "text": "阿斯特埃尔利恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Luari",
+        "text": "卢里",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Tallian",
+        "text": "塔尔利恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Litvan",
+        "text": "利特范",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Norse",
+        "text": "诺尔塞",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Gaelan",
+        "text": "加拉恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Rucian",
+        "text": "鲁西恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Soumi",
+        "text": "索米",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Shwazen",
+        "text": "斯赫沃阿泽恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Polan",
+        "text": "波拉恩",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Batavan",
+        "text": "巴塔范",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "religion": {
+    "count": 21,
+    "lengths": {
+      "5": 6,
+      "6": 5,
+      "7": 10
+    },
+    "topEndings": [
+      [
+        "教团",
+        11
+      ],
+      [
+        "教派",
+        7
+      ],
+      [
+        "教会",
+        3
+      ]
+    ],
+    "adjacentRepeats": [
+      {
+        "source": "Jotautagojus Circle",
+        "text": "乔塔塔戈教派"
+      }
+    ],
+    "samples": [
+      {
+        "source": "Angshire Beliefs",
+        "text": "阿恩格希伊教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Astellian Beliefs",
+        "text": "阿斯特埃尔教会",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Luari Beliefs",
+        "text": "卢里贝教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Tallian Spirits",
+        "text": "塔尔利恩教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Samasinm Pantheon",
+        "text": "萨马西恩姆教派",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Norse Pantheon",
+        "text": "诺尔塞帕恩教会",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Gaelan Spirits",
+        "text": "加拉恩教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Rucian Beliefs",
+        "text": "鲁西恩贝教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Soumi Beliefs",
+        "text": "索米贝教派",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Shwazen Pantheon",
+        "text": "斯赫沃阿教派",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Polan Spirits",
+        "text": "波拉恩教派",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Batavan Beliefs",
+        "text": "巴塔范贝教会",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Spytek Religion",
+        "text": "斯皮伊特克教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Word of Trzebiesław",
+        "text": "沃尔德教派",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dobromir Religion",
+        "text": "多布罗奥雷教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Kryžav Way",
+        "text": "克里伊扎夫教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Dziesięć Religion",
+        "text": "德泽伊西克教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Warownese Church",
+        "text": "战争奥内塞教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Idols of the Sad Buffalo",
+        "text": "伊萨德教团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Jotautagojus Circle",
+        "text": "乔塔塔戈教派",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "Jotaut Iconoclasm",
+        "text": "乔塔特伊科教派",
+        "styleId": "western-medieval"
+      }
+    ]
+  },
+  "regiment": {
+    "count": 57,
+    "lengths": {
+      "4": 6,
+      "5": 5,
+      "6": 36,
+      "7": 4,
+      "8": 6
+    },
+    "topEndings": [
+      [
+        "军团",
+        56
+      ],
+      [
+        "伊特",
+        1
+      ]
+    ],
+    "adjacentRepeats": [],
+    "samples": [
+      {
+        "source": "1st (Kraina Karska) Regiment",
+        "text": "第一军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Jedzia) Regiment",
+        "text": "第一杰德军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Skoczyzna) Regiment",
+        "text": "第一斯科奥克军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Ziemia Bodzka) Regiment",
+        "text": "第一齐米军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Vytenija) Regiment",
+        "text": "第一维特军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Gumuva) Regiment",
+        "text": "第二古穆军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "3rd (Juodija) Regiment",
+        "text": "第三朱迪军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Czarnów) Regiment",
+        "text": "第一军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Trojdenia) Regiment",
+        "text": "第一特罗奥杰军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Verio Žemė) Regiment",
+        "text": "第二维里军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "3rd (Beliya) Regiment",
+        "text": "第三贝利军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Prośniańsk) Regiment",
+        "text": "第一普罗奥军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Sirputija) Regiment",
+        "text": "第一西尔军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Darguva) Regiment",
+        "text": "第二达尔军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "3rd (Darguva) Regiment",
+        "text": "第三达尔军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Stara Kraina) Regiment",
+        "text": "第一斯塔阿拉军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Podzia) Regiment",
+        "text": "第二波德军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "3rd (Rysiec) Regiment",
+        "text": "第三里军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Vaišnorija) Regiment",
+        "text": "第一瓦军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Ruduva) Regiment",
+        "text": "第二鲁杜军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Rycerska Rubież) Regiment",
+        "text": "第一里鲁军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Reijomaa) Regiment",
+        "text": "第一雷乔军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Stradomsk) Regiment",
+        "text": "第一斯特拉阿军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Mocna Marchia) Regiment",
+        "text": "第一莫克军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Dobra Ziemia) Regiment",
+        "text": "第二多齐军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Ziemia Skocka) Regiment",
+        "text": "第一齐米军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Rolfland) Regiment",
+        "text": "第一罗尔军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "1st (Raciboria) Regiment",
+        "text": "第一拉西军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "2nd (Brody) Regiment",
+        "text": "第二军团",
+        "styleId": "western-medieval"
+      },
+      {
+        "source": "3rd (Jarosławia) Regiment",
+        "text": "第三贾罗军团",
+        "styleId": "western-medieval"
+      }
+    ]
+  }
+}

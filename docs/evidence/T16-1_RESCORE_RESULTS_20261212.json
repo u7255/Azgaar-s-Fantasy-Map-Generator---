@@ -1,0 +1,102 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "sourceFile": "docs/evidence/T16-1_RESCORE_MANUAL_FORMATTED_20261211.md",
+  "samples": 66,
+  "scored": 65,
+  "missing": 1,
+  "averageOfScored": 4.585,
+  "fourOrFiveShareOfScored": 0.9385,
+  "fourOrFiveShareOfAllSamples": 0.9242,
+  "scoreCounts": {
+    "1": 0,
+    "2": 0,
+    "3": 4,
+    "4": 19,
+    "5": 42
+  },
+  "missingItems": [
+    {
+      "style": "western-industrial",
+      "number": 13,
+      "entityType": "marker",
+      "source": "Ruined Mausoleum",
+      "current": "废墟陵墓"
+    }
+  ],
+  "under3": [],
+  "at3": [
+    {
+      "style": "western-early-modern",
+      "number": 13,
+      "entityType": "marker",
+      "source": "Ruined Pyramid",
+      "current": "废墟金字塔"
+    },
+    {
+      "style": "western-early-modern",
+      "number": 13,
+      "entityType": "marker",
+      "source": "Ruined Pyramid",
+      "current": "废墟金字塔关"
+    },
+    {
+      "style": "western-early-modern",
+      "number": 30,
+      "entityType": "province",
+      "source": "Ziemia Bodzka",
+      "current": "博德泽郡"
+    },
+    {
+      "style": "mixed-chinese-slavic",
+      "number": 1,
+      "entityType": "state",
+      "source": "Ziemia Steska",
+      "current": "斯特斯卡邦"
+    }
+  ],
+  "byStyle": [
+    { "style": "western-medieval", "samples": 10, "scored": 10, "average": 4.8, "fourOrFiveShare": 1 },
+    { "style": "western-early-modern", "samples": 10, "scored": 10, "average": 4.3, "fourOrFiveShare": 0.7 },
+    { "style": "western-industrial", "samples": 11, "scored": 10, "average": 4.5, "fourOrFiveShare": 1 },
+    { "style": "western-modern", "samples": 11, "scored": 11, "average": 4.545, "fourOrFiveShare": 1 },
+    { "style": "chinese-classical", "samples": 4, "scored": 4, "average": 5, "fourOrFiveShare": 1 },
+    { "style": "chinese-early-modern", "samples": 4, "scored": 4, "average": 4.75, "fourOrFiveShare": 1 },
+    { "style": "chinese-modern", "samples": 6, "scored": 6, "average": 4.667, "fourOrFiveShare": 1 },
+    { "style": "mixed-chinese-slavic", "samples": 10, "scored": 10, "average": 4.5, "fourOrFiveShare": 0.9 }
+  ],
+  "byType": [
+    { "entityType": "state", "samples": 5, "scored": 5, "average": 4, "fourOrFiveShare": 0.8 },
+    { "entityType": "route", "samples": 5, "scored": 5, "average": 4, "fourOrFiveShare": 1 },
+    { "entityType": "marker", "samples": 10, "scored": 9, "average": 4, "fourOrFiveShare": 0.7778 },
+    { "entityType": "zone", "samples": 1, "scored": 1, "average": 5, "fourOrFiveShare": 1 },
+    { "entityType": "biome", "samples": 14, "scored": 14, "average": 4.929, "fourOrFiveShare": 1 },
+    { "entityType": "good", "samples": 16, "scored": 16, "average": 5, "fourOrFiveShare": 1 },
+    { "entityType": "regiment", "samples": 13, "scored": 13, "average": 4.615, "fourOrFiveShare": 1 },
+    { "entityType": "province", "samples": 1, "scored": 1, "average": 3, "fourOrFiveShare": 0 },
+    { "entityType": "culture", "samples": 1, "scored": 1, "average": 5, "fourOrFiveShare": 1 }
+  ],
+  "repairsAfterScoring": [
+    {
+      "style": "western-early-modern",
+      "number": 13,
+      "source": "Ruined Pyramid",
+      "before": "废墟金字塔关",
+      "after": "废墟金字塔遗址"
+    },
+    {
+      "style": "western-early-modern",
+      "number": 30,
+      "source": "Ziemia Bodzka",
+      "before": "博德泽郡",
+      "after": "博兹卡郡"
+    }
+  ],
+  "liveAudit": {
+    "file": ".cache/t16-1-live-quality-audit-20261212-v20-allocation.json",
+    "hardFailures": 0,
+    "softFailures": 1838,
+    "suffixConcentrationGroups": 0
+  },
+  "followupFile": "docs/evidence/T16-1_RESCORE_FOLLOWUP_20261212.md"
+}

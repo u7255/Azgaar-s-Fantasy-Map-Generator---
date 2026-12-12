@@ -1,0 +1,56 @@
+{
+  "task": "T16-1-P0",
+  "date": "2026-12-12",
+  "status": "complete",
+  "input": ".cache/t16-1-duplicate-stem-analysis-20261212-v18-full.json",
+  "classification": {
+    "reportedSoftFailures": 1820,
+    "rawDuplicateStem": 1820,
+    "reconcilesReported": true,
+    "groupCount": 1491,
+    "naturalRootFamily": 1249,
+    "needsReview": 351,
+    "trueCollision": 220,
+    "byClassification": {
+      "same-root-morphology": 633,
+      "same-root-prefix": 386,
+      "shared-modifier-collision": 351,
+      "same-root-type-variant": 230,
+      "transliteration-collapse": 220
+    }
+  },
+  "previewTiming": {
+    "expectedPreviewCount": 3595,
+    "totalMs": 41203.9,
+    "byStyle": {
+      "western-medieval": 660.3,
+      "western-early-modern": 1335,
+      "western-industrial": 1210.9,
+      "western-modern": 1319.3,
+      "chinese-classical": 12460.4,
+      "chinese-early-modern": 10564.6,
+      "chinese-modern": 12325.5,
+      "mixed-chinese-slavic": 1327.9
+    }
+  },
+  "verification": {
+    "classifierTests": 4,
+    "scriptTests": 90,
+    "scriptTestsFailed": 0,
+    "diffCheck": "pass"
+  },
+  "artifacts": {
+    "classifier": "scripts/classify-localization-soft-failures.mjs",
+    "classifierTests": "scripts/classify-localization-soft-failures.test.mjs",
+    "classificationFixture": "tests/fixtures/localization/soft-failure-classification.json",
+    "timingScript": "scripts/measure-localization-preview.mjs",
+    "classificationCache": ".cache/t16-1-soft-failure-classification-20261212.json",
+    "classificationBaseline": "docs/evidence/T16-1_SOFT_FAILURE_BASELINE_20261212.json",
+    "timingCache": ".cache/t16-1-preview-timing-20261212.json"
+  },
+  "next": {
+    "stage": "P1",
+    "entryCondition": "Classification reconciles at 1820 and script tests pass.",
+    "firstTask": "Implement collision-only context-aware syllable variants without changing conflict-free names."
+  }
+}

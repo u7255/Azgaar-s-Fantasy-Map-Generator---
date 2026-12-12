@@ -1,0 +1,2540 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-09",
+  "generator": "scripts/build-localization-quality-fixtures.mjs",
+  "reviewStatus": "editorial-seed",
+  "reviewNote": "T16 rule-development baseline; final human approval is still required before release.",
+  "goldenCount": 640,
+  "negativeCount": 192,
+  "kind": "negative",
+  "entries": [
+    {
+      "id": "negative-generic-state-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "王国",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-state-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "王国",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-state-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "公国",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "阿阿王国",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "Frostmere王国",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极王国",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "霜帕恩王国",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "霜阿阿王国",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source B",
+      "text": "霜阿阿公国",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "霜湖王国",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-state",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Bad state source A",
+      "text": "霜湖王国",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-province-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "郡",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-province-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "郡",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-province-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "省",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "阿阿郡",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "Frostmere郡",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极郡",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "霜帕恩郡",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "霜阿阿郡",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source B",
+      "text": "霜阿阿省",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "霜湖郡",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-province",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Bad province source A",
+      "text": "霜湖郡",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-burg-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "镇",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-burg-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "镇",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-burg-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "港",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "阿阿镇",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "Frostmere镇",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极镇",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "霜帕恩镇",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "霜阿阿镇",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source B",
+      "text": "霜阿阿港",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "霜湖镇",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-burg",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Bad burg source A",
+      "text": "霜湖镇",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-river-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "河",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-river-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "河",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-river-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "江",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "阿阿河",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "Frostmere河",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极河",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "霜帕恩河",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "霜阿阿河",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source B",
+      "text": "霜阿阿江",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "霜湖河",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-river",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "river",
+      "source": "Bad river source A",
+      "text": "霜湖河",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-route-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "大道",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-route-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "大道",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-route-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "大道",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "阿阿大道",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "Frostmere大道",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极大道",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "霜帕恩大道",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "霜阿阿大道",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source B",
+      "text": "霜阿阿大道",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "霜湖大道",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-route",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "route",
+      "source": "Bad route source A",
+      "text": "霜湖大道",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-feature-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "山",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-feature-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "山",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-feature-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "岛",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "阿阿山",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "Frostmere山",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极山",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "霜帕恩山",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "霜阿阿山",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source B",
+      "text": "霜阿阿岛",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "霜湖山",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-feature",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "feature",
+      "source": "Bad feature source A",
+      "text": "霜湖山",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-marker-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "标记",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-marker-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "标记",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-marker-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "标记",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "阿阿标记",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "Frostmere标记",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极标记",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "霜帕恩标记",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "霜阿阿标记",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source B",
+      "text": "霜阿阿标记",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "霜湖标记",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-marker",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "marker",
+      "source": "Bad marker source A",
+      "text": "霜湖标记",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-zone-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "区域",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-zone-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "区域",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-zone-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "区域",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "阿阿区域",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "Frostmere区域",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极区域",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "霜帕恩区域",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "霜阿阿区域",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source B",
+      "text": "霜阿阿区域",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "霜湖区域",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-zone",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "zone",
+      "source": "Bad zone source A",
+      "text": "霜湖区域",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-journey-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-journey-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-journey-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "阿阿旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "Frostmere旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "霜帕恩旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "霜阿阿旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source B",
+      "text": "霜阿阿旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "霜湖旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-journey",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "journey",
+      "source": "Bad journey source A",
+      "text": "霜湖旅程",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-market-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "市场",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-market-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "市场",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-market-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "市场",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "阿阿市场",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "Frostmere市场",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极市场",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "霜帕恩市场",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "霜阿阿市场",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source B",
+      "text": "霜阿阿市场",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "霜湖市场",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-market",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "market",
+      "source": "Bad market source A",
+      "text": "霜湖市场",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-culture-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "族",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-culture-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "族",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-culture-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "族",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "阿阿族",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "Frostmere族",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极族",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "霜帕恩族",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "霜阿阿族",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source B",
+      "text": "霜阿阿族",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "霜湖族",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-culture",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Bad culture source A",
+      "text": "霜湖族",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-religion-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "教团",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-religion-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "教团",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-religion-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "教团",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "阿阿教团",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "Frostmere教团",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极教团",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "霜帕恩教团",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "霜阿阿教团",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source B",
+      "text": "霜阿阿教团",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "霜湖教团",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-religion",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Bad religion source A",
+      "text": "霜湖教团",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-biome-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-biome-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-biome-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "阿阿生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "Frostmere生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "霜帕恩生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "霜阿阿生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source B",
+      "text": "霜阿阿生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "霜湖生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-biome",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "biome",
+      "source": "Bad biome source A",
+      "text": "霜湖生物群系",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-good-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "商品",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-good-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "商品",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-good-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "商品",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "阿阿商品",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "Frostmere商品",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极商品",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "霜帕恩商品",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "霜阿阿商品",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source B",
+      "text": "霜阿阿商品",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "霜湖商品",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-good",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "good",
+      "source": "Bad good source A",
+      "text": "霜湖商品",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-regiment-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "军团",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-regiment-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "军团",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-regiment-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "军团",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "阿阿军团",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "Frostmere军团",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极军团",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "霜帕恩军团",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "霜阿阿军团",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source B",
+      "text": "霜阿阿军团",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "霜湖军团",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-regiment",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "Bad regiment source A",
+      "text": "霜湖军团",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-lore-1",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "地图",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-lore-2",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "地图",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-generic-lore-3",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "地图",
+      "rating": 1,
+      "expectedFailures": [
+        "missing-proper-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-repeat-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "阿阿地图",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-latin-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "Frostmere地图",
+      "rating": 1,
+      "expectedFailures": [
+        "non-han",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-long-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "极极极极极极极极极极极极极极极极极极极极极极极极极极极极地图",
+      "rating": 1,
+      "expectedFailures": [
+        "too-long",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-empty-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "",
+      "rating": 1,
+      "expectedFailures": [
+        "empty"
+      ]
+    },
+    {
+      "id": "negative-forbidden-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "霜帕恩地图",
+      "rating": 1,
+      "expectedFailures": [
+        "forbidden-substring",
+        "suffix-overconcentration"
+      ],
+      "forbiddenSubstrings": [
+        "帕恩"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-a-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "霜阿阿地图",
+      "rating": 1,
+      "expectedFailures": [
+        "adjacent-repeat",
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-stem-b-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source B",
+      "text": "霜阿阿地图",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-stem",
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-a-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "霜湖地图",
+      "rating": 1,
+      "expectedFailures": [
+        "suffix-overconcentration"
+      ]
+    },
+    {
+      "id": "negative-duplicate-name-b-lore",
+      "kind": "negative",
+      "style": "western-medieval",
+      "entityType": "lore",
+      "source": "Bad lore source A",
+      "text": "霜湖地图",
+      "rating": 1,
+      "expectedFailures": [
+        "duplicate-name",
+        "suffix-overconcentration"
+      ]
+    }
+  ]
+}

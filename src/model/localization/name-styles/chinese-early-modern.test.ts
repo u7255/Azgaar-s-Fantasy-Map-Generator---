@@ -96,6 +96,8 @@ describe("Chinese early-modern name style", () => {
     expect(CHINESE_EARLY_MODERN_STYLE.suffixes.burg).toEqual(["城", "镇", "埠"]);
     expect(CHINESE_EARLY_MODERN_STYLE.suffixes.burg).not.toContain("关");
     expect(CHINESE_EARLY_MODERN_STYLE.suffixes.route).toEqual(["官道", "驿路", "铁路"]);
+    expect(CHINESE_EARLY_MODERN_STYLE.suffixes.market).toEqual(["市", "港", "集", "商埠"]);
+    expect(CHINESE_EARLY_MODERN_STYLE.suffixes.regiment).toEqual(["军", "团", "营"]);
 
     for (const [entityType, suffixes] of Object.entries(CHINESE_EARLY_MODERN_STYLE.suffixes)) {
       if (entityType === "route") continue;

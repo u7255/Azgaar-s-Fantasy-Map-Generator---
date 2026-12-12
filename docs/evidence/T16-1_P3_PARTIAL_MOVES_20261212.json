@@ -1,0 +1,72 @@
+{
+  "task": "T16-1-P3 partial syllable moves",
+  "date": "2026-12-12",
+  "status": "closed",
+  "implementation": {
+    "module": "src/model/localization/syllable-variants.ts",
+    "engine": "src/model/localization/transliteration-engine.ts",
+    "adjacentSwap": true,
+    "tailAfterFirst": true,
+    "anchorRequired": true,
+    "maxMovedCharacters": 2,
+    "manualLibraryPriority": true,
+    "prefixAfterMoves": true
+  },
+  "samples": [
+    {
+      "source": "Przystań",
+      "text": "普伊尔泽"
+    },
+    {
+      "source": "Przystań",
+      "text": "尔普泽伊"
+    },
+    {
+      "source": "Przystań",
+      "text": "普泽尔伊"
+    }
+  ],
+  "humanReview": {
+    "entries": 3,
+    "validScores": 3,
+    "missingScores": 0,
+    "average": 5,
+    "high45Ratio": 1,
+    "source": "docs/evidence/T16-1_P3_PARTIAL_MOVES_RESCORE_20261212.md"
+  },
+  "verification": {
+    "styles": 8,
+    "entries": 28760,
+    "passing": 28760,
+    "hardFailures": 0,
+    "softFailures": 0,
+    "suffixConcentrationGroups": 0,
+    "sameSourceDuplicateGroups": 142,
+    "previewTimingMs": 40286.2,
+    "timingDeltaVsP2": 0.02429,
+    "timingDeltaVsP1": 0.01907,
+    "deterministicSourcesTested": 1000,
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 22,
+      "tests": 476,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 90,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v32-p3-partial-moves.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v27-p3-partial-moves.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-p3-partial-moves.json",
+    "humanReview": "docs/evidence/T16-1_P3_PARTIAL_MOVES_RESCORE_20261212.md"
+  }
+}

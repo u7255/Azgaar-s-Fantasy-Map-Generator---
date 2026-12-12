@@ -280,6 +280,131 @@ export const WORD_TRANSLATIONS = {
   young: "幼"
 } as const satisfies Readonly<Record<string, string>>;
 
+/** Goods are gameplay commodities, so their names should be semantic, not phonetic. */
+export const GOOD_TRANSLATIONS = {
+  wood: "木材",
+  stone: "石材",
+  marble: "大理石",
+  iron: "铁",
+  copper: "铜",
+  tin: "锡",
+  silver: "银",
+  gold: "金",
+  grain: "谷物",
+  cattle: "牛",
+  fish: "鱼",
+  game: "野味",
+  wine: "葡萄酒",
+  olives: "橄榄",
+  honey: "蜂蜜",
+  salt: "盐",
+  dates: "枣",
+  horses: "马",
+  ivory: "象牙",
+  camels: "骆驼",
+  hemp: "大麻",
+  pearls: "珍珠",
+  gemstones: "宝石",
+  dyes: "染料",
+  incense: "熏香",
+  silk: "丝绸",
+  spices: "香料",
+  amber: "琥珀",
+  furs: "毛皮",
+  wool: "羊毛",
+  slaves: "奴隶",
+  tar: "焦油",
+  saltpeter: "硝石",
+  coal: "煤",
+  oil: "油",
+  mahogany: "桃花心木",
+  blubber: "鲸脂",
+  sugar: "糖",
+  tea: "茶",
+  tobacco: "烟草",
+  clay: "黏土",
+  "white sand": "白沙",
+  leather: "皮革",
+  cloth: "布料",
+  garments: "成衣",
+  ceramics: "陶器",
+  glass: "玻璃",
+  ropes: "绳索",
+  paper: "纸",
+  ink: "墨",
+  books: "书籍",
+  sails: "船帆",
+  boats: "船只",
+  boots: "靴子",
+  tack: "马具",
+  barrels: "木桶",
+  bronze: "青铜",
+  tools: "工具",
+  arms: "武器",
+  gunpowder: "火药",
+  artillery: "火炮",
+  coins: "钱币",
+  jewelry: "珠宝",
+  "preserved food": "腌渍食品",
+  vinegar: "醋",
+  cheese: "奶酪",
+  beer: "啤酒",
+  liquor: "烈酒",
+  candles: "蜡烛",
+  soap: "肥皂",
+  perfume: "香水",
+  lapis: "青金石"
+} as const satisfies Readonly<Record<string, string>>;
+
+/** Standard biome names should be stable across every naming style. */
+export const BIOME_TRANSLATIONS = {
+  marine: "海洋",
+  "hot desert": "热沙漠",
+  "cold desert": "冷沙漠",
+  savanna: "稀树草原",
+  grassland: "草原",
+  "tropical seasonal forest": "热带季雨林",
+  "temperate deciduous forest": "温带落叶林",
+  "tropical rainforest": "热带雨林",
+  "temperate rainforest": "温带雨林",
+  taiga: "针叶林",
+  tundra: "苔原",
+  glacier: "冰川",
+  wetland: "湿地",
+  "highland grass": "高地草原",
+  "salt flat": "盐碱地"
+} as const satisfies Readonly<Record<string, string>>;
+
+/** Fixed map-marker concepts should read naturally instead of receiving terrain suffixes. */
+export const MARKER_TRANSLATIONS = {
+  dungeon: "地牢",
+  pirates: "海盗营地",
+  "random encounter": "随机遭遇地",
+  "ruined city": "废墟城",
+  "ruined town": "废墟镇",
+  "ruined pyramid": "废墟金字塔",
+  "ruined mausoleum": "废墟陵墓",
+  "ruined fortification": "废墟要塞",
+  "the good tavern": "好酒馆",
+  "travelling extraordinary circus": "巡回非凡马戏团",
+  "travelling incomprehensible circus": "巡回难解马戏团"
+} as const satisfies Readonly<Record<string, string>>;
+
+export const MARKER_DESCRIPTOR_TRANSLATIONS = {
+  "gemstones mining town": "宝石矿镇",
+  "coal mining town": "煤矿镇",
+  "mining town": "矿镇"
+} as const satisfies Readonly<Record<string, string>>;
+
+export const ROUTE_TRANSLATIONS = {
+  "shadow lane": "阴影道",
+  "infernal route": "地狱之路"
+} as const satisfies Readonly<Record<string, string>>;
+
+export const CULTURE_TRANSLATIONS = {
+  norse: "诺斯"
+} as const satisfies Readonly<Record<string, string>>;
+
 export const TYPE_PHRASE_TRANSLATIONS = {
   archduchy: "大公国",
   archdukedom: "大公国",
@@ -292,6 +417,7 @@ export const TYPE_PHRASE_TRANSLATIONS = {
   cape: "角",
   "city-state": "城邦",
   colony: "殖民地",
+  company: "商会",
   commonwealth: "联邦",
   confederacy: "邦联",
   county: "郡",
@@ -564,6 +690,8 @@ export const PHONETIC_SYLLABLE_OVERRIDES = {
   on: "昂",
   or: "奥尔",
   os: "奥斯",
+  ska: "斯卡",
+  ste: "斯特",
   un: "温",
   ur: "乌尔",
   us: "乌斯",
@@ -573,13 +701,19 @@ export const PHONETIC_SYLLABLE_OVERRIDES = {
   dor: "多尔",
   kai: "凯",
   kei: "凯",
+  kon: "康",
+  cyn: "钦",
   man: "曼",
   mar: "马尔",
+  maa: "马",
+  nie: "涅",
+  nio: "尼奥",
   rai: "莱",
   rei: "雷",
   ria: "里亚",
   rian: "里安",
   riel: "里尔",
+  stan: "斯坦",
   thor: "索尔",
   thar: "萨尔",
   van: "范",
@@ -593,6 +727,7 @@ export const CONSONANT_CODA_TRANSLATIONS = {
   ck: "克",
   ch: "奇",
   d: "德",
+  dz: "兹",
   f: "夫",
   g: "格",
   k: "克",

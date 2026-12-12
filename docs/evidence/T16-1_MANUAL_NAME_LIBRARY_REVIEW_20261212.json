@@ -1,0 +1,449 @@
+{
+  "task": "T16-1 manual name library review",
+  "date": "2026-12-12",
+  "sources": [
+    "docs/evidence/T16-1_MANUAL_LANGUAGE_SAMPLES_20261210.md",
+    "docs/evidence/T16-1_RESCORE_MANUAL_FORMATTED_20261211.md"
+  ],
+  "implementation": "src/model/localization/manual-name-library.ts",
+  "rules": 59,
+  "changedSamples": 45,
+  "affectedIn66SampleSet": 12,
+  "followupFile": "docs/evidence/T16-1_RESCORE_MANUAL_LIBRARY_FOLLOWUP_20261212.md",
+  "highlightedExample": {
+    "source": "Ziemia Steska",
+    "style": "mixed-chinese-slavic",
+    "entityType": "state",
+    "result": "密匝卡邦"
+  },
+  "normalizations": [
+    {
+      "source": "Nowa Kraina",
+      "suggested": "诺瓦·科瑞娜伯爵领",
+      "applied": "诺瓦科瑞娜伯爵领",
+      "reason": "quality gate requires Han-only names"
+    }
+  ],
+  "liveAudit": {
+    "hardFailures": 0,
+    "softFailures": 1820,
+    "suffixConcentrationGroups": 0
+  },
+  "comparison": {
+    "softFailuresBefore": 1838,
+    "softFailuresAfter": 1820,
+    "softFailureDelta": -18,
+    "byStyle": [
+      {
+        "style": "western-medieval",
+        "before": 182,
+        "after": 181,
+        "delta": -1
+      },
+      {
+        "style": "western-early-modern",
+        "before": 294,
+        "after": 293,
+        "delta": -1
+      },
+      {
+        "style": "western-industrial",
+        "before": 519,
+        "after": 513,
+        "delta": -6
+      },
+      {
+        "style": "western-modern",
+        "before": 554,
+        "after": 549,
+        "delta": -5
+      },
+      {
+        "style": "chinese-classical",
+        "before": 8,
+        "after": 7,
+        "delta": -1
+      },
+      {
+        "style": "chinese-early-modern",
+        "before": 8,
+        "after": 7,
+        "delta": -1
+      },
+      {
+        "style": "chinese-modern",
+        "before": 4,
+        "after": 4,
+        "delta": 0
+      },
+      {
+        "style": "mixed-chinese-slavic",
+        "before": 269,
+        "after": 266,
+        "delta": -3
+      }
+    ]
+  },
+  "changes": [
+    {
+      "sampleId": "western-medieval-02",
+      "style": "western-medieval",
+      "entityType": "state",
+      "source": "Rytvaldė",
+      "before": "里特教权国",
+      "after": "圣里特约教权国"
+    },
+    {
+      "sampleId": "western-medieval-03",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Jędzia",
+      "before": "杰德齐郡",
+      "after": "杰德佩郡"
+    },
+    {
+      "sampleId": "western-medieval-04",
+      "style": "western-medieval",
+      "entityType": "province",
+      "source": "Aldonija",
+      "before": "阿尔多尼贾领",
+      "after": "阿尔多尼领"
+    },
+    {
+      "sampleId": "western-medieval-06",
+      "style": "western-medieval",
+      "entityType": "burg",
+      "source": "Zdrój",
+      "before": "泽德尔奥杰寨",
+      "after": "泽德尔奥寨"
+    },
+    {
+      "sampleId": "western-medieval-20",
+      "style": "western-medieval",
+      "entityType": "culture",
+      "source": "Litvan",
+      "before": "利特范",
+      "after": "利特宛"
+    },
+    {
+      "sampleId": "western-medieval-22",
+      "style": "western-medieval",
+      "entityType": "religion",
+      "source": "Warownese Church",
+      "before": "战争奥内塞教派",
+      "after": "奥内赛战争教派"
+    },
+    {
+      "sampleId": "western-medieval-27",
+      "style": "western-medieval",
+      "entityType": "regiment",
+      "source": "1st (Kraina Karska) Regiment",
+      "before": "第一卡尔斯卡军团",
+      "after": "第一喀尔斯克兵团"
+    },
+    {
+      "sampleId": "western-early-modern-02",
+      "style": "western-early-modern",
+      "entityType": "state",
+      "source": "Blanchie",
+      "before": "布拉阿恩亲王国",
+      "after": "布拉恩亲王国"
+    },
+    {
+      "sampleId": "western-early-modern-03",
+      "style": "western-early-modern",
+      "entityType": "province",
+      "source": "Nowa Kraina",
+      "before": "诺阿伯爵领",
+      "after": "诺瓦科瑞娜伯爵领"
+    },
+    {
+      "sampleId": "western-early-modern-13",
+      "style": "western-early-modern",
+      "entityType": "marker",
+      "source": "Ruined Pyramid",
+      "before": "废墟金字塔",
+      "after": "破碎金字塔"
+    },
+    {
+      "sampleId": "western-early-modern-13",
+      "style": "western-early-modern",
+      "entityType": "marker",
+      "source": "Ruined Pyramid",
+      "before": "废墟金字塔遗址",
+      "after": "遗落金字塔"
+    },
+    {
+      "sampleId": "western-early-modern-20",
+      "style": "western-early-modern",
+      "entityType": "culture",
+      "source": "Shwazen",
+      "before": "斯赫沃阿泽恩",
+      "after": "施瓦岑"
+    },
+    {
+      "sampleId": "western-early-modern-27",
+      "style": "western-early-modern",
+      "entityType": "regiment",
+      "source": "3rd (Rysiec) Regiment",
+      "before": "第三里西克团",
+      "after": "第三林猫兵团"
+    },
+    {
+      "sampleId": "western-industrial-01",
+      "style": "western-industrial",
+      "entityType": "state",
+      "source": "Ziemia Steska",
+      "before": "斯特斯卡联邦",
+      "after": "瑟特卡密联邦"
+    },
+    {
+      "sampleId": "western-industrial-03",
+      "style": "western-industrial",
+      "entityType": "province",
+      "source": "Nowa Marchia",
+      "before": "诺阿男爵领",
+      "after": "阿诺玛男爵领"
+    },
+    {
+      "sampleId": "western-industrial-05",
+      "style": "western-industrial",
+      "entityType": "burg",
+      "source": "Stanisławiec",
+      "before": "斯塔阿镇",
+      "after": "斯塔沃瑟镇"
+    },
+    {
+      "sampleId": "western-industrial-07",
+      "style": "western-industrial",
+      "entityType": "river",
+      "source": "Bystra",
+      "before": "比斯河",
+      "after": "比斯特拉河"
+    },
+    {
+      "sampleId": "western-industrial-09",
+      "style": "western-industrial",
+      "entityType": "route",
+      "source": "Infernal route",
+      "before": "因费尔大道",
+      "after": "罪咒路"
+    },
+    {
+      "sampleId": "western-industrial-15",
+      "style": "western-industrial",
+      "entityType": "zone",
+      "source": "Jotautagojus Crusade",
+      "before": "乔塔区",
+      "after": "卓陶区"
+    },
+    {
+      "sampleId": "western-industrial-17",
+      "style": "western-industrial",
+      "entityType": "market",
+      "source": "Przystanów",
+      "before": "普尔泽伊集",
+      "after": "普尔伊塔集"
+    },
+    {
+      "sampleId": "western-industrial-19",
+      "style": "western-industrial",
+      "entityType": "culture",
+      "source": "Angshire",
+      "before": "阿恩格希伊雷",
+      "after": "安恩格希"
+    },
+    {
+      "sampleId": "western-industrial-22",
+      "style": "western-industrial",
+      "entityType": "religion",
+      "source": "Shwazen Pantheon",
+      "before": "斯赫沃阿教派",
+      "after": "斯赫沃教派"
+    },
+    {
+      "sampleId": "western-industrial-24",
+      "style": "western-industrial",
+      "entityType": "biome",
+      "source": "Hot desert",
+      "before": "热沙漠",
+      "after": "炎热沙漠"
+    },
+    {
+      "sampleId": "western-industrial-27",
+      "style": "western-industrial",
+      "entityType": "regiment",
+      "source": "2nd (Włocowia) Regiment",
+      "before": "第二沃科亚兵团",
+      "after": "第二弗沃茨瓦军团"
+    },
+    {
+      "sampleId": "western-modern-03",
+      "style": "western-modern",
+      "entityType": "province",
+      "source": "Fronania",
+      "before": "弗罗奥伯爵领",
+      "after": "富丹娜伯爵领"
+    },
+    {
+      "sampleId": "western-modern-05",
+      "style": "western-modern",
+      "entityType": "burg",
+      "source": "Leszczec",
+      "before": "莱斯泽克镇",
+      "after": "里茨泽科镇"
+    },
+    {
+      "sampleId": "western-modern-07",
+      "style": "western-modern",
+      "entityType": "river",
+      "source": "Krasnowica",
+      "before": "克拉阿水道",
+      "after": "柯瑞安水道"
+    },
+    {
+      "sampleId": "western-modern-09",
+      "style": "western-modern",
+      "entityType": "route",
+      "source": "Skirmanto Miestelis path",
+      "before": "斯基伊尔大道",
+      "after": "密兹斯曼通大道"
+    },
+    {
+      "sampleId": "western-modern-10",
+      "style": "western-modern",
+      "entityType": "route",
+      "source": "Eagle trail",
+      "before": "鹰步道",
+      "after": "老鹰公路"
+    },
+    {
+      "sampleId": "western-modern-15",
+      "style": "western-modern",
+      "entityType": "zone",
+      "source": "Bisian Dearth",
+      "before": "比西区",
+      "after": "比思安区"
+    },
+    {
+      "sampleId": "western-modern-16",
+      "style": "western-modern",
+      "entityType": "zone",
+      "source": "Wordan Proselytism",
+      "before": "沃尔带",
+      "after": "沃尔丹传教区"
+    },
+    {
+      "sampleId": "western-modern-17",
+      "style": "western-modern",
+      "entityType": "market",
+      "source": "Uusi-Seponvuori",
+      "before": "乌西商业区",
+      "after": "乌斯商业区"
+    },
+    {
+      "sampleId": "western-modern-28",
+      "style": "western-modern",
+      "entityType": "regiment",
+      "source": "1st (Konstancyn) Regiment",
+      "before": "第一康斯坦钦部队",
+      "after": "第一康斯坦钦军团"
+    },
+    {
+      "sampleId": "chinese-classical-02",
+      "style": "chinese-classical",
+      "entityType": "state",
+      "source": "Kvassland",
+      "before": "巴君国",
+      "after": "巴山君国"
+    },
+    {
+      "sampleId": "chinese-classical-09",
+      "style": "chinese-classical",
+      "entityType": "route",
+      "source": "Warcisławowan route",
+      "before": "云关道",
+      "after": "鱼贯道"
+    },
+    {
+      "sampleId": "chinese-classical-27",
+      "style": "chinese-classical",
+      "entityType": "regiment",
+      "source": "2nd (Włocowia) Regiment",
+      "before": "勇平营",
+      "after": "第二威平军"
+    },
+    {
+      "sampleId": "chinese-early-modern-02",
+      "style": "chinese-early-modern",
+      "entityType": "state",
+      "source": "Żurawia Ziemia",
+      "before": "弘治侯国",
+      "after": "弘治诸侯国"
+    },
+    {
+      "sampleId": "chinese-early-modern-30",
+      "style": "chinese-early-modern",
+      "entityType": "regiment",
+      "source": "2nd (Gumuva) Regiment",
+      "before": "镇义团",
+      "after": "第二常胜营"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-01",
+      "style": "mixed-chinese-slavic",
+      "entityType": "state",
+      "source": "Ziemia Steska",
+      "before": "斯特斯卡邦",
+      "after": "密匝卡邦"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-03",
+      "style": "mixed-chinese-slavic",
+      "entityType": "province",
+      "source": "Osmonsalmi",
+      "before": "奥斯领",
+      "after": "奥斯曼领"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-05",
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "source": "Gród Antoniowy",
+      "before": "格罗奥德城",
+      "after": "奥托韦伊城"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-15",
+      "style": "mixed-chinese-slavic",
+      "entityType": "zone",
+      "source": "Bisian Dearth",
+      "before": "比西境",
+      "after": "蒂尔斯境"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-17",
+      "style": "mixed-chinese-slavic",
+      "entityType": "market",
+      "source": "Skomantiškis",
+      "before": "斯科奥墟",
+      "after": "斯科奥坊"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-27",
+      "style": "mixed-chinese-slavic",
+      "entityType": "regiment",
+      "source": "1st (Rycerska Rubież) Regiment",
+      "before": "第一里塞尔旗队",
+      "after": "第一瑞卡瑞兹军团"
+    },
+    {
+      "sampleId": "mixed-chinese-slavic-30",
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "source": "Dobrowice",
+      "before": "多布城",
+      "after": "多布韦城"
+    }
+  ]
+}

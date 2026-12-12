@@ -82,6 +82,8 @@ describe("Chinese modern naming style", () => {
   it("keeps settlements modern and free of historical administrative endings", () => {
     expect(CHINESE_MODERN_STYLE.suffixes.burg).toEqual(["市", "城", "镇"]);
     expect(CHINESE_MODERN_STYLE.suffixes.burg).not.toEqual(expect.arrayContaining(["堡", "寨"]));
+    expect(CHINESE_MODERN_STYLE.suffixes.market).toEqual(["市", "市场", "商贸区", "交易所"]);
+    expect(CHINESE_MODERN_STYLE.suffixes.regiment).toContain("旅");
 
     const suggestion = suggest("Kastellanburg", "burg");
     expect(suggestion).not.toMatch(/[堡寨郡]/u);

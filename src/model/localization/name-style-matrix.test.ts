@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CHINESE_NAME_STYLES, type ChineseNameStyleId } from "./chinese-name-styles";
-import { assessChineseNameLength, type ChineseNameEntityType } from "./name-length-budget";
+import {
+  assessChineseNameLength,
+  type ChineseNameEntityType,
+  countChineseNameCharacters
+} from "./name-length-budget";
+import { MANUAL_NAME_RULES } from "./manual-name-library";
 import { allocateChineseNames, getChineseNameStem, suggestChineseName } from "./transliteration-engine";
+import { regimentUnitTitles } from "./unit-title-library";
 
 function name(
   style: ChineseNameStyleId,
@@ -13,10 +19,10 @@ function name(
 
 describe("eight-style output matrix", () => {
   it("keeps the western styles stable while the Chinese styles diverge by period", () => {
-    expect(name("western-medieval", "Frostmere", "burg")).toBe("霜湖堡");
-    expect(name("western-early-modern", "Frostmere", "burg")).toBe("霜湖城");
-    expect(name("western-industrial", "Frostmere", "burg")).toBe("霜池城");
-    expect(name("western-modern", "Frostmere", "burg")).toBe("霜湖市");
+    expect(name("western-medieval", "Frostmere", "burg")).toMatch(/^霜湖[堡镇村港寨]$/u);
+    expect(name("western-early-modern", "Frostmere", "burg")).toMatch(/^霜湖[城镇]$/u);
+    expect(name("western-industrial", "Frostmere", "burg")).toMatch(/^霜池[城镇]$/u);
+    expect(name("western-modern", "Frostmere", "burg")).toMatch(/^霜湖[市城]$/u);
 
     const classical = name("chinese-classical", "Frostmere", "burg");
     const earlyModern = name("chinese-early-modern", "Frostmere", "burg");
@@ -86,11 +92,44 @@ describe("eight-style output matrix", () => {
     expect(name("mixed-chinese-slavic", "Aymar University", "burg")).toBe("艾马尔书院");
   });
 
+  it("drops leading land words and translates bracketed regiment identities", () => {
+    const state = name(
+      "western-modern",
+      { name: "Ziemia Steska", fullName: "Kingdom of Ziemia Steska" },
+      "state"
+    );
+    const medievalState = name("western-medieval", "Ziemia Bilska", "state");
+    const earlyModernState = name("western-early-modern", "Ziemia Steska", "state");
+    const medievalRegiment = name(
+      "western-medieval",
+      "1st (Kraina Karska) Regiment",
+      "regiment"
+    );
+    const province = name("western-early-modern", "Kraina Belska", "province");
+    const regiment = name("western-modern", "1st (Konstancyn) Regiment", "regiment");
+
+    expect(state).not.toContain("齐米");
+    expect(state).toMatch(/(?:国|王国|公国|帝国|共和国|联邦)$/u);
+    expect(medievalState).toContain("比尔斯卡");
+    expect(medievalState).not.toContain("比尔斯卡阿");
+    expect(earlyModernState).toContain("斯特斯卡");
+    expect(earlyModernState).not.toContain("斯特埃");
+    expect(medievalRegiment).toBe("第一喀尔斯克兵团");
+    expect(medievalRegiment).toMatch(/^第一/u);
+    expect(province).not.toContain("克拉艾");
+    expect(regiment).toMatch(/^第一[\p{Script=Han}]{2,}/u);
+    expect(regiment).toContain("康斯坦钦");
+    expect(regiment).not.toMatch(/^第一[里鲁]团$/u);
+  });
+
   it("keeps route and river vocabulary separated by era", () => {
-    expect(name("western-early-modern", "Silberwolfsweg route", "route")).toBe("西尔贝驿路");
-    expect(name("western-industrial", "Silberwolfsweg route", "route")).toBe("西尔贝铁路");
-    expect(name("western-modern", "Silberwolfsweg route", "route")).toBe("西尔贝公路");
-    expect(name("chinese-classical", { name: "Lietersbach", type: "River" }, "river")).toMatch(/川$/u);
+    expect(name("western-early-modern", "Silberwolfsweg route", "route")).toMatch(/^西尔贝(?:大道|驿路)$/u);
+    expect(name("western-industrial", "Silberwolfsweg route", "route")).toMatch(/^西尔贝(?:铁路|公路|大道)$/u);
+    expect(name("western-modern", "Silberwolfsweg route", "route")).toMatch(/^西尔贝(?:大道|公路)$/u);
+    expect(name("western-medieval", "Shadow lane", "route")).toMatch(/^阴影(?:道|路|径)$/u);
+    expect(name("western-medieval", "Sadeerakkan trail", "route")).toMatch(/径$/u);
+    expect(name("western-modern", "Eagle trail", "route")).toBe("老鹰公路");
+    expect(name("chinese-classical", { name: "Lietersbach", type: "River" }, "river")).toMatch(/[河川溪]$/u);
     expect(name("chinese-early-modern", { name: "Lietersbach", type: "River" }, "river")).toMatch(/江$/u);
     expect(name("chinese-modern", { name: "Lietersbach", type: "River" }, "river")).toMatch(/[河江溪渠]$/u);
     expect(name("chinese-classical", "Silberwolfsweg route", "route")).toMatch(/道$/u);
@@ -109,11 +148,127 @@ describe("eight-style output matrix", () => {
     expect(name("chinese-classical", "Cult of Aymar", "religion")).toMatch(/(?:教|教派|教团|庙|观|寺)$/u);
     expect(name("chinese-modern", "Cult of Aymar", "religion")).toMatch(/(?:教团|教会)$/u);
 
-    expect(name("western-medieval", "1st Soroughian Regiment", "regiment")).toBe("第一索军团");
-    expect(name("western-modern", "1st Soroughian Regiment", "regiment")).toBe("第一索部队");
+    expect(name("western-medieval", "1st Soroughian Regiment", "regiment")).toMatch(
+      /^第一索罗格(?:骑兵团|弓兵团|长枪团|骑士团|征召军|雇佣兵团)$/u
+    );
+    const westernModernRegiment = name("western-modern", "1st Soroughian Regiment", "regiment");
+    expect(westernModernRegiment).toMatch(/^第一索罗/u);
+    expect(regimentUnitTitles("western-modern").some(title => westernModernRegiment.endsWith(title))).toBe(true);
     expect(name("chinese-classical", "1st Soroughian Regiment", "regiment")).toMatch(/^第一.{2,4}[军营]$/u);
     expect(name("chinese-modern", "1st Soroughian Regiment", "regiment")).toMatch(/^第一.{2,4}(?:部队|团)$/u);
-    expect(name("mixed-chinese-slavic", "1st Soroughian Regiment", "regiment")).toBe("第一索旗队");
+    expect(name("mixed-chinese-slavic", "1st Soroughian Regiment", "regiment")).toBe("第一索罗格旗队");
+  });
+
+  it("preserves regiment ordinals and keeps land regiments out of fleet suffixes", () => {
+    const requests = [
+      { source: "1st (Kraina Karska) Regiment", entityType: "regiment" as const, entityKey: "regiment:1-0" },
+      { source: "2nd (Hosmaa) Regiment", entityType: "regiment" as const, entityKey: "regiment:2-0" },
+      { source: "3rd (Rysiec) Regiment", entityType: "regiment" as const, entityKey: "regiment:3-0" }
+    ];
+    const names = new Map(
+      allocateChineseNames(requests, { style: "western-modern" }).allocations.map(allocation => [
+        allocation.entityKey,
+        allocation.localizedName.text
+      ])
+    );
+
+    expect(names.get("regiment:1-0")).toMatch(/^第一/u);
+    expect(names.get("regiment:2-0")).toMatch(/^第二/u);
+    expect(names.get("regiment:3-0")).toMatch(/^第三/u);
+    expect([...names.values()].every(text => !text.includes("舰队"))).toBe(true);
+  });
+
+  it("uses natural marker concepts instead of terrain suffixes", () => {
+    for (const style of CHINESE_NAME_STYLES) {
+      expect(name(style.id, "Ruined City", "marker"), style.id).toBe("废墟城");
+      expect(name(style.id, "Ruined Pyramid", "marker"), style.id).toBe(
+        style.id === "western-early-modern" ? "破碎金字塔" : "废墟金字塔"
+      );
+      expect(name(style.id, "The Good Tavern", "marker"), style.id).toBe("好酒馆");
+      expect(name(style.id, "Pirates", "marker"), style.id).toBe("海盗营地");
+    }
+    expect(name("western-modern", "House of Sędziwój", "marker")).toMatch(/家族$/u);
+    const house = name("western-medieval", "House of Ruprecht", "marker");
+    expect(house).toMatch(/家族$/u);
+    expect(countChineseNameCharacters(house)).toBeLessThanOrEqual(8);
+    const miningTown = name("western-modern", "Valkeatalo — gemstones mining town", "marker");
+    expect(miningTown).toMatch(/宝石矿镇$/u);
+    expect(countChineseNameCharacters(miningTown)).toBeLessThanOrEqual(8);
+    expect(name("western-modern", "Norse", "culture")).toBe("诺斯");
+
+    const repeated = allocateChineseNames(
+      Array.from({ length: 6 }, (_, index) => ({
+        source: "Dungeon",
+        entityType: "marker" as const,
+        entityKey: `marker:${index + 1}`
+      })),
+      { style: "western-modern" }
+    ).allocations.map(allocation => allocation.localizedName.text);
+    expect(repeated[0]).toBe("地牢");
+    expect(repeated.every(text => text.startsWith("地牢"))).toBe(true);
+    expect(new Set(repeated).size).toBe(repeated.length);
+  });
+
+  it("uses ruin-appropriate variants instead of forcing marker terrain suffixes", () => {
+    const names = allocateChineseNames(
+      [
+        { source: "Ruined Pyramid", entityType: "marker" as const, entityKey: "marker:1" },
+        { source: "Ruined Pyramid", entityType: "marker" as const, entityKey: "marker:2" }
+      ],
+      { style: "western-early-modern" }
+    ).allocations.map(allocation => allocation.localizedName.text);
+
+    expect(names).toEqual(["破碎金字塔", "遗落金字塔"]);
+  });
+
+  it("uses reviewed name-library suggestions for preferred names and collisions", () => {
+    expect(name("western-early-modern", "3rd (Rysiec) Regiment", "regiment")).toBe("第三林猫兵团");
+    expect(name("western-industrial", "Hot desert", "biome")).toBe("炎热沙漠");
+
+    const mixedState = name("mixed-chinese-slavic", "Ziemia Steska", "state");
+    const collisionName = allocateChineseNames(
+      [{ source: "Ziemia Steska", entityType: "state", entityKey: "state:2" }],
+      {
+        style: "mixed-chinese-slavic",
+        reservations: [{ entityType: "state", entityKey: "state:1", text: mixedState }]
+      }
+    ).allocations[0].localizedName.text;
+    expect(collisionName).toBe("密匝卡邦");
+  });
+
+  it("resolves western stem collisions with deterministic syllable variants before prefixes", () => {
+    const requests = [
+      { source: "Przystań", entityType: "burg" as const, entityKey: "burg:1" },
+      { source: "Przystanice", entityType: "burg" as const, entityKey: "burg:2" },
+      { source: "Przystanowice", entityType: "burg" as const, entityKey: "burg:3" }
+    ];
+    const first = allocateChineseNames(requests, { style: "western-medieval" });
+    const second = allocateChineseNames(requests, { style: "western-medieval" });
+    const names = first.allocations.map(allocation => allocation.localizedName.text);
+
+    expect(names).toEqual(["普尔泽伊堡", "普勒泽伊镇", "普尔泽耶港"]);
+    expect(names.slice(1).every(text => !text.startsWith("东"))).toBe(true);
+    expect(first.conflicts).toEqual([]);
+    expect(second.allocations.map(allocation => allocation.localizedName.text)).toEqual(names);
+  });
+
+  it("keeps reviewed name-library rules unique and within hard length budgets", () => {
+    const keys = MANUAL_NAME_RULES.map(
+      rule => `${rule.styleId}\u0000${rule.entityType}\u0000${rule.source.normalize("NFKC").toLowerCase()}`
+    );
+    expect(new Set(keys).size).toBe(keys.length);
+
+    for (const rule of MANUAL_NAME_RULES) {
+      const names = [rule.preferred, ...(rule.collisions ?? [])].filter(Boolean) as string[];
+      expect(names.length, `${rule.styleId}:${rule.entityType}:${rule.source}`).toBeGreaterThan(0);
+      for (const text of names) {
+        expect(text, `${rule.styleId}:${rule.entityType}:${rule.source}:${text}`).toMatch(/^\p{Script=Han}+$/u);
+        expect(
+          assessChineseNameLength(text, rule.entityType).overHard,
+          `${rule.styleId}:${rule.entityType}:${rule.source}:${text}`
+        ).toBe(false);
+      }
+    }
   });
 
   it("applies port, capital and inland suffixes from entity context", () => {
@@ -133,6 +288,66 @@ describe("eight-style output matrix", () => {
       expect(culture, style.id).not.toMatch(/[河江川溪城镇港埠驿关]$/u);
       if ("namingSystem" in style && style.namingSystem === "chinese-native") {
         expect(culture, style.id).toMatch(/[人民族部]$/u);
+      }
+    }
+  });
+
+  it("uses stable semantic names for goods and biomes in every style", () => {
+    const goods = {
+      Wood: "木材",
+      Grain: "谷物",
+      Game: "野味",
+      Wool: "羊毛",
+      Artillery: "火炮",
+      Jewelry: "珠宝",
+      "Preserved food": "腌渍食品",
+      "White sand": "白沙"
+    } as const;
+    const biomes = {
+      Grassland: "草原",
+      Savanna: "稀树草原",
+      "Temperate deciduous forest": "温带落叶林",
+      "Tropical rainforest": "热带雨林",
+      Taiga: "针叶林",
+      Tundra: "苔原",
+      Wetland: "湿地",
+      "Hot desert": "热沙漠"
+    } as const;
+
+    for (const style of CHINESE_NAME_STYLES) {
+      for (const [source, expected] of Object.entries(goods)) {
+        expect(name(style.id, source, "good"), `${style.id}:${source}`).toBe(expected);
+      }
+      for (const [source, expected] of Object.entries(biomes)) {
+        expect(name(style.id, source, "biome"), `${style.id}:${source}`).toBe(
+          style.id === "western-industrial" && source === "Hot desert" ? "炎热沙漠" : expected
+        );
+      }
+      const allocated = allocateChineseNames(
+        [
+          ...Object.keys(goods).map((source, index) => ({
+            source,
+            entityType: "good" as const,
+            entityKey: `good:${index + 1}`
+          })),
+          ...Object.keys(biomes).map((source, index) => ({
+            source,
+            entityType: "biome" as const,
+            entityKey: `biome:${index + 1}`
+          }))
+        ],
+        { style: style.id }
+      );
+      const allocatedText = Object.fromEntries(
+        allocated.allocations.map(allocation => [
+          allocation.localizedName.sourceName ?? allocation.entityKey,
+          allocation.localizedName.text
+        ])
+      );
+      for (const [source, expected] of [...Object.entries(goods), ...Object.entries(biomes)]) {
+        expect(allocatedText[source], `${style.id}:allocated:${source}`).toBe(
+          style.id === "western-industrial" && source === "Hot desert" ? "炎热沙漠" : expected
+        );
       }
     }
   });
@@ -262,6 +477,116 @@ describe("eight-style output matrix", () => {
           `${style.id}:${entityType}`
         ).toEqual([]);
       }
+    }
+  }, 30_000);
+
+  it("balances high-volume suffix groups below the 50 percent threshold", () => {
+    const cases = [
+      {
+        style: "western-early-modern" as const,
+        entityType: "religion" as const,
+        count: 21,
+        endings: ["教会", "教团", "教派"]
+      },
+      {
+        style: "western-industrial" as const,
+        entityType: "religion" as const,
+        count: 21,
+        endings: ["教会", "教团", "教派"]
+      },
+      {
+        style: "western-modern" as const,
+        entityType: "religion" as const,
+        count: 21,
+        endings: ["教会", "教团", "教派"]
+      },
+      {
+        style: "western-modern" as const,
+        entityType: "river" as const,
+        count: 101,
+        endings: ["水道", "河", "江"]
+      },
+      {
+        style: "chinese-classical" as const,
+        entityType: "market" as const,
+        count: 127,
+        endings: ["场", "坊", "集", "墟"]
+      },
+      {
+        style: "chinese-early-modern" as const,
+        entityType: "regiment" as const,
+        count: 57,
+        endings: ["军", "团", "营"]
+      },
+      {
+        style: "chinese-modern" as const,
+        entityType: "market" as const,
+        count: 127,
+        endings: ["商业区", "商贸区", "交易所", "市场", "市"]
+      },
+      {
+        style: "chinese-modern" as const,
+        entityType: "biome" as const,
+        count: 12,
+        endings: ["草原", "湿地", "林"]
+      },
+      {
+        style: "western-industrial" as const,
+        entityType: "zone" as const,
+        count: 15,
+        endings: ["地带", "区", "带"]
+      },
+      {
+        style: "western-early-modern" as const,
+        entityType: "zone" as const,
+        count: 15,
+        endings: ["地域", "区", "领"]
+      },
+      {
+        style: "chinese-early-modern" as const,
+        entityType: "zone" as const,
+        count: 15,
+        endings: ["地域", "区", "境"]
+      },
+      {
+        style: "chinese-modern" as const,
+        entityType: "zone" as const,
+        count: 15,
+        endings: ["片区", "区", "带"]
+      },
+      {
+        style: "mixed-chinese-slavic" as const,
+        entityType: "zone" as const,
+        count: 15,
+        endings: ["地带", "境", "地"]
+      }
+    ];
+
+    for (const testCase of cases) {
+      const requests = Array.from({ length: testCase.count }, (_, index) => ({
+        source: { name: `Nominal${testCase.entityType}${index}` },
+        entityType: testCase.entityType,
+        entityKey: `${testCase.entityType}:${index + 1}`
+      }));
+      const result = allocateChineseNames(requests, { style: testCase.style });
+      const counts = new Map(testCase.endings.map(ending => [ending, 0]));
+      const unmatched = [];
+
+      for (const allocation of result.allocations) {
+        const text = allocation.localizedName.text;
+        const ending = testCase.endings.find(value => text.endsWith(value));
+        if (!ending) unmatched.push(text);
+        else counts.set(ending, (counts.get(ending) ?? 0) + 1);
+      }
+
+      const label = `${testCase.style}:${testCase.entityType}`;
+      expect(unmatched, label).toEqual([]);
+      expect([...counts.values()].filter(count => count > 0).length, label).toBeGreaterThanOrEqual(3);
+      expect(Math.max(...counts.values()) / testCase.count, label).toBeLessThanOrEqual(0.5);
+      expect(
+        result.conflicts.filter(conflict => conflict.severity === "hard"),
+        label
+      ).toEqual([]);
     }
   }, 30_000);
 

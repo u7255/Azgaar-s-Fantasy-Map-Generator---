@@ -1,0 +1,73 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "status": "complete",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 0,
+  "suffixConcentrationGroups": 0,
+  "duplicateLayers": {
+    "rawDuplicateStemGroups": 142,
+    "rawDuplicateStemEntries": 371,
+    "naturalRootFamilyGroups": 142,
+    "naturalRootFamilyEntries": 371,
+    "trueCollisionGroups": 0,
+    "trueCollisionEntries": 0,
+    "needsReviewGroups": 0
+  },
+  "p1": {
+    "status": "closed"
+  },
+  "p2": {
+    "status": "closed"
+  },
+  "p3": {
+    "status": "closed"
+  },
+  "p4": {
+    "status": "closed",
+    "history": "old title pool caused 34 western-modern regimen suffix-concentration failures",
+    "fix": "balanced unit title endings",
+    "currentEntries": 1,
+    "currentAverage": 5,
+    "pendingEntries": 0
+  },
+  "p5": {
+    "status": "closed",
+    "scoredEntries": 80,
+    "average": 5,
+    "high45Ratio": 1,
+    "pendingEntries": 0,
+    "stylesCovered": 8
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 23,
+      "tests": 484,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 91,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v38-retained-followups-stable.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v33-retained-followups-stable.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-retained-followups.json",
+    "p5Report": "docs/evidence/T16-1_P5_AUDIT_LAYERS_20261212.md",
+    "retainedFollowups": "docs/evidence/T16-1_RETAINED_FOLLOWUPS_20261212.md",
+    "p5PendingReview": "docs/evidence/T16-1_P5_VARIANT_RESCORE_V2_20261212.md",
+    "handoff": "docs/HANDOFF_T16-1_SOFT_FAILURE_REFACTOR_20261212.md"
+  }
+}

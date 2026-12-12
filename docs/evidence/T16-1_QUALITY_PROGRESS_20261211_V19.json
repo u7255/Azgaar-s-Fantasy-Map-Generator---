@@ -1,0 +1,65 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-11",
+  "status": "in-progress-awaiting-human-rescore",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 1838,
+  "suffixConcentrationGroups": 0,
+  "byStyle": [
+    { "style": "western-medieval", "hardFailures": 0, "softFailures": 182 },
+    { "style": "western-early-modern", "hardFailures": 0, "softFailures": 294 },
+    { "style": "western-industrial", "hardFailures": 0, "softFailures": 519 },
+    { "style": "western-modern", "hardFailures": 0, "softFailures": 554 },
+    { "style": "chinese-classical", "hardFailures": 0, "softFailures": 8 },
+    { "style": "chinese-early-modern", "hardFailures": 0, "softFailures": 8 },
+    { "style": "chinese-modern", "hardFailures": 0, "softFailures": 4 },
+    { "style": "mixed-chinese-slavic", "hardFailures": 0, "softFailures": 269 }
+  ],
+  "manualRescore": {
+    "samples": 66,
+    "scored": 0,
+    "blank": 66,
+    "file": "docs/evidence/T16-1_RESCORE_CHANGED_20261211.md"
+  },
+  "fixesThisPass": [
+    "Added Slavic syllable overrides for ska, ste, kon, cyn, maa, stan, nie and nio.",
+    "Raised the western-modern regiment proper-stem limit from 3 to 4 characters.",
+    "Restricted land regiments to non-naval suffixes unless the source contains fleet, naval or ship.",
+    "Preserved regiment ordinals across allocation alternatives."
+  ],
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 20,
+      "tests": 449,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 86,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "extractStringsCheck": "pass",
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261211-v19-allocation.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261211-v14.json",
+    "previousLiveAudit": ".cache/t16-1-live-quality-audit-20261211-v17.json",
+    "previousAllocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261211-v12.json"
+  },
+  "notes": [
+    "All eight styles still have zero hard failures and zero suffix concentration groups.",
+    "Soft failures fell from 1855 to 1838.",
+    "The 66-item second-round human rescore has not started; all score fields remain blank.",
+    "The language-quality gate cannot be closed until all 66 rescore items are filled."
+  ]
+}

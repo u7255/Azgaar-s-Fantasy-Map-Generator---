@@ -1,0 +1,48 @@
+{
+  "task": "T16-1 retained follow-up fixes",
+  "date": "2026-12-12",
+  "status": "complete",
+  "scope": [
+    "language gate metric scope",
+    "shared rootFamilyKey",
+    "unified P4 candidate cost",
+    "P3 first consonant-cluster recombination"
+  ],
+  "excluded": [
+    "English route modifiers",
+    "persisted P5 selection generator",
+    "3595/3598 count reconciliation"
+  ],
+  "result": {
+    "styles": 8,
+    "entries": 28760,
+    "passing": 28760,
+    "hardFailures": 0,
+    "softFailures": 0,
+    "suffixConcentrationGroups": 0,
+    "rawDuplicateStemGroups": 142,
+    "rawDuplicateStemEntries": 371,
+    "naturalRootFamilyGroups": 142,
+    "naturalRootFamilyEntries": 371,
+    "trueCollisionGroups": 0,
+    "previewTimingMs": 42356,
+    "timingDeltaVsP1": 0.07143
+  },
+  "manualReviewImpact": {
+    "p5Total": 80,
+    "unchangedApproved": 79,
+    "updatedApproved": 1,
+    "pending": 0,
+    "changedSample": {
+      "source": "Lutosławów",
+      "before": "东卢托萨城",
+      "after": "图洛萨沃城"
+    }
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v38-retained-followups-stable.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v33-retained-followups-stable.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-retained-followups.json",
+    "review": "docs/evidence/T16-1_P5_VARIANT_RESCORE_V2_20261212.md"
+  }
+}

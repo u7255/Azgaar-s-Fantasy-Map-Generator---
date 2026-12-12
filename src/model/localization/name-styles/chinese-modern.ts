@@ -373,17 +373,17 @@ const CHINESE_MODERN_SUFFIXES = {
   province: ["省", "市", "区"],
   burg: ["市", "城", "镇"],
   river: ["江", "河", "渠"],
-  route: ["公路", "大道", "桥"],
+  route: ["公路", "大道"],
   feature: ["山", "湖", "湾", "峰", "岛"],
   marker: ["山", "湖", "湾", "峰"],
-  zone: ["区", "带"],
+  zone: ["区", "带", "片区"],
   journey: ["航线", "行程"],
-  market: ["市", "市场", "商贸区"],
+  market: ["市", "市场", "商贸区", "交易所"],
   culture: ["族", "民族"],
   religion: ["教会", "教团", "宗教团体"],
   biome: ["林", "草原", "湿地"],
   good: ["粮食", "盐", "茶"],
-  regiment: ["团", "舰队", "部队"],
+  regiment: ["团", "舰队", "部队", "旅"],
   addedLabel: ["区", "片区"],
   lore: ["志", "记录"]
 } as const;
@@ -488,7 +488,10 @@ export const CHINESE_MODERN_STYLE = {
       trail: ["步道"],
       default: ["公路", "大道"]
     },
-    market: { market: ["市场", "商业区"], default: ["市场", "商业区"] },
+    market: {
+      market: ["市场", "商业区", "商贸区", "交易所"],
+      default: ["市场", "商业区", "商贸区", "交易所"]
+    },
     religion: {
       deity: ["庙"],
       druid: ["协会"],
@@ -497,7 +500,7 @@ export const CHINESE_MODERN_STYLE = {
       cult: ["宗教团体", "教会"],
       default: ["教会", "寺院", "协会", "宗教团体"]
     },
-    regiment: { regiment: ["部队", "团"], fleet: ["舰队"], default: ["部队", "团"] }
+    regiment: { regiment: ["部队", "团", "旅"], fleet: ["舰队"], default: ["部队", "团", "旅"] }
   },
   cultureStems: CHINESE_MODERN_CULTURE_STEMS,
   cultureEndings: CHINESE_MODERN_CULTURE_ENDINGS,

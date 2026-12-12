@@ -1,0 +1,61 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "status": "p1-closed-p2-ready",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 0,
+  "suffixConcentrationGroups": 0,
+  "p1": {
+    "status": "closed",
+    "previewTimingMs": 39532.4,
+    "timingDeltaShare": -0.04057,
+    "humanReview": {
+      "consolidatedEntries": 58,
+      "validScores": 58,
+      "missingScores": 0,
+      "finalUniqueEntries": 47,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "randomEncounter": {
+      "entries": 13,
+      "average": 5,
+      "namesUnique": 13,
+      "oldNameRemaining": 0
+    }
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 21,
+      "tests": 457,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 90,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v29-p1-random-variants.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v24-p1-random-variants.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-p1-random-variants.json",
+    "humanRescore": "docs/evidence/T16-1_P1_HUMAN_RESCORE_RESULTS_20261212.json",
+    "completion": "docs/evidence/T16-1_P1_COMPLETION_20261212.json"
+  },
+  "notes": [
+    "P1 is closed after all 13 replacement Random encounter names and the previously missing Ruined Pyramid sample scored 5.",
+    "The 24 obsolete three-point Random encounter rows remain preserved as historical evidence.",
+    "P2 has not yet been evaluated."
+  ]
+}

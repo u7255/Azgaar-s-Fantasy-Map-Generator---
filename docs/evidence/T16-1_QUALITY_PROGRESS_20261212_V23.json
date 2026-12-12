@@ -1,0 +1,68 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "status": "p2-closed-p3-ready",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 0,
+  "suffixConcentrationGroups": 0,
+  "p1": {
+    "status": "closed",
+    "humanAverage": 5,
+    "humanHigh45Ratio": 1
+  },
+  "p2": {
+    "status": "closed",
+    "analyzer": "src/model/localization/source-name-analyzer.ts",
+    "samples": [
+      {
+        "source": "Nowa Włość",
+        "text": "新沃斯克省"
+      },
+      {
+        "source": "Nowa Kraina",
+        "text": "新克拉艾省"
+      },
+      {
+        "source": "Nowa Ziemia",
+        "text": "新齐米区"
+      }
+    ],
+    "previewTimingMs": 39331.1,
+    "timingDeltaVsP1": -0.00509,
+    "humanReview": {
+      "entries": 3,
+      "validScores": 3,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "humanRescore": "docs/evidence/T16-1_P2_SOURCE_MODIFIERS_RESCORE_20261212.md"
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 22,
+      "tests": 473,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 90,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v31-p2-source-modifiers-fixed.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v26-p2-source-modifiers-fixed.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-p2-source-modifiers.json",
+    "p2Report": "docs/evidence/T16-1_P2_SOURCE_MODIFIERS_20261212.md"
+  }
+}

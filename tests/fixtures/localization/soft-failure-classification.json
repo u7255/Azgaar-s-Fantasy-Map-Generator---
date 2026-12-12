@@ -1,0 +1,72 @@
+{
+  "kind": "soft-failure-classification",
+  "styles": [
+    {
+      "style": "western-modern",
+      "softFailureCount": 6,
+      "topDuplicateGroups": [
+        {
+          "entityType": "route",
+          "stem": "G1",
+          "stemLength": 2,
+          "count": 2,
+          "uniqueSourceCount": 2,
+          "classification": "different-source-collision",
+          "members": [
+            { "source": "Burning track", "text": "燃烧大道" },
+            { "source": "Burning trail", "text": "燃烧步道" }
+          ]
+        },
+        {
+          "entityType": "burg",
+          "stem": "G2",
+          "stemLength": 2,
+          "count": 3,
+          "uniqueSourceCount": 3,
+          "classification": "different-source-collision",
+          "members": [
+            { "source": "Przystań", "text": "普尔泽伊城" },
+            { "source": "Przystanice", "text": "普尔泽伊镇" },
+            { "source": "Przystanowice", "text": "普尔泽伊堡" }
+          ]
+        },
+        {
+          "entityType": "burg",
+          "stem": "G3",
+          "stemLength": 2,
+          "count": 2,
+          "uniqueSourceCount": 2,
+          "classification": "different-source-collision",
+          "members": [
+            { "source": "Krasnów", "text": "克拉阿城" },
+            { "source": "Kraśnice", "text": "克拉阿镇" }
+          ]
+        },
+        {
+          "entityType": "province",
+          "stem": "G4",
+          "stemLength": 2,
+          "count": 2,
+          "uniqueSourceCount": 2,
+          "classification": "different-source-collision",
+          "members": [
+            { "source": "Nowa Włość", "text": "诺阿省" },
+            { "source": "Nowa Kraina", "text": "诺阿郡" }
+          ]
+        },
+        {
+          "entityType": "burg",
+          "stem": "G5",
+          "stemLength": 2,
+          "count": 2,
+          "uniqueSourceCount": 2,
+          "classification": "different-source-collision",
+          "members": [
+            { "source": "Podgrodzie", "text": "波德城" },
+            { "source": "Podzamcznik", "text": "波德镇" }
+          ]
+        }
+      ]
+    }
+  ]
+}

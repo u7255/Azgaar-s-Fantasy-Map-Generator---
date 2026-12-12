@@ -1,0 +1,144 @@
+{
+  "task": "T16-1-P1 human rescore summary",
+  "date": "2026-12-12",
+  "status": "human-pass",
+  "source": "docs/evidence/T16-1_P1_CONSOLIDATED_RESCORE_20261212.md",
+  "entries": 58,
+  "validScores": 58,
+  "missingScores": 0,
+  "totalScore": 242,
+  "average": 4.1724,
+  "high45Count": 34,
+  "high45Ratio": 0.5862,
+  "below3Count": 0,
+  "below4WithoutNoteCount": 0,
+  "fiveWithoutNoteAccepted": true,
+  "missing": [],
+  "byStyle": {
+    "western-medieval": {
+      "count": 4,
+      "total": 20,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "western-early-modern": {
+      "count": 8,
+      "total": 40,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "western-industrial": {
+      "count": 7,
+      "total": 35,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "western-modern": {
+      "count": 8,
+      "total": 40,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "chinese-classical": {
+      "count": 1,
+      "total": 5,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "chinese-early-modern": {
+      "count": 2,
+      "total": 10,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "chinese-modern": {
+      "count": 26,
+      "total": 82,
+      "average": 3.1538,
+      "high45Ratio": 0.0769
+    },
+    "mixed-chinese-slavic": {
+      "count": 2,
+      "total": 10,
+      "average": 5,
+      "high45Ratio": 1
+    }
+  },
+  "byType": {
+    "burg": {
+      "count": 5,
+      "total": 25,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "river": {
+      "count": 2,
+      "total": 10,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "regiment": {
+      "count": 7,
+      "total": 35,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "route": {
+      "count": 7,
+      "total": 35,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "marker": {
+      "count": 32,
+      "total": 112,
+      "average": 3.5,
+      "high45Ratio": 0.25
+    },
+    "zone": {
+      "count": 1,
+      "total": 5,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "province": {
+      "count": 1,
+      "total": 5,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "state": {
+      "count": 2,
+      "total": 10,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "biome": {
+      "count": 1,
+      "total": 5,
+      "average": 5,
+      "high45Ratio": 1
+    }
+  },
+  "targetedRandomEncounter": {
+    "entries": 13,
+    "validScores": 13,
+    "missingScores": 0,
+    "totalScore": 65,
+    "average": 5,
+    "high45Ratio": 1,
+    "source": "docs/evidence/T16-1_P1_RANDOM_ENCOUNTER_RESCORE_20261212.md"
+  },
+  "finalUniqueSampleSet": {
+    "entries": 47,
+    "validScores": 47,
+    "missingScores": 0,
+    "totalScore": 235,
+    "average": 5,
+    "high45Count": 47,
+    "high45Ratio": 1,
+    "removedHistoricalEntries": 24,
+    "addedTargetedEntries": 13
+  },
+  "lowScoreNote": "The 24 three-point rows are obsolete names for 13 Random encounter markers sampled twice. Those scores remain historical evidence only. The replacement 13-name set was reviewed at 5 points each and is used for P1 final language-gate statistics."
+}

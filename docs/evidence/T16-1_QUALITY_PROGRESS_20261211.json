@@ -1,0 +1,96 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-11",
+  "status": "in-progress",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 1855,
+  "suffixConcentrationGroups": 0,
+  "byStyle": [
+    { "style": "western-medieval", "hardFailures": 0, "softFailures": 184 },
+    { "style": "western-early-modern", "hardFailures": 0, "softFailures": 303 },
+    { "style": "western-industrial", "hardFailures": 0, "softFailures": 521 },
+    { "style": "western-modern", "hardFailures": 0, "softFailures": 556 },
+    { "style": "chinese-classical", "hardFailures": 0, "softFailures": 8 },
+    { "style": "chinese-early-modern", "hardFailures": 0, "softFailures": 8 },
+    { "style": "chinese-modern", "hardFailures": 0, "softFailures": 4 },
+    { "style": "mixed-chinese-slavic", "hardFailures": 0, "softFailures": 271 }
+  ],
+  "initialManualReview": {
+    "samples": 240,
+    "scored": 235,
+    "missingScores": 5,
+    "average": 4.179,
+    "fourOrFiveShare": 0.7447,
+    "scoreCounts": {
+      "1": 5,
+      "2": 25,
+      "3": 30,
+      "4": 38,
+      "5": 137
+    }
+  },
+  "repairBatch": {
+    "matchedOriginalSamples": 240,
+    "changedSamples": 92,
+    "changedLowScoreSamples": 66,
+    "changedByType": {
+      "marker": 44,
+      "regiment": 19,
+      "biome": 16,
+      "good": 16,
+      "route": 15,
+      "state": 5,
+      "zone": 3,
+      "burg": 2,
+      "culture": 2,
+      "market": 2,
+      "province": 1
+    },
+    "rescoreFile": "docs/evidence/T16-1_RESCORE_CHANGED_20261211.md"
+  },
+  "implementedFixes": [
+    "Goods now use stable semantic translations instead of phonetic names plus commodity suffixes.",
+    "Standard biomes now use stable semantic names across every style.",
+    "Fixed marker concepts and dynamic House of X / mining-town structures.",
+    "Routes use role-compatible suffixes for lane, trail, path, highway and rail.",
+    "Bracketed regiment identities are translated without collapsing the ordinal and proper identity.",
+    "Leading land words such as Ziemia and Kraina are removed from proper stems.",
+    "Cultural Norse is translated as 诺斯.",
+    "The live audit explicitly regenerates previews through nameReview before extracting results.",
+    "The audit distinguishes same-source reuse from different-source stem collisions and accepts standard semantic biome names."
+  ],
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 20,
+      "tests": 448,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 86,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "extractStringsCheck": "pass",
+    "gapCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261211-v17.json",
+    "duplicateStemAnalysis": ".cache/t16-1-duplicate-stem-analysis-20261211-v12.json",
+    "manualReviewParsed": ".cache/t16-1-manual-review-parsed-20261211.json"
+  },
+  "notes": [
+    "All current hard failures are closed and no suffix concentration group remains in the current live audit.",
+    "The remaining soft failures are different-source duplicate stems.",
+    "The 66 changed low-score samples require a second human score before final language-quality closure.",
+    "No full Playwright suite, official external roundtrip, Web/Electron build or package was run in this step."
+  ]
+}

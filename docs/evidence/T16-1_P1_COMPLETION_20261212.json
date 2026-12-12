@@ -1,0 +1,85 @@
+{
+  "task": "T16-1-P1",
+  "date": "2026-12-12",
+  "status": "closed",
+  "baseline": {
+    "hardFailures": 0,
+    "softFailures": 1820,
+    "suffixConcentrationGroups": 0,
+    "previewTimingMs": 41203.9
+  },
+  "result": {
+    "hardFailures": 0,
+    "softFailures": 0,
+    "suffixConcentrationGroups": 0,
+    "previewTimingMs": 39532.4,
+    "timingDeltaMs": -1671.5,
+    "timingDeltaShare": -0.04057
+  },
+  "manualReview": {
+    "manualLibraryProtectedSamples": 44,
+    "manualLibraryChangedAfterP1": 0,
+    "changedSamplesRelativeToP0": 44,
+    "rescoreFile": "docs/evidence/T16-1_P1_RESCORE_CHANGES_20261212.md",
+    "consolidatedRescoreFile": "docs/evidence/T16-1_P1_CONSOLIDATED_RESCORE_20261212.md",
+    "consolidatedRescoreItems": 58,
+    "consolidatedRescoreValidScores": 58,
+    "consolidatedRescoreMissingScores": 0,
+    "targetedRandomEncounterRescore": {
+      "file": "docs/evidence/T16-1_P1_RANDOM_ENCOUNTER_RESCORE_20261212.md",
+      "items": 13,
+      "validScores": 13,
+      "average": 5
+    },
+    "finalUniqueSampleSet": {
+      "items": 47,
+      "average": 5,
+      "high45Ratio": 1
+    },
+    "humanGate": "pass"
+  },
+  "implementation": {
+    "syllableVariants": "src/model/localization/syllable-variants.ts",
+    "engine": "src/model/localization/transliteration-engine.ts",
+    "reviewedNameLibrary": "src/model/localization/reviewed-name-library.json",
+    "reviewedLibraryBuilder": "scripts/build-reviewed-name-library.mjs",
+    "reviewedRules": 191,
+    "reviewedNames": 191
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 21,
+      "tests": 457,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 90,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v29-p1-random-variants.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v24-p1-random-variants.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-p1-random-variants.json",
+    "humanRescore": "docs/evidence/T16-1_P1_HUMAN_RESCORE_RESULTS_20261212.json",
+    "randomEncounterFollowup": "docs/evidence/T16-1_P1_RANDOM_ENCOUNTER_FOLLOWUP_20261212.md",
+    "previousLiveAudit": ".cache/t16-1-live-quality-audit-20261212-v28-p1-reviewed4.json",
+    "previousAllocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v23-p1-reviewed4.json",
+    "preReviewAudit": ".cache/t16-1-live-quality-audit-20261212-v24-p1.json",
+    "preReviewAllocation": ".cache/t16-1-duplicate-stem-analysis-20261212-v19-p1.json"
+  },
+  "notes": [
+    "The technical soft-failure target is exceeded: 0 is below 800.",
+    "The zero result comes from enforcing source-aware unique stems and using deterministic variants only on conflicts.",
+    "All 47 unique P1 review terms score 5 after replacing the obsolete Random encounter set.",
+    "P1 is closed and P2 can start.",
+    "No packaging or release step is included."
+  ]
+}

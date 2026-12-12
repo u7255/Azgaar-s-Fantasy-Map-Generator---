@@ -1,0 +1,2391 @@
+{
+  "task": "T16-1 soft-failure classification",
+  "date": "2026-12-12",
+  "reportedSoftFailures": 1820,
+  "rawDuplicateStem": 1820,
+  "reconcilesReported": true,
+  "groupCount": 1491,
+  "byStyle": {
+    "western-modern": 549,
+    "western-industrial": 513,
+    "western-early-modern": 293,
+    "mixed-chinese-slavic": 266,
+    "western-medieval": 181,
+    "chinese-classical": 7,
+    "chinese-early-modern": 7,
+    "chinese-modern": 4
+  },
+  "byType": {
+    "burg": 1248,
+    "route": 408,
+    "province": 89,
+    "regiment": 34,
+    "market": 21,
+    "river": 8,
+    "marker": 7,
+    "zone": 5
+  },
+  "byStemLength": {
+    "1": 64,
+    "2": 292,
+    "3": 1055,
+    "4": 347,
+    "5+": 62
+  },
+  "byClassification": {
+    "same-root-morphology": 633,
+    "same-root-prefix": 386,
+    "shared-modifier-collision": 351,
+    "same-root-type-variant": 230,
+    "transliteration-collapse": 220
+  },
+  "byRootRelation": {
+    "natural-root-family": 1249,
+    "needs-review": 351,
+    "true-collision": 220
+  },
+  "classificationGroups": {
+    "same-root-morphology": 514,
+    "same-root-prefix": 297,
+    "shared-modifier-collision": 291,
+    "same-root-type-variant": 216,
+    "transliteration-collapse": 173
+  },
+  "previewTiming": {
+    "expectedPreviewCount": 3595,
+    "totalMs": 41203.9,
+    "byStyle": {
+      "western-medieval": 660.3,
+      "western-early-modern": 1335,
+      "western-industrial": 1210.9,
+      "western-modern": 1319.3,
+      "chinese-classical": 12460.4,
+      "chinese-early-modern": 10564.6,
+      "chinese-modern": 12325.5,
+      "mixed-chinese-slavic": 1327.9
+    },
+    "evidence": ".cache/t16-1-preview-timing-20261212.json"
+  },
+  "topGroups": [
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "克拉阿",
+      "stemLength": 3,
+      "count": 5,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 4,
+      "uniqueSourceCount": 5,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Krasnów",
+        "Kraśnice",
+        "Krasnówka",
+        "Krasnov",
+        "Krasny Trakt"
+      ],
+      "texts": [
+        "克拉阿堡",
+        "克拉阿镇",
+        "克拉阿港",
+        "克拉阿村",
+        "克拉阿寨"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "普尔泽伊",
+      "stemLength": 4,
+      "count": 5,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 4,
+      "uniqueSourceCount": 5,
+      "prefixLength": 8,
+      "sharedTokens": 0,
+      "sources": [
+        "Przystań",
+        "Przystanice",
+        "Przystanowice",
+        "Przystaniec",
+        "Przystanów"
+      ],
+      "texts": [
+        "普尔泽伊村",
+        "普尔泽伊寨",
+        "普尔泽伊堡",
+        "普尔泽伊镇",
+        "普尔泽伊港"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "多布罗奥",
+      "stemLength": 4,
+      "count": 4,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 3,
+      "uniqueSourceCount": 4,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Dobrowice",
+        "Dobromirzec",
+        "Dobromysłów",
+        "Dobrosławowo"
+      ],
+      "texts": [
+        "多布罗奥堡",
+        "多布罗奥镇",
+        "多布罗奥寨",
+        "多布罗奥村"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "莱斯",
+      "stemLength": 2,
+      "count": 4,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 3,
+      "uniqueSourceCount": 4,
+      "prefixLength": 3,
+      "sharedTokens": 1,
+      "sources": [
+        "Les Prés",
+        "Les Champs",
+        "Les Granges",
+        "Les Bordes"
+      ],
+      "texts": [
+        "莱斯港",
+        "莱斯寨",
+        "莱斯镇",
+        "莱斯村"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "province",
+      "stem": "诺阿",
+      "stemLength": 2,
+      "count": 4,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 3,
+      "uniqueSourceCount": 4,
+      "prefixLength": 4,
+      "sharedTokens": 1,
+      "sources": [
+        "Nowa Włość",
+        "Nowa Kraina",
+        "Nowa Ziemia",
+        "Nowa Marchia"
+      ],
+      "texts": [
+        "诺阿省",
+        "诺阿伯爵领",
+        "诺阿县",
+        "诺阿男爵领"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "斯基伊尔",
+      "stemLength": 4,
+      "count": 4,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 3,
+      "uniqueSourceCount": 4,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Skirmanto Kaimas",
+        "Skirgailai",
+        "Skirmantava",
+        "Skirgailava"
+      ],
+      "texts": [
+        "斯基伊尔镇",
+        "斯基伊尔堡",
+        "斯基伊尔寨",
+        "斯基伊尔港"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "斯维伊托",
+      "stemLength": 4,
+      "count": 4,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 3,
+      "uniqueSourceCount": 4,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Świętopełków",
+        "Świętosławowo",
+        "Świętowola",
+        "Świętopełkowo"
+      ],
+      "texts": [
+        "斯维伊托堡",
+        "斯维伊托港",
+        "斯维伊托镇",
+        "斯维伊托村"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "维尔拉",
+      "stemLength": 3,
+      "count": 4,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 3,
+      "uniqueSourceCount": 4,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Villa Margherita",
+        "Villasalsa",
+        "Villapiccola",
+        "Villagrigia"
+      ],
+      "texts": [
+        "维尔拉寨",
+        "维尔拉村",
+        "维尔拉港",
+        "维尔拉堡"
+      ]
+    },
+    {
+      "style": "western-early-modern",
+      "entityType": "province",
+      "stem": "阿尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Aarnemaa",
+        "Albrechtsdorf",
+        "Aarnenvuori"
+      ],
+      "texts": [
+        "阿尔省",
+        "阿尔领",
+        "阿尔边区"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "阿尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Aarnenpelto",
+        "Albrechtsdorf",
+        "Aarnentalo"
+      ],
+      "texts": [
+        "阿尔镇",
+        "阿尔堡",
+        "阿尔城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "阿尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Aarnenpelto",
+        "Albrechtsdorf",
+        "Aarnentalo"
+      ],
+      "texts": [
+        "阿尔城",
+        "阿尔镇",
+        "阿尔市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "阿尔吉",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Algirdininkai",
+        "Algirdava",
+        "Algirdūnai"
+      ],
+      "texts": [
+        "阿尔吉堡",
+        "阿尔吉城",
+        "阿尔吉镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "阿尔吉",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Algirdininkai",
+        "Algirdava",
+        "Algirdūnai"
+      ],
+      "texts": [
+        "阿尔吉镇",
+        "阿尔吉市",
+        "阿尔吉城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "阿尔塞",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Alseikai",
+        "Alseikos Alka",
+        "Alseikūnai"
+      ],
+      "texts": [
+        "阿尔塞镇",
+        "阿尔塞城",
+        "阿尔塞堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "阿尔塞",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Alseikai",
+        "Alseikos Alka",
+        "Alseikūnai"
+      ],
+      "texts": [
+        "阿尔塞城",
+        "阿尔塞市",
+        "阿尔塞镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "埃尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Erškėtynė",
+        "Erškėtiškiai",
+        "Erškėtlanka"
+      ],
+      "texts": [
+        "埃尔堡",
+        "埃尔镇",
+        "埃尔城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "埃尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Erškėtynė",
+        "Erškėtiškiai",
+        "Erškėtlanka"
+      ],
+      "texts": [
+        "埃尔镇",
+        "埃尔城",
+        "埃尔市"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "埃尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Erškėtlankan trail",
+        "Eldritch path",
+        "Eldritch route"
+      ],
+      "texts": [
+        "埃尔步道",
+        "埃尔公路",
+        "埃尔大道"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "埃尔德",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Erdvilalaukis",
+        "Erdviliškiai",
+        "Erdvilai"
+      ],
+      "texts": [
+        "埃尔德城",
+        "埃尔德堡",
+        "埃尔德镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "埃尔德",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Erdvilalaukis",
+        "Erdviliškiai",
+        "Erdvilai"
+      ],
+      "texts": [
+        "埃尔德市",
+        "埃尔德镇",
+        "埃尔德城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "埃尔基",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Erkinleiri",
+        "Erkinsärkkä",
+        "Erkinkumpu"
+      ],
+      "texts": [
+        "埃尔基城",
+        "埃尔基镇",
+        "埃尔基堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "埃尔基",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Erkinleiri",
+        "Erkinsärkkä",
+        "Erkinkumpu"
+      ],
+      "texts": [
+        "埃尔基市",
+        "埃尔基城",
+        "埃尔基镇"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "埃尔基恩",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Erkinleiri",
+        "Erkinsärkkä",
+        "Erkinkumpu"
+      ],
+      "texts": [
+        "埃尔基恩寨",
+        "埃尔基恩镇",
+        "埃尔基恩堡"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "奥斯",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 2,
+      "sharedTokens": 0,
+      "sources": [
+        "Osmonsalmi",
+        "Osmonmylly",
+        "Ostweiler"
+      ],
+      "texts": [
+        "奥斯堡",
+        "奥斯镇",
+        "奥斯城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "奥斯",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 2,
+      "sharedTokens": 0,
+      "sources": [
+        "Osmonsalmi",
+        "Osmonmylly",
+        "Ostweiler"
+      ],
+      "texts": [
+        "奥斯镇",
+        "奥斯城",
+        "奥斯市"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "波德",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Podgrodzie",
+        "Podzamcznik",
+        "Podzamcze"
+      ],
+      "texts": [
+        "波德港",
+        "波德村",
+        "波德堡"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "波德",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 2,
+      "sharedTokens": 0,
+      "sources": [
+        "Podgrodzie",
+        "Południowe Markowice",
+        "Południowy Orzechów"
+      ],
+      "texts": [
+        "波德城",
+        "波德镇",
+        "波德堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "波德",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 2,
+      "sharedTokens": 0,
+      "sources": [
+        "Podgrodzie",
+        "Południowe Markowice",
+        "Południowy Orzechów"
+      ],
+      "texts": [
+        "波德市",
+        "波德城",
+        "波德镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "波赫乔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 0,
+      "sources": [
+        "Pohjois-Pimeäkylä",
+        "Pohjois-Koivuhaka",
+        "Pohjoisaho"
+      ],
+      "texts": [
+        "波赫乔镇",
+        "波赫乔堡",
+        "波赫乔城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "波赫乔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 0,
+      "sources": [
+        "Pohjois-Pimeäkylä",
+        "Pohjois-Koivuhaka",
+        "Pohjoisaho"
+      ],
+      "texts": [
+        "波赫乔城",
+        "波赫乔镇",
+        "波赫乔市"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "博尔戈",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Borgostagno",
+        "Borgocigno",
+        "Borgofalcone"
+      ],
+      "texts": [
+        "博尔戈镇",
+        "博尔戈港",
+        "博尔戈村"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "博尔戈",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Borgocigno",
+        "Borgofalcone",
+        "Borgo Leonardo"
+      ],
+      "texts": [
+        "博尔戈镇",
+        "博尔戈城",
+        "博尔戈堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "博尔戈",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Borgocigno",
+        "Borgofalcone",
+        "Borgo Leonardo"
+      ],
+      "texts": [
+        "博尔戈城",
+        "博尔戈市",
+        "博尔戈镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "博尔齐",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 1,
+      "sources": [
+        "Borzysławów",
+        "Borzysławice",
+        "Borzysław"
+      ],
+      "texts": [
+        "博尔齐堡",
+        "博尔齐镇",
+        "博尔齐城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "博尔齐",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 1,
+      "sources": [
+        "Borzysławów",
+        "Borzysławice",
+        "Borzysław"
+      ],
+      "texts": [
+        "博尔齐镇",
+        "博尔齐城",
+        "博尔齐市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "博莱萨",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 9,
+      "sharedTokens": 1,
+      "sources": [
+        "Bolesławowice",
+        "Bolesławów",
+        "Bolesławowo"
+      ],
+      "texts": [
+        "博莱萨镇",
+        "博莱萨城",
+        "博莱萨堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "博莱萨",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 9,
+      "sharedTokens": 1,
+      "sources": [
+        "Bolesławowice",
+        "Bolesławów",
+        "Bolesławowo"
+      ],
+      "texts": [
+        "博莱萨城",
+        "博莱萨市",
+        "博莱萨镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "布德齐",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 1,
+      "sources": [
+        "Budzisławiec",
+        "Budzisławowo",
+        "Budzisławowo Wschodnie"
+      ],
+      "texts": [
+        "布德齐镇",
+        "布德齐堡",
+        "布德齐城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "布德齐",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 1,
+      "sources": [
+        "Budzisławiec",
+        "Budzisławowo",
+        "Budzisławowo Wschodnie"
+      ],
+      "texts": [
+        "布德齐城",
+        "布德齐镇",
+        "布德齐市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "布蒂格",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 0,
+      "sources": [
+        "Butigeidava",
+        "Butigeidiškės",
+        "Butigeidūnai"
+      ],
+      "texts": [
+        "布蒂格堡",
+        "布蒂格城",
+        "布蒂格镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "布蒂格",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 0,
+      "sources": [
+        "Butigeidava",
+        "Butigeidiškės",
+        "Butigeidūnai"
+      ],
+      "texts": [
+        "布蒂格镇",
+        "布蒂格市",
+        "布蒂格城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "布尔尼",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-type-variant",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 1,
+      "sources": [
+        "Burning track",
+        "Burning trail",
+        "Burning route"
+      ],
+      "texts": [
+        "布尔尼步道",
+        "布尔尼公路",
+        "布尔尼大道"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "布雷埃",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Breivellir",
+        "Breitenhof",
+        "Breivad"
+      ],
+      "texts": [
+        "布雷埃镇",
+        "布雷埃堡",
+        "布雷埃城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "布雷埃",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Breivellir",
+        "Breitenhof",
+        "Breivad"
+      ],
+      "texts": [
+        "布雷埃城",
+        "布雷埃镇",
+        "布雷埃市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "布罗奥",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Brody",
+        "Broberg",
+        "Bronisławin"
+      ],
+      "texts": [
+        "布罗奥城",
+        "布罗奥镇",
+        "布罗奥堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "布罗奥",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Brody",
+        "Broberg",
+        "Bronisławin"
+      ],
+      "texts": [
+        "布罗奥市",
+        "布罗奥城",
+        "布罗奥镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "达吉尔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 0,
+      "sources": [
+        "Daugirdavė",
+        "Daugirdai",
+        "Daugirdava"
+      ],
+      "texts": [
+        "达吉尔堡",
+        "达吉尔镇",
+        "达吉尔城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "达吉尔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 8,
+      "sharedTokens": 0,
+      "sources": [
+        "Daugirdavė",
+        "Daugirdai",
+        "Daugirdava"
+      ],
+      "texts": [
+        "达吉尔镇",
+        "达吉尔城",
+        "达吉尔市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "德奥尔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Dwór Andrzejów",
+        "Dworzysko Antoniowe",
+        "Dwór Jarosławów"
+      ],
+      "texts": [
+        "德奥尔堡",
+        "德奥尔城",
+        "德奥尔镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "德奥尔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Dwór Andrzejów",
+        "Dworzysko Antoniowe",
+        "Dwór Jarosławów"
+      ],
+      "texts": [
+        "德奥尔镇",
+        "德奥尔市",
+        "德奥尔城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "德泽伊",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Dziesięć Mostów",
+        "Dzikie Zajezierze",
+        "Dziesięć Turni"
+      ],
+      "texts": [
+        "德泽伊城",
+        "德泽伊镇",
+        "德泽伊堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "德泽伊",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Dziesięć Mostów",
+        "Dzikie Zajezierze",
+        "Dziesięć Turni"
+      ],
+      "texts": [
+        "德泽伊市",
+        "德泽伊城",
+        "德泽伊镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "多布",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Dobrowice",
+        "Dobromirowo",
+        "Dobromirów"
+      ],
+      "texts": [
+        "多布镇",
+        "多布堡",
+        "多布城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "多布",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Dobrowice",
+        "Dobromirowo",
+        "Dobromirów"
+      ],
+      "texts": [
+        "多布城",
+        "多布镇",
+        "多布市"
+      ]
+    },
+    {
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "stem": "多布",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Dobrów",
+        "Dobrogostów",
+        "Dobromirów"
+      ],
+      "texts": [
+        "多布镇",
+        "多布城",
+        "多布堡"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "多尔恩",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Dornscheid",
+        "Dornfeld",
+        "Dornheim"
+      ],
+      "texts": [
+        "多尔恩堡",
+        "多尔恩寨",
+        "多尔恩港"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "多尔恩",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Dornscheid",
+        "Dornfeld",
+        "Dornheim"
+      ],
+      "texts": [
+        "多尔恩堡",
+        "多尔恩镇",
+        "多尔恩城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "多尔恩",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Dornscheid",
+        "Dornfeld",
+        "Dornheim"
+      ],
+      "texts": [
+        "多尔恩镇",
+        "多尔恩城",
+        "多尔恩市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "多马萨",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 1,
+      "sources": [
+        "Domasławiec",
+        "Domasławiec Mały",
+        "Domasławów"
+      ],
+      "texts": [
+        "多马萨城",
+        "多马萨镇",
+        "多马萨堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "多马萨",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 1,
+      "sources": [
+        "Domasławiec",
+        "Domasławiec Mały",
+        "Domasławów"
+      ],
+      "texts": [
+        "多马萨市",
+        "多马萨城",
+        "多马萨镇"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "恩杰阿尔",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Njalshem",
+        "Njaltrup",
+        "Njalstad"
+      ],
+      "texts": [
+        "恩杰阿尔堡",
+        "恩杰阿尔村",
+        "恩杰阿尔镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "恩杰阿尔",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Njalshem",
+        "Njaltrup",
+        "Njalstad"
+      ],
+      "texts": [
+        "恩杰阿尔镇",
+        "恩杰阿尔堡",
+        "恩杰阿尔城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "恩杰阿尔",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Njalshem",
+        "Njaltrup",
+        "Njalstad"
+      ],
+      "texts": [
+        "恩杰阿尔城",
+        "恩杰阿尔镇",
+        "恩杰阿尔市"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "法布雷埃",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 9,
+      "sharedTokens": 1,
+      "sources": [
+        "The Fabled Castelsanguean track",
+        "The Fabled Grand route",
+        "The Fabled Fading water way"
+      ],
+      "texts": [
+        "法布雷埃公路",
+        "法布雷埃大道",
+        "法布雷埃步道"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "风伊恩格",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 10,
+      "sharedTokens": 1,
+      "sources": [
+        "The Winding Rain route",
+        "The Winding Platinum route",
+        "The Winding Dusk passage"
+      ],
+      "texts": [
+        "风伊恩格步道",
+        "风伊恩格大道",
+        "风伊恩格公路"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "弗罗奥",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Florianice",
+        "Fromentay",
+        "Frodaby"
+      ],
+      "texts": [
+        "弗罗奥镇",
+        "弗罗奥堡",
+        "弗罗奥寨"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "弗罗奥",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Florianów Kamień",
+        "Frodaby",
+        "Flosituna"
+      ],
+      "texts": [
+        "弗罗奥镇",
+        "弗罗奥堡",
+        "弗罗奥城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "弗罗奥",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 1,
+      "sharedTokens": 0,
+      "sources": [
+        "Florianów Kamień",
+        "Frodaby",
+        "Flosituna"
+      ],
+      "texts": [
+        "弗罗奥城",
+        "弗罗奥镇",
+        "弗罗奥市"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "福奥尼",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-type-variant",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 1,
+      "sources": [
+        "Phoenix water way",
+        "Phoenix passage",
+        "Phoenix lane"
+      ],
+      "texts": [
+        "福奥尼公路",
+        "福奥尼大道",
+        "福奥尼步道"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "戈萨沃",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 1,
+      "sources": [
+        "Gosław",
+        "Gosławów",
+        "Gosławowice"
+      ],
+      "texts": [
+        "戈萨沃城",
+        "戈萨沃堡",
+        "戈萨沃镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "戈萨沃",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 1,
+      "sources": [
+        "Gosław",
+        "Gosławów",
+        "Gosławowice"
+      ],
+      "texts": [
+        "戈萨沃市",
+        "戈萨沃镇",
+        "戈萨沃城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格德维",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Gedvydava",
+        "Gedvydonys",
+        "Gedvydiškės"
+      ],
+      "texts": [
+        "格德维堡",
+        "格德维城",
+        "格德维镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格德维",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Gedvydava",
+        "Gedvydonys",
+        "Gedvydiškės"
+      ],
+      "texts": [
+        "格德维镇",
+        "格德维市",
+        "格德维城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格恩伊",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Gniewoszowa",
+        "Gniewomirów",
+        "Gniewoszów"
+      ],
+      "texts": [
+        "格恩伊城",
+        "格恩伊镇",
+        "格恩伊堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格恩伊",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Gniewoszowa",
+        "Gniewomirów",
+        "Gniewoszów"
+      ],
+      "texts": [
+        "格恩伊市",
+        "格恩伊城",
+        "格恩伊镇"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "格尔",
+      "stemLength": 2,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Gerhardsbach",
+        "Gerhardsberg",
+        "Gerbrandskerke"
+      ],
+      "texts": [
+        "格尔港",
+        "格尔村",
+        "格尔寨"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格尔加",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 0,
+      "sources": [
+        "Gelgaudo Miestelis",
+        "Gelgaudai",
+        "Gelgaudava"
+      ],
+      "texts": [
+        "格尔加镇",
+        "格尔加堡",
+        "格尔加城"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格尔加",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 7,
+      "sharedTokens": 0,
+      "sources": [
+        "Gelgaudo Miestelis",
+        "Gelgaudai",
+        "Gelgaudava"
+      ],
+      "texts": [
+        "格尔加城",
+        "格尔加镇",
+        "格尔加市"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格拉阿",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Grålyng",
+        "Gråbro",
+        "Gråleir"
+      ],
+      "texts": [
+        "格拉阿堡",
+        "格拉阿城",
+        "格拉阿镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格拉阿",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "transliteration-collapse",
+      "rootRelation": "true-collision",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 3,
+      "sharedTokens": 0,
+      "sources": [
+        "Grålyng",
+        "Gråbro",
+        "Gråleir"
+      ],
+      "texts": [
+        "格拉阿镇",
+        "格拉阿市",
+        "格拉阿城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格拉阿恩",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Grangalouette",
+        "Grangeville",
+        "Grangecourt"
+      ],
+      "texts": [
+        "格拉阿恩城",
+        "格拉阿恩堡",
+        "格拉阿恩镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格拉阿恩",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Grangalouette",
+        "Grangeville",
+        "Grangecourt"
+      ],
+      "texts": [
+        "格拉阿恩市",
+        "格拉阿恩镇",
+        "格拉阿恩城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格鲁乌",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Grünau",
+        "Grünenwiesen",
+        "Grünenlager"
+      ],
+      "texts": [
+        "格鲁乌堡",
+        "格鲁乌城",
+        "格鲁乌镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格鲁乌",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Grünau",
+        "Grünenwiesen",
+        "Grünenlager"
+      ],
+      "texts": [
+        "格鲁乌镇",
+        "格鲁乌市",
+        "格鲁乌城"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "格罗奥德",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Gród Wschodni",
+        "Grodzisk",
+        "Grodzisk Olszowy"
+      ],
+      "texts": [
+        "格罗奥德港",
+        "格罗奥德寨",
+        "格罗奥德堡"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "格罗奥德",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Gród Wschodni",
+        "Grodzisk Olszowy",
+        "Gród Michałów"
+      ],
+      "texts": [
+        "格罗奥德城",
+        "格罗奥德堡",
+        "格罗奥德镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "格罗奥德",
+      "stemLength": 4,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 4,
+      "sharedTokens": 0,
+      "sources": [
+        "Gród Wschodni",
+        "Grodzisk Olszowy",
+        "Gród Michałów"
+      ],
+      "texts": [
+        "格罗奥德市",
+        "格罗奥德镇",
+        "格罗奥德城"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "哈尔卡",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Härkälinna",
+        "Härkäkylä",
+        "Härkävainio"
+      ],
+      "texts": [
+        "哈尔卡城",
+        "哈尔卡镇",
+        "哈尔卡堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "哈尔卡",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Härkälinna",
+        "Härkäkylä",
+        "Härkävainio"
+      ],
+      "texts": [
+        "哈尔卡市",
+        "哈尔卡城",
+        "哈尔卡镇"
+      ]
+    },
+    {
+      "style": "western-medieval",
+      "entityType": "burg",
+      "stem": "赫尔阿弗恩",
+      "stemLength": 5,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Hrafnlev",
+        "Hrafnstad",
+        "Hrafnhem"
+      ],
+      "texts": [
+        "赫尔阿弗恩镇",
+        "赫尔阿弗恩村",
+        "赫尔阿弗恩寨"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "赫尔阿弗恩",
+      "stemLength": 5,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Hrafnlev",
+        "Hrafnstad",
+        "Hrafnhem"
+      ],
+      "texts": [
+        "赫尔阿弗恩城",
+        "赫尔阿弗恩堡",
+        "赫尔阿弗恩镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "赫尔阿弗恩",
+      "stemLength": 5,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Hrafnlev",
+        "Hrafnstad",
+        "Hrafnhem"
+      ],
+      "texts": [
+        "赫尔阿弗恩市",
+        "赫尔阿弗恩镇",
+        "赫尔阿弗恩城"
+      ]
+    },
+    {
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "stem": "赫尔阿弗恩",
+      "stemLength": 5,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Hrafnlev",
+        "Hrafnstad",
+        "Hrafnhem"
+      ],
+      "texts": [
+        "赫尔阿弗恩城",
+        "赫尔阿弗恩镇",
+        "赫尔阿弗恩堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "回声伊恩格",
+      "stemLength": 5,
+      "count": 3,
+      "classification": "shared-modifier-collision",
+      "rootRelation": "needs-review",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 10,
+      "sharedTokens": 1,
+      "sources": [
+        "The Echoing Dragon lane",
+        "The Echoing Ember route",
+        "The Echoing Whisper route"
+      ],
+      "texts": [
+        "回声伊恩格公路",
+        "回声伊恩格大道",
+        "回声伊恩格步道"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "吉恩塔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Gintauto Skardžiai",
+        "Gintautai",
+        "Gintarpilis"
+      ],
+      "texts": [
+        "吉恩塔镇",
+        "吉恩塔城",
+        "吉恩塔堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "吉恩塔",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-prefix",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 5,
+      "sharedTokens": 0,
+      "sources": [
+        "Gintauto Skardžiai",
+        "Gintautai",
+        "Gintarpilis"
+      ],
+      "texts": [
+        "吉恩塔城",
+        "吉恩塔市",
+        "吉恩塔镇"
+      ]
+    },
+    {
+      "style": "western-industrial",
+      "entityType": "burg",
+      "stem": "吉尔德",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Girdeniškiai",
+        "Girdenavė",
+        "Girdeniai"
+      ],
+      "texts": [
+        "吉尔德城",
+        "吉尔德镇",
+        "吉尔德堡"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "burg",
+      "stem": "吉尔德",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Girdeniškiai",
+        "Girdenavė",
+        "Girdeniai"
+      ],
+      "texts": [
+        "吉尔德市",
+        "吉尔德城",
+        "吉尔德镇"
+      ]
+    },
+    {
+      "style": "western-modern",
+      "entityType": "route",
+      "stem": "吉尔德",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-type-variant",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 2,
+      "prefixLength": 6,
+      "sharedTokens": 1,
+      "sources": [
+        "Gilded route",
+        "Gilded lane",
+        "Gilded route"
+      ],
+      "texts": [
+        "吉尔德步道",
+        "吉尔德公路",
+        "吉尔德大道"
+      ]
+    },
+    {
+      "style": "mixed-chinese-slavic",
+      "entityType": "burg",
+      "stem": "吉尔德",
+      "stemLength": 3,
+      "count": 3,
+      "classification": "same-root-morphology",
+      "rootRelation": "natural-root-family",
+      "failureCount": 2,
+      "uniqueSourceCount": 3,
+      "prefixLength": 6,
+      "sharedTokens": 0,
+      "sources": [
+        "Girdeniškiai",
+        "Girdenavė",
+        "Girdeniai"
+      ],
+      "texts": [
+        "吉尔德城",
+        "吉尔德堡",
+        "吉尔德镇"
+      ]
+    }
+  ]
+}

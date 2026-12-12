@@ -1,0 +1,60 @@
+{
+  "task": "T16-1",
+  "date": "2026-12-12",
+  "status": "p4-pending-human-re-review",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+  "previewEntitiesAudited": 3595,
+  "hardFailures": 0,
+  "softFailuresTotal": 0,
+  "suffixConcentrationGroups": 0,
+  "p1": {
+    "status": "closed"
+  },
+  "p2": {
+    "status": "closed"
+  },
+  "p3": {
+    "status": "closed",
+    "humanAverage": 5,
+    "humanHigh45Ratio": 1
+  },
+  "p4": {
+    "status": "technical-pass-pending-human-review",
+    "previewTimingMs": 40068.4,
+    "timingDeltaVsP3": -0.0054,
+    "sameSourceDuplicateGroups": 142,
+    "humanReview": {
+      "historicalEntries": 3,
+      "historicalAverage": 5,
+      "supersededEntries": 1,
+      "pendingEntries": 1
+    },
+    "humanRescore": "docs/evidence/T16-1_P4_UNIT_TITLES_RESCORE_V2_20261212.md"
+  },
+  "verification": {
+    "typescript": "pass",
+    "localizationVitest": {
+      "files": 23,
+      "tests": 483,
+      "failed": 0
+    },
+    "scriptTests": {
+      "tests": 90,
+      "failed": 0
+    },
+    "qualityFixtures": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "gate": "pass"
+    },
+    "diffCheck": "pass"
+  },
+  "evidence": {
+    "liveAudit": ".cache/t16-1-live-quality-audit-20261212-v33-p4-unit-titles.json",
+    "allocationAudit": ".cache/t16-1-duplicate-stem-analysis-20261212-v28-p4-unit-titles.json",
+    "previewTiming": ".cache/t16-1-preview-timing-20261212-p4-unit-titles.json",
+    "p4Report": "docs/evidence/T16-1_P4_UNIT_TITLES_20261212.md"
+  }
+}

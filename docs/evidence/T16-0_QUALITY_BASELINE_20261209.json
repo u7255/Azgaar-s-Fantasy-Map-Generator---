@@ -1,0 +1,89 @@
+{
+  "task": "T16-0",
+  "date": "2026-12-09",
+  "branch": "feat/fmg-1.160.0-sync",
+  "head": "aa271823affd2077a7e01ea6de902867ed88d59f",
+  "fixtures": {
+    "golden": {
+      "path": "tests/fixtures/localization/quality-golden.zh.json",
+      "entries": 640,
+      "styles": 8,
+      "entityTypes": 16,
+      "reviewStatus": "editorial-seed",
+      "sha256": "9B2FE3180A7C56EF2AF2D7BE6486A7140EF4EE7E8DCCE00CF40841250399E1B4"
+    },
+    "negative": {
+      "path": "tests/fixtures/localization/quality-negative.zh.json",
+      "entries": 192,
+      "sha256": "44AC968ADC5A840A605DCE58D8A668D22452D7D9FEBFA24792C3B64929E5C32C"
+    },
+    "baseline": {
+      "path": "tests/fixtures/localization/quality-baseline-toria.zh.json",
+      "sampleEntries": 243,
+      "source": "Toria 2026-12-06 map, western-medieval style",
+      "sha256": "C3A08477FB76B4BEFBC71F8339CA6CFFD6B00F4F25A9D6F260E43391C93FA784"
+    }
+  },
+  "audit": {
+    "golden": {
+      "passing": 640,
+      "failing": 0
+    },
+    "negative": {
+      "caught": 192,
+      "missed": 0
+    },
+    "baseline": {
+      "clean": 124,
+      "total": 243,
+      "hardFailures": 8,
+      "softFailures": 118,
+      "gate": "fail-known-prefix-debt",
+      "concentration": [
+        {
+          "group": "western-medieval|province",
+          "ending": "省",
+          "share": 0.633
+        },
+        {
+          "group": "western-medieval|river",
+          "ending": "河",
+          "share": 0.9
+        },
+        {
+          "group": "western-medieval|route",
+          "ending": "大道",
+          "share": 0.967
+        },
+        {
+          "group": "western-medieval|religion",
+          "ending": "教团",
+          "share": 0.524
+        },
+        {
+          "group": "western-medieval|regiment",
+          "ending": "军团",
+          "share": 1
+        }
+      ]
+    },
+    "fixtureGate": "pass",
+    "strictBaselineGate": "fail"
+  },
+  "verification": {
+    "scriptTests": {
+      "passed": 86,
+      "failed": 0
+    },
+    "typescript": "pass",
+    "extractStringsCheck": "pass",
+    "fixtureRegenerationStable": true,
+    "gitDiffCheck": "pass"
+  },
+  "notes": [
+    "The fixture gate validates the quality rules and examples.",
+    "The baseline gate intentionally fails until T16-1 and later repairs reduce the recorded defects.",
+    "Duplicate stems are tracked as a soft failure. Duplicate rendered names remain hard failures.",
+    "The golden fixture is an editorial seed and still requires final human approval before release."
+  ]
+}

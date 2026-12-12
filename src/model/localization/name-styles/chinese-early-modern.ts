@@ -445,14 +445,14 @@ const CHINESE_EARLY_MODERN_SUFFIXES = {
   route: ["官道", "驿路", "铁路"],
   feature: ["山", "湖", "岭"],
   marker: ["港", "城", "关"],
-  zone: ["区", "境"],
+  zone: ["区", "境", "地域"],
   journey: ["航路", "行记"],
-  market: ["市", "港"],
+  market: ["市", "港", "集", "商埠"],
   culture: ["族", "民"],
   religion: ["教会", "教团"],
   biome: ["林", "原"],
   good: ["米", "盐", "茶"],
-  regiment: ["军", "团"],
+  regiment: ["军", "团", "营"],
   addedLabel: ["城", "港"],
   lore: ["志", "录"]
 } as const;
@@ -550,7 +550,10 @@ export const CHINESE_EARLY_MODERN_STYLE = {
       trail: ["驿路"],
       default: ["官道", "驿路", "商路"]
     },
-    market: { market: ["市", "集", "埠"], default: ["市", "集", "埠"] },
+    market: {
+      market: ["市", "集", "港", "商埠"],
+      default: ["市", "集", "港", "商埠"]
+    },
     religion: {
       deity: ["庙"],
       druid: ["坛"],
@@ -559,7 +562,7 @@ export const CHINESE_EARLY_MODERN_STYLE = {
       cult: ["教会", "教团"],
       default: ["寺", "庙", "观", "教会", "教团"]
     },
-    regiment: { regiment: ["团", "军"], fleet: ["舰队"], default: ["团", "军"] }
+    regiment: { regiment: ["团", "军", "营"], fleet: ["舰队"], default: ["团", "军", "营"] }
   },
   cultureStems: CHINESE_EARLY_MODERN_CULTURE_STEMS,
   cultureEndings: CHINESE_EARLY_MODERN_CULTURE_ENDINGS,
