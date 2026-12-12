@@ -112,14 +112,15 @@ describe("required name classes", () => {
 
 describe("semantic source modifiers", () => {
   it("distinguishes shared Polish modifiers instead of repeating their transliteration", () => {
-    const names = ["Nowa Włość", "Nowa Kraina", "Nowa Ziemia"].map(name =>
-      suggestChineseName(
-        { name },
-        {
-          entityType: "province",
-          style: "western-industrial"
-        }
-      ).text
+    const names = ["Nowa Włość", "Nowa Kraina", "Nowa Ziemia"].map(
+      name =>
+        suggestChineseName(
+          { name },
+          {
+            entityType: "province",
+            style: "western-industrial"
+          }
+        ).text
     );
 
     expect(names).toEqual(["新沃斯克省", "新克拉艾省", "新齐米区"]);

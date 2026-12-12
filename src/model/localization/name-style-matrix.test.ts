@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHINESE_NAME_STYLES, type ChineseNameStyleId } from "./chinese-name-styles";
-import {
-  assessChineseNameLength,
-  type ChineseNameEntityType,
-  countChineseNameCharacters
-} from "./name-length-budget";
 import { MANUAL_NAME_RULES } from "./manual-name-library";
+import { assessChineseNameLength, type ChineseNameEntityType, countChineseNameCharacters } from "./name-length-budget";
 import { allocateChineseNames, getChineseNameStem, suggestChineseName } from "./transliteration-engine";
 import { regimentUnitTitles } from "./unit-title-library";
 
@@ -53,9 +49,7 @@ describe("eight-style output matrix", () => {
     ];
 
     for (const style of CHINESE_NAME_STYLES) {
-      const names = forms.map(fullName =>
-        name(style.id, { name: "Soroughia", fullName }, "state")
-      );
+      const names = forms.map(fullName => name(style.id, { name: "Soroughia", fullName }, "state"));
       const titleFamilies = names.map(title => {
         if (/王朝|皇朝|朝$/u.test(title)) return "dynastic";
         if (/共和/u.test(title)) return "republican";
@@ -73,13 +67,12 @@ describe("eight-style output matrix", () => {
   it("allows Chinese dynastic 大X titles without forcing two-character country names", () => {
     for (const style of CHINESE_NAME_STYLES.filter(style => style.tradition === "chinese")) {
       const names = Array.from({ length: 100 }, (_, index) =>
-        name(
-          style.id,
-          { name: `Soroughia${index}`, fullName: `Kingdom of Soroughia${index}` },
-          "state"
-        )
+        name(style.id, { name: `Soroughia${index}`, fullName: `Kingdom of Soroughia${index}` }, "state")
       );
-      expect(names.some(text => /^大[\p{Script=Han}]$/u.test(text)), style.id).toBe(true);
+      expect(
+        names.some(text => /^大[\p{Script=Han}]$/u.test(text)),
+        style.id
+      ).toBe(true);
     }
   });
 
@@ -93,18 +86,10 @@ describe("eight-style output matrix", () => {
   });
 
   it("drops leading land words and translates bracketed regiment identities", () => {
-    const state = name(
-      "western-modern",
-      { name: "Ziemia Steska", fullName: "Kingdom of Ziemia Steska" },
-      "state"
-    );
+    const state = name("western-modern", { name: "Ziemia Steska", fullName: "Kingdom of Ziemia Steska" }, "state");
     const medievalState = name("western-medieval", "Ziemia Bilska", "state");
     const earlyModernState = name("western-early-modern", "Ziemia Steska", "state");
-    const medievalRegiment = name(
-      "western-medieval",
-      "1st (Kraina Karska) Regiment",
-      "regiment"
-    );
+    const medievalRegiment = name("western-medieval", "1st (Kraina Karska) Regiment", "regiment");
     const province = name("western-early-modern", "Kraina Belska", "province");
     const regiment = name("western-modern", "1st (Konstancyn) Regiment", "regiment");
 

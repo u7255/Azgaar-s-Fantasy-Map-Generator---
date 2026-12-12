@@ -1,5 +1,5 @@
-import { minmax } from "@/utils/number-utils";
 import { t } from "@/utils/i18n";
+import { minmax } from "@/utils/number-utils";
 export type Side = "attackers" | "defenders";
 export type BattleType = "field" | "naval" | "siege" | "ambush" | "landing" | "bombardment" | "air";
 export type Stance = "hold" | "shoot" | "advance" | "flee";

@@ -53,12 +53,7 @@ function variantScore(
   return replacements * 10_000 + frequencyOf(value, characterUse) * 100 + (hash(`${seed}|${value}`) % 100);
 }
 
-function moveScore(
-  value: string,
-  moved: number,
-  seed: string,
-  characterUse?: ReadonlyMap<string, number>
-): number {
+function moveScore(value: string, moved: number, seed: string, characterUse?: ReadonlyMap<string, number>): number {
   return moved * 20_000 + frequencyOf(value, characterUse) * 100 + (hash(`${seed}|move|${value}`) % 100);
 }
 
@@ -83,7 +78,12 @@ export function buildSyllableVariants(stem: string, options: SyllableVariantOpti
     candidates.set(text, {
       text,
       replacements,
-      score: variantScore(text, replacements, `${options.styleId}|${options.sourceName}|${options.entityKey}`, options.characterUse)
+      score: variantScore(
+        text,
+        replacements,
+        `${options.styleId}|${options.sourceName}|${options.entityKey}`,
+        options.characterUse
+      )
     });
   };
 
@@ -116,18 +116,13 @@ export function buildSyllableVariants(stem: string, options: SyllableVariantOpti
   return [...candidates.values()]
     .sort(
       (left, right) =>
-        left.replacements - right.replacements ||
-        left.score - right.score ||
-        left.text.localeCompare(right.text)
+        left.replacements - right.replacements || left.score - right.score || left.text.localeCompare(right.text)
     )
     .slice(0, options.limit ?? 24)
     .map(candidate => candidate.text);
 }
 
-export function buildPartialSyllableMoveVariants(
-  stem: string,
-  options: SyllableVariantOptions
-): string[] {
+export function buildPartialSyllableMoveVariants(stem: string, options: SyllableVariantOptions): string[] {
   const characters = [...stem];
   if (characters.length < 3 || !characters.every(character => HAN_CHARACTERS.test(character))) return [];
 
@@ -135,12 +130,7 @@ export function buildPartialSyllableMoveVariants(
   const candidates = new Map<string, { text: string; moved: number; score: number }>();
   const add = (mutated: string[], moved: number) => {
     const text = mutated.join("");
-    if (
-      text === stem ||
-      adjacentRepeat(text) ||
-      !hasAnchor(characters, mutated) ||
-      candidates.has(text)
-    ) {
+    if (text === stem || adjacentRepeat(text) || !hasAnchor(characters, mutated) || candidates.has(text)) {
       return;
     }
     candidates.set(text, {
@@ -160,12 +150,7 @@ export function buildPartialSyllableMoveVariants(
   add(tailAfterFirst, 1);
 
   return [...candidates.values()]
-    .sort(
-      (left, right) =>
-        left.moved - right.moved ||
-        left.score - right.score ||
-        left.text.localeCompare(right.text)
-    )
+    .sort((left, right) => left.moved - right.moved || left.score - right.score || left.text.localeCompare(right.text))
     .slice(0, Math.min(options.limit ?? MAX_PARTIAL_MOVE_VARIANTS, MAX_PARTIAL_MOVE_VARIANTS))
     .map(candidate => candidate.text);
 }

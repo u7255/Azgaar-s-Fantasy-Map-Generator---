@@ -6,7 +6,17 @@ const UNIT_TITLES: Readonly<Record<ChineseNameStyleId, readonly string[]>> = {
   "western-medieval": ["骑兵团", "弓兵团", "长枪团", "骑士团", "征召军", "雇佣兵团"],
   "western-early-modern": ["火枪兵团", "龙骑兵团", "胸甲骑兵团", "炮兵团", "掷弹兵团", "近卫团"],
   "western-industrial": ["步枪团", "炮兵团", "骠骑兵团", "工兵团", "铁路卫队"],
-  "western-modern": ["步兵旅", "装甲旅", "机械化旅", "空降旅", "骑兵部队", "炮兵部队", "近卫部队", "装甲部队", "守备部队"],
+  "western-modern": [
+    "步兵旅",
+    "装甲旅",
+    "机械化旅",
+    "空降旅",
+    "骑兵部队",
+    "炮兵部队",
+    "近卫部队",
+    "装甲部队",
+    "守备部队"
+  ],
   "chinese-classical": ["府兵营", "边军营", "神机营", "铁骑营"],
   "chinese-early-modern": ["新军营", "巡防营", "炮队", "马队", "标营"],
   "chinese-modern": ["步兵团", "炮兵团", "装甲团", "守备团", "独立旅"],
@@ -25,12 +35,7 @@ const FLEET_TITLES: Readonly<Record<ChineseNameStyleId, readonly string[]>> = {
 };
 
 export const REGIMENT_UNIT_TITLE_ENDINGS: readonly string[] = [
-  ...new Set([
-    ...Object.values(UNIT_TITLES).flat(),
-    ...Object.values(FLEET_TITLES).flat(),
-    "舰队",
-    "水师"
-  ])
+  ...new Set([...Object.values(UNIT_TITLES).flat(), ...Object.values(FLEET_TITLES).flat(), "舰队", "水师"])
 ];
 
 function stableIndex(value: string, length: number): number {

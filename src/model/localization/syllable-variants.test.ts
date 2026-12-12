@@ -71,7 +71,9 @@ describe("partial syllable movement", () => {
   it("is deterministic across 1000 generated sources", () => {
     const characters = ["普", "尔", "泽", "伊", "斯", "特", "阿"];
     for (let index = 0; index < 1000; index++) {
-      const stem = Array.from({ length: 4 }, (_, offset) => characters[(index + offset * 3) % characters.length]).join("");
+      const stem = Array.from({ length: 4 }, (_, offset) => characters[(index + offset * 3) % characters.length]).join(
+        ""
+      );
       const input = { ...options, sourceName: `Generated ${index}`, entityKey: `burg:${index}` };
       expect(buildPartialSyllableMoveVariants(stem, input)).toEqual(buildPartialSyllableMoveVariants(stem, input));
     }

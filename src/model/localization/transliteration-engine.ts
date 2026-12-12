@@ -7,9 +7,6 @@ import {
 } from "./chinese-name-styles";
 import { createLocalizedName, type LocalizedName } from "./localized-names";
 import { getManualNameRule, type ManualNameRule } from "./manual-name-library";
-import { analyzeSourceName, SOURCE_STRUCTURAL_WORDS } from "./source-name-analyzer";
-import { buildPartialSyllableMoveVariants, buildSyllableVariants } from "./syllable-variants";
-import { REGIMENT_UNIT_TITLE_ENDINGS, regimentUnitTitle } from "./unit-title-library";
 import {
   assessChineseNameLength,
   type ChineseNameEntityType,
@@ -17,28 +14,31 @@ import {
   countChineseNameCharacters,
   getChineseNameLengthBudget
 } from "./name-length-budget";
+import { analyzeSourceName, SOURCE_STRUCTURAL_WORDS } from "./source-name-analyzer";
+import { buildPartialSyllableMoveVariants, buildSyllableVariants } from "./syllable-variants";
 import {
+  BIOME_TRANSLATIONS,
   type ChineseNameDictionaryExtension,
   type ChineseNameRuleLayer,
-  BIOME_TRANSLATIONS,
-  CULTURE_TRANSLATIONS,
   COMPLETE_NAME_DICTIONARY,
   CONSONANT_CLUSTER_TRANSLATIONS,
   CONSONANT_CLUSTERS,
   CONSONANT_CODA_TRANSLATIONS,
+  CULTURE_TRANSLATIONS,
+  GOOD_TRANSLATIONS,
+  MARKER_DESCRIPTOR_TRANSLATIONS,
+  MARKER_TRANSLATIONS,
   PHONETIC_SYLLABLE_OVERRIDES,
+  ROUTE_TRANSLATIONS,
   SIMPLE_ONSET_TRANSLATIONS,
   SIMPLE_ONSET_VOWEL_SYLLABLES,
   SINGLE_CHARACTER_FALLBACK,
-  GOOD_TRANSLATIONS,
-  MARKER_TRANSLATIONS,
-  MARKER_DESCRIPTOR_TRANSLATIONS,
-  ROUTE_TRANSLATIONS,
   TYPE_DEDUPLICATION_ENDINGS,
   TYPE_PHRASE_TRANSLATIONS,
   VOWEL_COMBINATIONS,
   WORD_TRANSLATIONS
 } from "./transliteration-dictionary";
+import { REGIMENT_UNIT_TITLE_ENDINGS, regimentUnitTitle } from "./unit-title-library";
 
 export type { ChineseNameEntityType } from "./name-length-budget";
 
@@ -159,16 +159,7 @@ const HAN_CHARACTERS = /\p{Script=Han}/u;
 const LETTERS_ONLY = /[^a-z]/g;
 const SORTED_VOWEL_KEYS = Object.keys(VOWEL_COMBINATIONS).sort((a, b) => b.length - a.length);
 const VALID_ONSETS = new Set<string>([...CONSONANT_CLUSTERS, ...Object.keys(SIMPLE_ONSET_TRANSLATIONS)]);
-const DROPPED_PROPER_NAME_WORDS = new Set([
-  "the",
-  "of",
-  "ziemia",
-  "kraina",
-  "włość",
-  "włosc",
-  "terra",
-  "terre"
-]);
+const DROPPED_PROPER_NAME_WORDS = new Set(["the", "of", "ziemia", "kraina", "włość", "włosc", "terra", "terre"]);
 const GENERIC_SOURCE_TYPES = new Set<ChineseNameEntityType>([
   "state",
   "province",
@@ -189,7 +180,19 @@ const GENERIC_SOURCE_TYPES = new Set<ChineseNameEntityType>([
 ]);
 const ENTITY_TYPE_WORDS: Readonly<Partial<Record<ChineseNameEntityType, readonly string[]>>> = {
   route: ["route", "road", "trail", "track", "way", "path", "lane", "highway", "street"],
-  religion: ["religion", "beliefs", "belief", "spirits", "spirit", "pantheon", "church", "cult", "faith", "circle", "order"],
+  religion: [
+    "religion",
+    "beliefs",
+    "belief",
+    "spirits",
+    "spirit",
+    "pantheon",
+    "church",
+    "cult",
+    "faith",
+    "circle",
+    "order"
+  ],
   regiment: ["regiment", "battalion", "company", "unit", "fleet"]
 };
 const GENERIC_PROPER_STEMS = new Set([
@@ -395,9 +398,7 @@ const STATE_FORM_FAMILIES: Readonly<Record<string, StateFormFamily>> = {
   theocracy: "theocratic",
   "free city": "free"
 };
-const STATE_FORM_KEYS = Object.entries(STATE_FORM_FAMILIES).sort(
-  ([left], [right]) => right.length - left.length
-);
+const STATE_FORM_KEYS = Object.entries(STATE_FORM_FAMILIES).sort(([left], [right]) => right.length - left.length);
 const STATE_TITLES: Readonly<
   Record<ChineseNameRegister, Readonly<Partial<Record<StateFormFamily, readonly string[]>>>>
 > = {
@@ -666,10 +667,7 @@ function manualNameRule(source: ChineseNameSource, run: SuggestionRun): ManualNa
   );
 }
 
-function entitySemanticName(
-  source: ChineseNameSource,
-  run: SuggestionRun
-): string | undefined {
+function entitySemanticName(source: ChineseNameSource, run: SuggestionRun): string | undefined {
   const entityType = run.entityType;
   const dictionary: Readonly<Record<string, string>> | undefined =
     entityType === "good"
@@ -682,7 +680,7 @@ function entitySemanticName(
             ? ROUTE_TRANSLATIONS
             : entityType === "culture"
               ? CULTURE_TRANSLATIONS
-          : undefined;
+              : undefined;
   if (!dictionary && entityType !== "marker") return undefined;
   for (const value of [source.name, source.fullName]) {
     const key = normalizeSuggestionKey(value);
@@ -690,13 +688,12 @@ function entitySemanticName(
     if (translation) return translation;
     if (entityType === "marker" && key) {
       const described = /^(.+?)\s+-\s+(.+)$/u.exec(key);
-      const descriptor = described ? MARKER_DESCRIPTOR_TRANSLATIONS[described[2] as keyof typeof MARKER_DESCRIPTOR_TRANSLATIONS] : undefined;
+      const descriptor = described
+        ? MARKER_DESCRIPTOR_TRANSLATIONS[described[2] as keyof typeof MARKER_DESCRIPTOR_TRANSLATIONS]
+        : undefined;
       if (described && descriptor) {
         const limit = properNameLimit(
-          Math.max(
-            1,
-            getChineseNameLengthBudget("marker").hardMax - countChineseNameCharacters(descriptor)
-          ),
+          Math.max(1, getChineseNameLengthBudget("marker").hardMax - countChineseNameCharacters(descriptor)),
           run
         );
         const proper = described[1].includes(" ")
@@ -730,7 +727,10 @@ function stripEntityTypeWords(value: string, entityType: ChineseNameEntityType |
   if (!entityType) return value;
   const words = ENTITY_TYPE_WORDS[entityType];
   if (!words?.length) return value;
-  const pattern = new RegExp(`(?:^|\\s)(?:${words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\s*$`, "iu");
+  const pattern = new RegExp(
+    `(?:^|\\s)(?:${words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\s*$`,
+    "iu"
+  );
   return value.replace(pattern, "").trim() || value;
 }
 
@@ -1020,11 +1020,7 @@ function transliterateWord(word: string, run: SuggestionRun): string {
   return syllables.map(syllable => translateSyllable(syllable, run)).join("");
 }
 
-function buildFirstClusterRecombinationStem(
-  stem: string,
-  sourceName: string,
-  run: SuggestionRun
-): string | undefined {
+function buildFirstClusterRecombinationStem(stem: string, sourceName: string, run: SuggestionRun): string | undefined {
   if (!sourceName || HAN_CHARACTERS.test(sourceName)) return undefined;
   const phonetic = normalizePhoneticWord(sourceName);
   const syllables = splitSyllables(phonetic);
@@ -1034,11 +1030,7 @@ function buildFirstClusterRecombinationStem(
   const second = syllables[1];
   if (!first.onset || !second.onset || first.onset === second.onset) return undefined;
 
-  const recombined = [
-    { ...first, onset: second.onset },
-    { ...second, onset: first.onset },
-    ...syllables.slice(2)
-  ];
+  const recombined = [{ ...first, onset: second.onset }, { ...second, onset: first.onset }, ...syllables.slice(2)];
   const text = recombined.map(syllable => translateSyllable(syllable, run)).join("");
   const original = [...stem];
   const candidate = [...text];
@@ -1237,11 +1229,7 @@ function semanticSuffixOptions(source: ChineseNameSource, run: SuggestionRun): r
 
 function preferredSuffix(source: ChineseNameSource, run: SuggestionRun): string | undefined {
   if (run.entityType === "regiment") {
-    return regimentUnitTitle(
-      run.style.id,
-      sourceRoleText(source),
-      `${source.fullName ?? ""}|${source.name}`
-    );
+    return regimentUnitTitle(run.style.id, sourceRoleText(source), `${source.fullName ?? ""}|${source.name}`);
   }
   const suffixes = semanticSuffixOptions(source, run);
   if (!suffixes.length) return undefined;
@@ -1315,7 +1303,10 @@ function stateTitleCandidates(
   if (run.entityType !== "state") return [];
   const family = stateFormFamily(typeMatch?.key, source);
   if (!family) return [];
-  const titles = [...(typeMatch?.translation ? [typeMatch.translation] : []), ...(STATE_TITLES[run.style.register][family] ?? [])];
+  const titles = [
+    ...(typeMatch?.translation ? [typeMatch.translation] : []),
+    ...(STATE_TITLES[run.style.register][family] ?? [])
+  ];
   const unique = [...new Set(titles.filter(Boolean))];
   if (!unique.length) return [];
   const key = `${source.fullName ?? ""}|${source.name}|state-title|${run.style.id}`;
@@ -1441,10 +1432,7 @@ const STATE_TITLE_KEYS = [...new Set(ROLE_ENDINGS.state ?? [])].sort(
   (left, right) => countChineseNameCharacters(right) - countChineseNameCharacters(left)
 );
 
-const ENTITY_ENDINGS_CACHE = new WeakMap<
-  ChineseNameStyle,
-  Map<ChineseNameEntityType, readonly string[]>
->();
+const ENTITY_ENDINGS_CACHE = new WeakMap<ChineseNameStyle, Map<ChineseNameEntityType, readonly string[]>>();
 const CONSERVATIVE_STEM_ENDING_EXCLUSIONS = new Set(["塞"]);
 
 function entityEndings(entityType: ChineseNameEntityType, style: ChineseNameStyle): readonly string[] {
@@ -1481,11 +1469,7 @@ function entityEndings(entityType: ChineseNameEntityType, style: ChineseNameStyl
   return sorted;
 }
 
-function entityEndingFor(
-  text: string,
-  entityType: ChineseNameEntityType,
-  style: ChineseNameStyle
-): string | undefined {
+function entityEndingFor(text: string, entityType: ChineseNameEntityType, style: ChineseNameStyle): string | undefined {
   const normalized = normalizeCollisionText(text);
   return entityEndings(entityType, style).find(ending => normalized.endsWith(ending));
 }
@@ -1973,10 +1957,7 @@ function buildStyledCandidates(source: ChineseNameSource, displayName: string, r
     for (const target of [softTarget, hardTarget]) {
       if (stateTitles.length) {
         for (const title of stateTitles) {
-          const properBudget = properNameLimit(
-            Math.max(1, target - countChineseNameCharacters(title)),
-            run
-          );
+          const properBudget = properNameLimit(Math.max(1, target - countChineseNameCharacters(title)), run);
           const proper = compactProperPhrase(typeMatch.properName, properBudget, run);
           if (proper) addUniqueCandidate(candidates, applyStateTitle(proper, title, run));
         }
@@ -2010,11 +1991,7 @@ function buildStyledCandidates(source: ChineseNameSource, displayName: string, r
           if (proper) addUniqueCandidate(candidates, applyStateTitle(proper, title, run));
         }
       } else {
-        const proper = compactProperPhrase(
-          source.name,
-          properNameLimit(Math.max(1, target - suffixLength), run),
-          run
-        );
+        const proper = compactProperPhrase(source.name, properNameLimit(Math.max(1, target - suffixLength), run), run);
         addUniqueCandidate(candidates, appendPreferredSuffix(proper, source, run));
       }
     }
@@ -2099,8 +2076,7 @@ function chooseBudgetedText(source: ChineseNameSource, displayName: string, base
   if (!run.entityType) return { text: baseText, length: undefined };
   const entityType = run.entityType;
   const typeMatch = parseTypePhrase(displayName, run.dictionary);
-  const preferredStateTitle =
-    run.entityType === "state" ? stateTitleCandidates(source, run, typeMatch)[0] : undefined;
+  const preferredStateTitle = run.entityType === "state" ? stateTitleCandidates(source, run, typeMatch)[0] : undefined;
   const original = assessChineseNameLength(baseText, entityType);
   const properLimit = run.style.maxProperNameCharacters?.[entityType];
   const exceedsProperLimit =
@@ -2393,7 +2369,11 @@ function buildAllocationCandidates(
     const allowed = [...new Set(texts)].filter(text => isAllowedCandidate(text, run));
     return (allowed.length ? allowed : [base.text]).map(text => ({ ...base, text }));
   }
-  if (manual && assessChineseNameLength(base.text, request.entityType).charCount >= getChineseNameLengthBudget(request.entityType).softMin) {
+  if (
+    manual &&
+    assessChineseNameLength(base.text, request.entityType).charCount >=
+      getChineseNameLengthBudget(request.entityType).softMin
+  ) {
     return [base];
   }
   const texts: string[] = [];
@@ -2538,13 +2518,7 @@ export function allocateChineseNames(
   const internalAllocations: InternalAllocation[] = [];
 
   for (const request of normalizedRequests) {
-    const candidates = buildAllocationCandidates(
-      request,
-      dictionary,
-      overrides,
-      style,
-      normalizedRequests.length > 1
-    );
+    const candidates = buildAllocationCandidates(request, dictionary, overrides, style, normalizedRequests.length > 1);
     const namingSource = prepareSourceForNaming(request.source, request.entityType);
     const manualOverride = overrides.has(
       normalizeSuggestionKey(buildDisplayName(namingSource, dictionary, request.entityType))
@@ -2572,11 +2546,7 @@ export function allocateChineseNames(
     const isFreeAndGlobal = (candidate: LocalizedName): boolean => {
       return isFree(candidate) && !occupiedAcrossTypes.has(normalizeCollisionText(candidate.text));
     };
-    const candidateCost = (
-      candidate: LocalizedName,
-      index: number,
-      requireGlobal: boolean
-    ): number => {
+    const candidateCost = (candidate: LocalizedName, index: number, requireGlobal: boolean): number => {
       if (!isFree(candidate) || (requireGlobal && !isFreeAndGlobal(candidate))) return Infinity;
 
       const length = getChineseNameLengthBudget(request.entityType);
@@ -2587,10 +2557,12 @@ export function allocateChineseNames(
       const lengthPenalty = Math.max(0, countChineseNameCharacters(candidate.text) - length.softMax);
 
       if (request.entityType === "state") {
-        return (stateTitleUse.get(stateTitleKey(candidate.text)) ?? 0) * 1_000_000_000_000 +
+        return (
+          (stateTitleUse.get(stateTitleKey(candidate.text)) ?? 0) * 1_000_000_000_000 +
           index * 1_000_000 +
           lengthPenalty * 1_000 +
-          characterFrequency;
+          characterFrequency
+        );
       }
 
       const ending = endingForText(candidate.text, request.entityType);
@@ -2599,14 +2571,17 @@ export function allocateChineseNames(
         : candidate.text === fixedSemanticText
           ? 0
           : Number.MAX_SAFE_INTEGER;
-      const stem = style.namingSystem === "chinese-native" ? undefined : stemForText(candidate.text, request.entityType);
+      const stem =
+        style.namingSystem === "chinese-native" ? undefined : stemForText(candidate.text, request.entityType);
       const stemUse = stem ? (entityStemUse.get(request.entityType)?.get(stem) ?? 0) : 0;
 
-      return endingUse * 1_000_000_000_000_000 +
+      return (
+        endingUse * 1_000_000_000_000_000 +
         stemUse * 1_000_000_000_000 +
         index * 1_000_000 +
         lengthPenalty * 1_000 +
-        characterFrequency;
+        characterFrequency
+      );
     };
     const chooseCandidate = (requireGlobal: boolean, from = 0, balanceEndings = true): number => {
       if (request.entityType !== "state") {
@@ -2644,12 +2619,7 @@ export function allocateChineseNames(
       if (selectedCandidateIndex < 0) {
         const firstVariant = candidates.length;
         candidates.push(
-          ...buildCollisionVariants(
-            candidates,
-            run,
-            request.entityKey,
-            entityCharacterUse.get(request.entityType)
-          )
+          ...buildCollisionVariants(candidates, run, request.entityKey, entityCharacterUse.get(request.entityType))
         );
         selectedCandidateIndex = chooseCandidate(true, firstVariant);
       }
@@ -2702,7 +2672,7 @@ export function allocateChineseNames(
     }
     crossTypeGroups.set(text, [...(crossTypeGroups.get(text) ?? []), allocation]);
     const stateScope =
-      allocation.entityType === "regiment" ? /^regiment:(\d+)-/u.exec(allocation.entityKey)?.[1] ?? "" : "";
+      allocation.entityType === "regiment" ? (/^regiment:(\d+)-/u.exec(allocation.entityKey)?.[1] ?? "") : "";
     const sourceGroupKey = `${allocation.entityType}\u0000${stateScope}\u0000${allocation.sourceIdentity}`;
     sourceGroups.set(sourceGroupKey, [...(sourceGroups.get(sourceGroupKey) ?? []), allocation]);
   }

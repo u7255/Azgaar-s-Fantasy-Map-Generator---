@@ -30,15 +30,15 @@ export const POLISH_MODIFIER_TRANSLATIONS = {
   czarna: "黑",
   czarny: "黑",
   czarne: "黑",
-  "biała": "白",
-  "biały": "白",
-  "białe": "白",
+  biała: "白",
+  biały: "白",
+  białe: "白",
   wielka: "大",
   wielki: "大",
   wielkie: "大",
-  "mała": "小",
-  "mały": "小",
-  "małe": "小"
+  mała: "小",
+  mały: "小",
+  małe: "小"
 } as const satisfies Readonly<Record<string, string>>;
 
 export const SOURCE_STRUCTURAL_WORDS = new Set([
@@ -86,7 +86,9 @@ function matchLongestSuffix(
   suffixes: readonly string[],
   language: SourceNameLanguage
 ): { language: SourceNameLanguage; suffix: string } | undefined {
-  const suffix = [...suffixes].sort((left, right) => right.length - left.length).find(candidate => value.endsWith(candidate));
+  const suffix = [...suffixes]
+    .sort((left, right) => right.length - left.length)
+    .find(candidate => value.endsWith(candidate));
   return suffix ? { language, suffix } : undefined;
 }
 
@@ -113,10 +115,7 @@ function detectMorphology(tokens: readonly string[]): SourceNameMorphology {
   };
 }
 
-export function analyzeSourceName(
-  source: string,
-  entityType?: ChineseNameEntityType
-): AnalyzedSourceName {
+export function analyzeSourceName(source: string, entityType?: ChineseNameEntityType): AnalyzedSourceName {
   const normalized = normalizeSourceName(source);
   const tokens = normalized.split(" ").filter(Boolean);
   const modifiers: string[] = [];
@@ -146,11 +145,9 @@ export function analyzeSourceName(
   const detectionTokens = headTokens.length ? headTokens : tokens;
   const morphology = detectMorphology(detectionTokens);
   const language = modifiers.length ? "polish" : morphology.language;
-  const rootFamilyKey = [
-    language,
-    modifiers.length ? modifiers.join("+") : "*",
-    morphology.stem || normalized
-  ].join(":");
+  const rootFamilyKey = [language, modifiers.length ? modifiers.join("+") : "*", morphology.stem || normalized].join(
+    ":"
+  );
 
   return {
     normalized,
