@@ -1,0 +1,81 @@
+{
+  "task": "T16 official external roundtrip",
+  "date": "2026-12-12",
+  "status": "pass",
+  "sourceHead": "7e4279788785ee518505c0660de64ef37cbbc07d",
+  "officialSource": {
+    "tag": "official-v1.160.0",
+    "commit": "9c82602cf70f9f257fa0054c08446eebd5903557",
+    "tree": "b9958613dfea60ba9979f1577cb29be244f2d242"
+  },
+  "baselineMap": {
+    "path": ".cache/t16-official-160-baseline.map",
+    "sha256": "D79C0A75D39045AE20EC8D5A8C09F26D2E4179F5293F23C181E42FD38115D7B5",
+    "version": "1.160.0",
+    "seed": "t16-official-160-roundtrip",
+    "size": [1024, 768],
+    "counts": {
+      "states": 9,
+      "provinces": 150,
+      "burgs": 637,
+      "rivers": 177,
+      "routes": 534,
+      "markers": 78,
+      "cells": 10005
+    }
+  },
+  "confirmedName": {
+    "entity": "state:1",
+    "sourceName": "Guillenia",
+    "text": "长河公国",
+    "style": "chinese-modern"
+  },
+  "oldPreviewFallback": {
+    "entity": "burg:2",
+    "text": "旧预览回退样本",
+    "preserved": true
+  },
+  "web": {
+    "savedMap": ".cache/t16-external-roundtrip/web-saved.map",
+    "savedSha256": "ED4AF7F8014EB5A51DD300F1A5B4FC3702710830748D27FE142F71C30761EEA5",
+    "reloadScreenshot": ".cache/t16-external-roundtrip/web-reloaded.png",
+    "reloadScreenshotSha256": "2D41E333A07460786C053633C1C66FA5FD71D6F5887A78420CBDB22B335B83CC",
+    "checks": {
+      "sourceGenerationUnchanged": true,
+      "settingsSourceUnchanged": true,
+      "titleUnchanged": true,
+      "seedUnchanged": true,
+      "confirmedNamePresent": true,
+      "confirmedNameMatches": true,
+      "sourceNameMatches": true,
+      "oldPreviewPreserved": true,
+      "stylePersisted": true,
+      "eightStylesGenerated": true,
+      "noPageErrors": true
+    }
+  },
+  "electron": {
+    "savedMap": ".cache/t16-external-roundtrip/electron-saved.map",
+    "savedSha256": "E793082A769719D432B1FAEDBB1752BC1714CBE30E3DA4350BF2823C7E66455C",
+    "reloadScreenshot": ".cache/t16-external-roundtrip/electron-reloaded.png",
+    "reloadScreenshotSha256": "C98CC69D4C62727EFD1DEA013E0EB38C06F21D7D5D25096B066A041561B59DE9",
+    "checks": {
+      "sourceGenerationUnchanged": true,
+      "settingsSourceUnchanged": true,
+      "titleUnchanged": true,
+      "seedUnchanged": true,
+      "confirmedNamePresent": true,
+      "confirmedNameMatches": true,
+      "sourceNameMatches": true,
+      "oldPreviewPreserved": true,
+      "stylePersisted": true,
+      "eightStylesGenerated": true,
+      "noPageErrors": true
+    }
+  },
+  "comparison": {
+    "method": "Compare header identity, normalized settings, and per-record JSON hashes after recursively stripping localizedNames; ignore the deprecated serialized SVG record.",
+    "fullMachineEvidence": ".cache/t16-external-roundtrip-20261212.json",
+    "fullMachineEvidenceSha256": "6C30A1DBCA120C2B90FF810BBEE8B647E0CE9E14AB1D686303C4F0FF64F3B28B"
+  }
+}

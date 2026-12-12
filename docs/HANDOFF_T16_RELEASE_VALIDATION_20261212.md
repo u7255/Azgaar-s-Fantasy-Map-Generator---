@@ -2,7 +2,7 @@
 
 日期：2026-12-12
 
-状态：阶段 1-2 已通过；最终源码 HEAD 为 `de1906296093a272abc3e9495201819097912a6c`；正在执行阶段 3-5
+状态：阶段 1-3 已通过；最终源码 HEAD 为 `7e4279788785ee518505c0660de64ef37cbbc07d`；正在执行阶段 4-5
 
 ## 1. 工作位置
 
@@ -324,6 +324,39 @@ docs/evidence/T16-RELEASE_FULL_VALIDATION_20261212.json
 ```text
 docs/evidence/T16-EXTERNAL_ROUNDTRIP_20261212.md
 docs/evidence/T16-EXTERNAL_ROUNDTRIP_20261212.json
+```
+
+### 2026-12-12 执行记录
+
+阶段 3 通过。
+
+官方地图不是 Toria，而是从精确标签 `official-v1.160.0` 导出官方源码、构建官方 1.160.0 程序后生成：
+
+```text
+Official commit: 9c82602cf70f9f257fa0054c08446eebd5903557
+Official tree: b9958613dfea60ba9979f1577cb29be244f2d242
+Seed: t16-official-160-roundtrip
+Baseline SHA-256: D79C0A75D39045AE20EC8D5A8C09F26D2E4179F5293F23C181E42FD38115D7B5
+```
+
+Web 和 Electron 均完成：
+
+```text
+8 styles generated
+state:1 Guillenia confirmed as 长河公国
+saved, fully closed and reloaded
+source records/settings unchanged after stripping allowed localizedNames
+confirmed name preserved
+old preview fallback preserved
+no page errors
+```
+
+证据：
+
+```text
+docs/evidence/T16-EXTERNAL_ROUNDTRIP_20261212.md
+docs/evidence/T16-EXTERNAL_ROUNDTRIP_20261212.json
+.cache/t16-external-roundtrip/
 ```
 
 ## 9. 阶段 4：Windows 测试安装器
