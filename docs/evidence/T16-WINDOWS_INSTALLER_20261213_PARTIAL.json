@@ -1,0 +1,37 @@
+{
+  "task": "T16 Windows x64 test installer",
+  "date": "2026-12-13",
+  "status": "partial",
+  "sourceHead": "86139ee90e864be471a4ed8225f154062c347488",
+  "installer": {
+    "path": "release/fmg-zh-CN-1.160.0-win-x64.exe",
+    "bytes": 137035025,
+    "sha256": "453535993998BE063B70374F8FD780E5F36E26727513E12F5A1484F850DD3532",
+    "fileVersion": "1.160.0",
+    "productVersion": "1.160.0",
+    "signatureStatus": "NotSigned"
+  },
+  "install": {
+    "status": "pass",
+    "exitCode": 0,
+    "directory": ".cache/t16-installer-install-20261213",
+    "executableSha256": "0772AB79891794620103F49EF614888B5BFB114493B688BD6626813F0A9182BE",
+    "uninstallerSha256": "4775D5824628A7D0B5A0E5CCA2CD8DF9BD609614D718ACC976D6127FB6DD163E",
+    "uninstallerFileVersion": "1.160.0"
+  },
+  "buildNotes": [
+    "NODE_OPTIONS=--use-system-ca was required.",
+    "electronDist=node_modules/electron/dist avoided a stalled Electron download.",
+    "win.signAndEditExecutable=false avoided winCodeSign and means the test installer is unsigned.",
+    "The repository win.target includes arm64, so an extra unverified arm64 installer was emitted; it is not a release candidate."
+  ],
+  "remainingGates": [
+    "desktop shortcut",
+    "start menu shortcut",
+    "installed application launch",
+    "Chinese fonts and icons",
+    "map canvas nonblank",
+    "installed application save/close/reload",
+    "uninstall cleanup"
+  ]
+}
