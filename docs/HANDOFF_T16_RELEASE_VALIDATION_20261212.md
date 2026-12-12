@@ -2,7 +2,7 @@
 
 日期：2026-12-12
 
-状态：T16-1 已关闭；等待新对话执行发布验证阶段 1-5
+状态：阶段 1 已通过；T16-1 已提交为 `72ccfa60fdd473ae83f4556d6b99861037d54904`；正在执行阶段 2-5
 
 ## 1. 工作位置
 
@@ -173,6 +173,26 @@ git rev-parse HEAD
 ```text
 docs/evidence/T16-RELEASE_BASELINE_20261212.md
 ```
+
+### 2026-12-12 执行记录
+
+阶段 1 通过。
+
+```text
+Original HEAD: aa271823affd2077a7e01ea6de902867ed88d59f
+T16-1 commit: 72ccfa60fdd473ae83f4556d6b99861037d54904
+T16-1 tree: 6d47e58c60f5348a3b943f5f8da8ea8785051a1b
+Post-commit status: clean
+Untracked files: 0
+```
+
+证据：
+
+```text
+docs/evidence/T16-RELEASE_BASELINE_20261212.md
+```
+
+阶段 2-4 必须从上述源码树生成。`.cache` 证据保持忽略状态并由基线证据记录哈希。
 
 ## 7. 阶段 2：完整自动化和构建验证
 
