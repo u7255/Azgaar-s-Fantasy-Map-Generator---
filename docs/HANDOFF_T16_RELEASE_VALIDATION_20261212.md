@@ -2,7 +2,7 @@
 
 日期：2026-12-12
 
-状态：阶段 1 已通过；T16-1 已提交为 `72ccfa60fdd473ae83f4556d6b99861037d54904`；正在执行阶段 2-5
+状态：阶段 1-2 已通过；最终源码 HEAD 为 `de1906296093a272abc3e9495201819097912a6c`；正在执行阶段 3-5
 
 ## 1. 工作位置
 
@@ -246,6 +246,47 @@ npx biome check .
 ```text
 docs/evidence/T16-RELEASE_FULL_VALIDATION_20261212.md
 docs/evidence/T16-RELEASE_FULL_VALIDATION_20261212.json
+```
+
+### 2026-12-12 执行记录
+
+阶段 2 通过。
+
+```text
+T16-1 source commit: 72ccfa60fdd473ae83f4556d6b99861037d54904
+Validation fix commit: 08402d03fef2aa712de033787c221a680a27768e
+Final source HEAD: de1906296093a272abc3e9495201819097912a6c
+Final source tree: fb19807ee4434064ebd02c31561e350ef44c1450
+```
+
+结果：
+
+```text
+Vitest: 258 files / 3177 tests / 0 failed
+Scripts: 91/91
+Scenarios: 123 passed, 1 skipped
+Electron unit: 9/9
+Web E2E: 43/43
+Electron window: 4/4
+Web build: pass
+Electron main/preload/renderer build: pass
+Biome: pass (2 existing infos)
+```
+
+环境说明：
+
+- Playwright Chromium 下载被 CDN 重置，使用系统 Chrome。
+- 内建 preview server 收尾偶发不退出，完整 43 项 E2E 改用独立 `vite preview` 和同一生产 `dist`。
+- Biome 使用 `--line-ending=auto` 适配 Windows CRLF。
+
+八套风格视觉抽检通过，各 3598 个预览且全部为唯一汉字。Toria 仅用于补充视觉抽检。
+
+证据：
+
+```text
+docs/evidence/T16-RELEASE_FULL_VALIDATION_20261212.md
+docs/evidence/T16-RELEASE_FULL_VALIDATION_20261212.json
+.cache/t16-release-eight-style-visual/
 ```
 
 ## 8. 阶段 3：官方 1.160.0 地图保存往返

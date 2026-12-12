@@ -1,0 +1,99 @@
+{
+  "task": "T16 release validation stage 2",
+  "date": "2026-12-12",
+  "status": "pass",
+  "branch": "feat/fmg-1.160.0-sync",
+  "commits": {
+    "t16_1": "72ccfa60fdd473ae83f4556d6b99861037d54904",
+    "validation_fix": "08402d03fef2aa712de033787c221a680a27768e",
+    "final_source": "de1906296093a272abc3e9495201819097912a6c",
+    "final_tree": "fb19807ee4434064ebd02c31561e350ef44c1450"
+  },
+  "environment": {
+    "platform": "Windows x64",
+    "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "playwright_browser_install": "failed with CDN ECONNRESET; system Chrome used through CHROMIUM_PATH",
+    "e2e_server": "standalone vite preview on port 4173; built-in webServer cleanup hung after completion",
+    "biome_line_ending": "auto"
+  },
+  "verification": {
+    "typescript": "pass",
+    "vitest": {
+      "files": 258,
+      "tests": 3177,
+      "failed": 0
+    },
+    "scripts": {
+      "tests": 91,
+      "failed": 0
+    },
+    "scenarios": {
+      "passed": 123,
+      "skipped": 1,
+      "failed": 0
+    },
+    "electronUnit": {
+      "tests": 9,
+      "failed": 0
+    },
+    "webE2e": {
+      "tests": 43,
+      "failed": 0
+    },
+    "electronWindow": {
+      "tests": 4,
+      "failed": 0
+    },
+    "localizationAudit": {
+      "golden": "640/640",
+      "negative": "192/192",
+      "fixtureGate": "pass",
+      "historicalToriaBaseline": "known pre-fix debt retained"
+    },
+    "extractStrings": "pass",
+    "lintLocales": "pass",
+    "biome": {
+      "status": "pass",
+      "infos": 2,
+      "errors": 0
+    },
+    "diffCheck": "pass"
+  },
+  "builds": {
+    "web": {
+      "status": "pass",
+      "modules": 2751,
+      "precacheFiles": 501,
+      "indexSha256": "33BE67DA6D25EAF27950E4A354FE90C68D3C5535675C6E342BC6D5E6F7FF4322",
+      "serviceWorkerSha256": "739DDB3868CF2862097DF76464FDAB4C12A991C5C41E943EC4240C341AF2729C"
+    },
+    "electron": {
+      "status": "pass",
+      "mainSha256": "4C54E49D013CBC2E1BE764D35BB5576FC4978397821167B3DF600B94DE288EC3",
+      "preloadSha256": "B3EEC1586C4EB7548354271A6B0AEA96D9D4B3A99C3F49A77B4C6F393797A177",
+      "rendererIndexSha256": "0D761B03AC674394BFE0B6396B22406A0E63AE98EC1C47BCE29C0BFF1C4223C5"
+    }
+  },
+  "stageFixes": [
+    "normalized Windows icon file paths to forward slashes",
+    "isolated Rivers.specify from ambient Math.random and restore it afterwards",
+    "aligned the E2E preview expectation with the legal western-medieval suffix set"
+  ],
+  "visual": {
+    "map": "D:/FMG_map/Toria 2026-12-06-23-08.map",
+    "scope": "supplemental Toria map; not a substitute for official map roundtrip",
+    "screenshots": ".cache/t16-release-eight-style-visual/",
+    "report": ".cache/t16-release-eight-style-visual-20261212.json",
+    "reportSha256": "5CD539B3821FCD0C209EA6FFB4B712F1A77C16A830DE35E05158C0DF41629734",
+    "styles": 8,
+    "previewsPerStyle": 3598,
+    "allHanOnly": true,
+    "allUnique": true,
+    "manualScreenshotReview": "pass"
+  },
+  "boundaries": [
+    "No installer was built in stage 2.",
+    "No release was uploaded or published.",
+    "Toria is supplemental and does not replace the official 1.160.0 map roundtrip."
+  ]
+}
