@@ -733,12 +733,18 @@ class RiverModule {
     const rivers = pack.rivers;
     if (!rivers.length) return;
 
-    for (const river of rivers) {
-      river.parent = this.getParent(river.i);
-      river.basin = this.getBasin(river.i);
-      if (!river.lock) river.type = this.getType(river); // a locked river keeps its name and type
+    const ambientRandom = Math.random;
+    Math.random = Alea(`${options.map.seed}:rivers:specify`);
+    try {
+      for (const river of rivers) {
+        river.parent = this.getParent(river.i);
+        river.basin = this.getBasin(river.i);
+        if (!river.lock) river.type = this.getType(river); // a locked river keeps its name and type
+      }
+      Toponyms.nameRivers(rivers);
+    } finally {
+      Math.random = ambientRandom;
     }
-    Toponyms.nameRivers(rivers);
   }
 
   getType({ i, length, parent }: River) {

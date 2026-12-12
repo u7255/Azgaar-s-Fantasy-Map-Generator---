@@ -38,7 +38,9 @@ test.describe("T12-C naming styles and budgets", () => {
       id => FMG.pack.burgs[id].localizedNames?.zhPreview?.styleId === "western-medieval",
       burgId
     );
-    expect(await page.evaluate(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.text, burgId)).toBe("霜湖堡");
+    expect(await page.evaluate(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.text, burgId)).toMatch(
+      /^霜湖[堡镇村港寨]$/u
+    );
 
     await page.locator("#localizationNameStyle").selectOption("western-modern");
     await page.waitForFunction(

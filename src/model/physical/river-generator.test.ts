@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { MIN_NAVIGABLE_FLUX, Rivers } from "./river-generator";
 
 describe("RiverModule helpers", () => {
@@ -272,6 +273,33 @@ describe("locked rivers", () => {
     Rivers.specify();
 
     expect(pack.rivers[0]).toMatchObject({ name: "Kept", type: "Brook" });
+  });
+
+  it("assigns generated river types independently of the ambient random state", () => {
+    const nameRivers = vi.spyOn(Toponyms, "nameRivers").mockImplementation(() => undefined);
+    const ambientRandom = Math.random;
+    const setRiver = () => {
+      pack.rivers = [river(1, [0, 1, 11], { name: "", type: "", mouth: 1, length: 10 })];
+      Rivers.smallLength = null;
+      return pack.rivers[0];
+    };
+
+    try {
+      Math.random = () => 0;
+      let candidate = setRiver();
+      Rivers.specify();
+      const first = candidate.type;
+
+      Math.random = () => 0.99;
+      candidate = setRiver();
+      Rivers.specify();
+      const current = candidate.type;
+
+      expect(current).toBe(first);
+    } finally {
+      Math.random = ambientRandom;
+      nameRivers.mockRestore();
+    }
   });
 
   it("locks and unlocks a river", () => {
