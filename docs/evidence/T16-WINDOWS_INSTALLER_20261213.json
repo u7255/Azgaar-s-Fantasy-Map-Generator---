@@ -1,0 +1,242 @@
+{
+  "task": "T16 Windows x64 test installer validation",
+  "date": "2026-12-13",
+  "status": "pass",
+  "source": {
+    "branch": "feat/fmg-1.160.0-sync",
+    "head": "144fa15e48d55de2154d6deda42236e68b483b3e",
+    "worktreeClean": true,
+    "commits": {
+      "x64OnlyBuildConfig": "124a8655e911dd2d3c3038f6a8281edddecee902",
+      "chineseMapFontFix": "144fa15e48d55de2154d6deda42236e68b483b3e"
+    }
+  },
+  "scope": {
+    "platform": "Windows x64",
+    "architectureTargets": [
+      "x64"
+    ],
+    "arm64Candidate": false,
+    "arm64Reason": "Not installed or launched on Windows ARM hardware in this stage."
+  },
+  "build": {
+    "command": [
+      "$env:NODE_OPTIONS='--use-system-ca'",
+      "$env:ELECTRON_BUILDER_CACHE=(Resolve-Path '.cache\\t16-electron-builder-cache').Path",
+      "npm run electron -- dist --win --x64 --publish never --config.electronDist=node_modules/electron/dist --config.win.signExecutable=false"
+    ],
+    "effectiveWindowsTarget": {
+      "target": "nsis",
+      "arch": [
+        "x64"
+      ]
+    },
+    "signing": "signExecutable=false; executable resources are edited, code signing is skipped"
+  },
+  "installer": {
+    "path": "release/fmg-zh-CN-1.160.0-win-x64.exe",
+    "bytes": 137048664,
+    "sha256": "355FCA7364B02046EAC293C4263085F5CD295E6259B545A16009CD9F1F88670A",
+    "fileVersion": "1.160.0",
+    "productVersion": "1.160.0",
+    "signatureStatus": "NotSigned",
+    "blockmap": {
+      "path": "release/fmg-zh-CN-1.160.0-win-x64.exe.blockmap",
+      "bytes": 143288,
+      "sha256": "48DA2814453AEB0EAC3C39B0A2000CFB4A28B827CD1EFA2FDF71C8B4915E5091"
+    },
+    "updateMetadata": {
+      "path": "release/latest.yml",
+      "bytes": 357,
+      "sha256": "994C03CF79C8E071ED37A4B9F322DF3F311C458E6E307C0AA2CE3CA91D7866C6"
+    },
+    "effectiveConfig": {
+      "path": "release/builder-effective-config.yaml",
+      "bytes": 1200,
+      "sha256": "E7C5B570224B2AA6A558288703E94982298CCFCCE74E8583401321EB8E1CA3F0"
+    }
+  },
+  "installedExecutable": {
+    "path": ".cache/t16-installer-install-x64-20261213/FMG-zh-CN.exe",
+    "bytes": 239500800,
+    "sha256": "AD8FB3F21D820BE92FF636E4C05743C1E1AACBDDAEB63D5A73080753606A3A19",
+    "fileVersion": "1.160.0",
+    "productVersion": "1.160.0.0",
+    "fileDescription": "FMG 简体中文版",
+    "productName": "FMG 简体中文版",
+    "brandIcon": {
+      "path": ".cache/t16-installer-icon-20261213-branded.png",
+      "bytes": 1937,
+      "sha256": "B0BAB996E37073B981A0CDEAF678F35BAF366CE87A8FEF535F05EFC787C79734"
+    }
+  },
+  "installation": {
+    "exitCode": 0,
+    "directory": ".cache/t16-installer-install-x64-20261213",
+    "customDirectory": true,
+    "desktopShortcut": {
+      "path": "C:/Users/Vz/Desktop/FMG 简体中文版.lnk",
+      "target": ".cache/t16-installer-install-x64-20261213/FMG-zh-CN.exe",
+      "icon": ".cache/t16-installer-install-x64-20261213/FMG-zh-CN.exe,0",
+      "description": "用于创作和编辑奇幻地图的免费桌面应用。",
+      "brandIconScreenshot": {
+        "path": ".cache/t16-installer-shortcut-icon-20261213.png",
+        "bytes": 1984,
+        "sha256": "51279BE4A92DD241B91D9BFCE57020FF71A146DFBCC611827D914661C0E85CB5"
+      }
+    },
+    "startMenuShortcut": {
+      "path": "C:/Users/Vz/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/FMG 简体中文版.lnk",
+      "target": ".cache/t16-installer-install-x64-20261213/FMG-zh-CN.exe",
+      "icon": ".cache/t16-installer-install-x64-20261213/FMG-zh-CN.exe,0"
+    },
+    "registry": {
+      "key": "HKCU/Software/Microsoft/Windows/CurrentVersion/Uninstall/64507b3a-95d4-5971-ba0e-e845d921329b",
+      "displayName": "FMG 简体中文版 1.160.0",
+      "displayVersion": "1.160.0",
+      "publisher": "Azgaar",
+      "quietUninstallString": "\"C:\\Users\\Vz\\Documents\\ChatGPT\\学习\\fmg1.157.0汉化工作项目\\worktrees\\fmg-1.160.0-sync\\.cache\\t16-installer-install-x64-20261213\\Uninstall FMG-zh-CN.exe\" /currentuser /S"
+    },
+    "uninstaller": {
+      "sha256": "297A1DD9218C1E1CDA2F54111AAF9EF86B010BDD5D89D2784146128FFB22455D",
+      "fileVersion": "1.160.0"
+    }
+  },
+  "applicationLaunch": {
+    "metadata": {
+      "name": "FMG 简体中文版",
+      "version": "1.160.0",
+      "packaged": true,
+      "platform": "win32",
+      "arch": "x64",
+      "menuLabels": [
+        "文件",
+        "编辑",
+        "视图",
+        "窗口",
+        "帮助"
+      ]
+    },
+    "checks": {
+      "chineseMenu": true,
+      "chineseUi": true,
+      "chineseFont": true,
+      "icons": true,
+      "mapCanvas": true,
+      "reloadedMapCanvas": true,
+      "noPageErrors": true,
+      "noConsoleErrors": true
+    },
+    "mapCanvas": {
+      "initialWidth": 1428,
+      "initialHeight": 839,
+      "initialElementCount": 1913,
+      "reloadedElementCount": 1905
+    },
+    "chineseFontFamilyAfterReload": "\"Noto Serif SC\", \"Almendra SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+    "screenshots": [
+      {
+        "path": ".cache/t16-installed-roundtrip-20261213-attempt6/installed-initial.png",
+        "bytes": 1026438,
+        "sha256": "D68A3F60018E44ABA48310101F3155B2A036D7F8C30002D34F5158AEDC7B826C"
+      },
+      {
+        "path": ".cache/t16-installed-roundtrip-20261213-attempt6/installed-official-map.png",
+        "bytes": 1092622,
+        "sha256": "2CE93EE3629C6FE62BE878A8BCF7496D01828F3AB26B0812521A86367C36E8F8"
+      },
+      {
+        "path": ".cache/t16-installed-roundtrip-20261213-attempt6/installed-confirmed.png",
+        "bytes": 725428,
+        "sha256": "DB66CE4161549927D19EBA587DD068544325E3F7C0E9DEEF70E1DB2658C11676"
+      },
+      {
+        "path": ".cache/t16-installed-roundtrip-20261213-attempt6/installed-reloaded.png",
+        "bytes": 957976,
+        "sha256": "3A56D77C36B64BDAD0B4ADC53E1E7BB13042CB02C0E63FFCDD844D923DFD373E"
+      }
+    ]
+  },
+  "chineseFontFix": {
+    "status": "fixed",
+    "commit": "144fa15e48d55de2154d6deda42236e68b483b3e",
+    "issue": "Styles.writeAll overwrote resolved label font-family with the source style font after labels were drawn.",
+    "fix": "Project label font-family through getConfiguredMapFontFamily in both writeNode and writeAttr.",
+    "verification": {
+      "typescript": "pass",
+      "browserDomTests": "9/9",
+      "focusedNodeVitest": "65/65",
+      "biome": "pass",
+      "diagnostic": {
+        "path": ".cache/t16-installed-font-diagnostic-20261213-attempt2.json",
+        "bytes": 9642,
+        "sha256": "9DC1633165B0547309C7AD240FAEC2F57A7101D992888264C59474320DEA96DD"
+      }
+    }
+  },
+  "officialMapRoundtrip": {
+    "baselineMap": {
+      "path": ".cache/t16-official-160-baseline.map",
+      "sha256": "D79C0A75D39045AE20EC8D5A8C09F26D2E4179F5293F23C181E42FD38115D7B5"
+    },
+    "style": "chinese-modern",
+    "previewCount": 1539,
+    "confirmedName": {
+      "entity": "state:1",
+      "sourceName": "Guillenia",
+      "text": "长河公国"
+    },
+    "savedMap": {
+      "path": ".cache/t16-installed-roundtrip-20261213-attempt6/installed-saved.map",
+      "bytes": 2984319,
+      "sha256": "312C7DF930B49BC8DE1EFA00D3CFDC3C10ABADC75CF683A1E4AAC206911A41FD"
+    },
+    "reloadedResave": {
+      "path": ".cache/t16-installed-roundtrip-20261213-attempt6/installed-saved.map.reloaded",
+      "bytes": 2984337,
+      "sha256": "9A9791307DBEE146BC52A53926ACA121CF5D165EB36A3D0DAFB783B4BADFD561"
+    },
+    "checks": {
+      "sourceGenerationUnchanged": true,
+      "settingsSourceUnchanged": true,
+      "titleUnchanged": true,
+      "seedUnchanged": true,
+      "confirmedNamePresent": true,
+      "confirmedNameSurvives": true,
+      "sourceNameSurvives": true,
+      "stylePersisted": true,
+      "noPageErrors": true
+    },
+    "machineEvidence": {
+      "path": ".cache/t16-installed-roundtrip-20261213-attempt6.json",
+      "bytes": 37091,
+      "sha256": "30A6BF2F9DA5280B49B1193903F928FAF47B7ABB036AAC3919F2C8984E466BA4"
+    }
+  },
+  "uninstall": {
+    "exitCode": 0,
+    "installDirectoryRemoved": true,
+    "remainingFiles": 0,
+    "desktopShortcutRemoved": true,
+    "startMenuShortcutRemoved": true,
+    "registryEntryRemoved": true,
+    "userDataSentinel": {
+      "path": ".cache/t16-installed-userdata-20261213-attempt6/t16-sentinel/user-map-data.map",
+      "sha256Before": "B1018E609C9B5B9B978E7B78CBF2DF451E867DBCE5C6BD0B550A22C592A0E28B",
+      "sha256After": "B1018E609C9B5B9B978E7B78CBF2DF451E867DBCE5C6BD0B550A22C592A0E28B",
+      "preserved": true
+    }
+  },
+  "boundaries": [
+    "Windows x64 only.",
+    "arm64 was not validated and is not a candidate.",
+    "The test installer is not code signed.",
+    "No GitHub Release was uploaded.",
+    "No update source was published.",
+    "No final formal package was generated in this stage."
+  ],
+  "stage5": {
+    "started": false,
+    "reason": "Stage 4 evidence is completed first."
+  }
+}
