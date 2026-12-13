@@ -113,12 +113,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            platform: macos
           - os: windows-latest
             platform: windows
-          - os: ubuntu-latest
-            platform: linux
 
     runs-on: ${{ matrix.os }}
 
@@ -149,11 +145,7 @@ jobs:
           name: fantasy-map-generator-${{ matrix.platform }}
           if-no-files-found: error
           path: |
-            release/*.dmg
-            release/*.zip
             release/*.exe
-            release/*.AppImage
-            release/*.deb
             release/*.blockmap
             release/latest*.yml
 
