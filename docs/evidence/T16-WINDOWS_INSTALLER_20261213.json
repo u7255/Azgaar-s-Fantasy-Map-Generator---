@@ -2,6 +2,7 @@
   "task": "T16 Windows x64 test installer validation",
   "date": "2026-12-13",
   "status": "pass",
+  "supersededBy": "docs/evidence/T16-RELEASE_GATE_20261213.json",
   "source": {
     "branch": "feat/fmg-1.160.0-sync",
     "head": "144fa15e48d55de2154d6deda42236e68b483b3e",

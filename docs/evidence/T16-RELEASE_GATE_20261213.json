@@ -1,0 +1,181 @@
+{
+  "task": "T16 release gate",
+  "date": "2026-12-13",
+  "status": "ready_for_user_approval",
+  "source": {
+    "branch": "feat/fmg-1.160.0-sync",
+    "head": "37e8e3740108414722382668d7dcbfe13ed67615",
+    "packageAppSourceHead": "10a7db4304ba7b7fa5ad74f313deb4c90ce903f1",
+    "headDifference": "docs-only release note marker",
+    "worktreeClean": true,
+    "commits": {
+      "x64OnlyBuild": "124a8655e911dd2d3c3038f6a8281edddecee902",
+      "chineseMapFont": "144fa15e48d55de2154d6deda42236e68b483b3e",
+      "localeAndPreviewGates": "0900e125",
+      "windowsReleaseScope": "10a7db43",
+      "releaseNoteMarker": "37e8e374"
+    }
+  },
+  "t16_4_locale": {
+    "status": "pass",
+    "hardErrorExitCodeImplemented": true,
+    "localeCommandExitCode": 0,
+    "extractStringsCheck": "pass",
+    "scriptTests": {
+      "passed": 94,
+      "failed": 0
+    },
+    "chineseCatalog": {
+      "removedStaleKeys": 114,
+      "englishKeys": 4365,
+      "chineseKeys": 4345,
+      "missing": 0,
+      "stale": 0,
+      "fewerKeysReason": "Chinese uses only the _other plural form and does not duplicate _one."
+    },
+    "otherLocales": {
+      "missingTranslations": "warn only",
+      "range": "118-136 per locale",
+      "blocksChineseRelease": false
+    },
+    "log": {
+      "path": ".cache/t16-lint-locales-20261213.log",
+      "bytes": 2614,
+      "sha256": "F734F218D45E90ACE2FC2F4B2259EB6F1268DB6436D9C4A9A2F233C5BD5BD57C"
+    }
+  },
+  "t16_5_preview": {
+    "status": "pass",
+    "nonBlockingNotice": true,
+    "styleChangeOverwritesPreview": false,
+    "explicitActionsRequired": [
+      "Generate missing",
+      "Apply previews",
+      "Regenerate"
+    ],
+    "verified": {
+      "localizationPanelTests": "12/12",
+      "localizationModelTests": "496/496 across 24 files",
+      "installedPreviewNoticeVisible": true,
+      "existingPreviewPreservedAfterStyleChange": true
+    }
+  },
+  "t16_6_windowsCandidate": {
+    "status": "pass",
+    "architectureScope": "Windows x64 only",
+    "installer": {
+      "path": "release/fmg-zh-CN-1.160.0-win-x64.exe",
+      "bytes": 137048868,
+      "sha256": "76B8A485DA4A1988D52E44A629C8DED1B06DBB8D66C6B19DAC4BCF63D1C69943",
+      "fileVersion": "1.160.0",
+      "productVersion": "1.160.0",
+      "signatureStatus": "NotSigned"
+    },
+    "blockmap": {
+      "path": "release/fmg-zh-CN-1.160.0-win-x64.exe.blockmap",
+      "bytes": 143047,
+      "sha256": "B32ECB2B6714BEDEC9649D61EF47D05636DEC4BD7900BD4FBBC22DAA6CBD98D3"
+    },
+    "updaterMetadata": {
+      "path": "release/latest.yml",
+      "bytes": 357,
+      "sha256": "E9E02D03052B2B46E2636E5F3D770634453ECF767DAC0978778B00BD0854A847"
+    },
+    "effectiveConfig": {
+      "path": "release/builder-effective-config.yaml",
+      "bytes": 1200,
+      "sha256": "E7C5B570224B2AA6A558288703E94982298CCFCCE74E8583401321EB8E1CA3F0"
+    },
+    "installedExecutable": {
+      "bytes": 239500800,
+      "sha256": "F1540548111732E21F8FD6BC88D165603B2CFB4A56356E5ED2947B48DE4C17D0",
+      "fileVersion": "1.160.0",
+      "productVersion": "1.160.0.0",
+      "fileDescription": "FMG 简体中文版",
+      "productName": "FMG 简体中文版"
+    },
+    "finalRoundtrip": {
+      "reportPath": ".cache/t16-installed-roundtrip-20261213-attempt7.json",
+      "reportBytes": 37159,
+      "reportSha256": "E9BFD1B7B6B0DEE1C032934E7AEECE1614EC19574096DFC1CDEEB457B9BCE3B8",
+      "pass": true,
+      "checks": {
+        "packagedVersion": true,
+        "x64": true,
+        "chineseMenu": true,
+        "chineseUi": true,
+        "chineseFont": true,
+        "icons": true,
+        "mapCanvas": true,
+        "reloadedMapCanvas": true,
+        "previewGenerated": true,
+        "previewNoticeVisible": true,
+        "confirmedNamePresent": true,
+        "confirmedNameHan": true,
+        "sourceGenerationUnchanged": true,
+        "settingsSourceUnchanged": true,
+        "titleUnchanged": true,
+        "seedUnchanged": true,
+        "confirmedNameSurvives": true,
+        "sourceNameSurvives": true,
+        "stylePersisted": true,
+        "noPageErrors": true
+      },
+      "confirmedName": {
+        "entity": "state:1",
+        "sourceName": "Guillenia",
+        "text": "长河公国"
+      },
+      "pageErrors": 0,
+      "consoleErrors": 0
+    },
+    "uninstall": {
+      "exitCode": 0,
+      "installDirectoryRemoved": true,
+      "remainingFiles": 0,
+      "shortcutsRemoved": true,
+      "registryEntryRemoved": true,
+      "userDataSentinelPreserved": true
+    }
+  },
+  "version": {
+    "sourceVersion": "1.160.0",
+    "packageVersion": "1.160.0",
+    "syncVersionCheck": "pass"
+  },
+  "releaseScope": {
+    "windowsX64": true,
+    "arm64": false,
+    "macOS": false,
+    "linux": false,
+    "workflowPlatforms": [
+      "windows"
+    ],
+    "workflowPath": ".github/workflows/desktop-build.yml",
+    "workflowSha256": "B31105C266818D8D4CAB0798E9852703A2075F3B1DB6E3636DD73C2CAAB60819",
+    "releaseNotesPath": ".github/release-notes.md",
+    "releaseNotesSha256": "07E2A4885CB035C556DFD4D6A997030A54CDE05A13434B4360BA91DDF23E46EE"
+  },
+  "draftRelease": {
+    "tag": "v1.160.0",
+    "title": "FMG 简体中文版 1.160.0",
+    "asset": "fmg-zh-CN-1.160.0-win-x64.exe",
+    "sha256": "76B8A485DA4A1988D52E44A629C8DED1B06DBB8D66C6B19DAC4BCF63D1C69943",
+    "uploaded": false,
+    "tagCreated": false,
+    "published": false
+  },
+  "requiredUserApproval": [
+    "Accept the unsigned build or provide a Windows code-signing certificate.",
+    "Approve rebuilding the formal package from the final clean HEAD.",
+    "Approve creating tag v1.160.0 and a GitHub Release draft.",
+    "Approve uploading release assets or publishing the release.",
+    "Keep arm64 excluded until Windows ARM hardware validation passes."
+  ],
+  "notPerformed": [
+    "No tag was created.",
+    "No GitHub Release was created or uploaded.",
+    "No update source was published.",
+    "No formal release was published."
+  ]
+}
