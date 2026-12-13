@@ -21,7 +21,7 @@ win:
   executableName: FMG-zh-CN
   target:
     - target: nsis
-      arch: [x64, arm64]
+      arch: [x64]
 linux:
   category: Graphics
   maintainer: Azgaar <azgaar.fmg@yandex.com>
