@@ -56,6 +56,31 @@ describe("applyStyles", () => {
     expect(() => Styles.apply("labels")).not.toThrow();
   });
 
+  test("projects the configured Chinese font onto label groups", () => {
+    const labels = mount("labels", ["state"]);
+    vi.stubGlobal("options", {
+      map: {
+        localization: {
+          displayMode: "zh",
+          mapFont: "song-ke",
+          nameStyle: "western-medieval"
+        }
+      }
+    });
+
+    try {
+      styles.labels.groups.state = structuredClone(
+        styles.labels.groups.state ?? Object.values(styles.labels.groups)[0]
+      );
+      styles.labels.groups.state.attrs["font-family"] = "Almendra SC";
+      Styles.write("labels");
+
+      expect(labels.querySelector('[data-group="state"]')?.getAttribute("font-family")).toContain('"Noto Serif SC"');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test("burg icon and anchor parts are addressed through their group element", () => {
     const el = mount("burgIcons");
     const group = document.createElementNS(SVG, "g");

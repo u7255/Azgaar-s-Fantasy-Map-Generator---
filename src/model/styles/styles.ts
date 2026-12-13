@@ -1,4 +1,5 @@
 // The style store: the record every layer reads, and the SVG projection written from it
+import { getConfiguredMapFontFamily } from "@/model/localization/map-fonts";
 import { type LayerId, Layers } from "@/renderers/layers";
 import { NODE_KEYS, type StyleElement, type StylesData } from "@/types/styles";
 import { getPath } from "@/utils/object-utils";
@@ -102,7 +103,7 @@ class StylesStore {
     if (!element || !name) return;
     const value = node == null ? undefined : (node as Record<string, unknown>)[name];
     if (value === null || value === undefined) element.removeAttribute(name);
-    else element.setAttribute(name, String(value));
+    else element.setAttribute(name, this.renderedAttributeValue(element, name, value));
   }
 
   /** Write a node's attrs onto an element, and recurse into its groups */
@@ -112,7 +113,7 @@ class StylesStore {
       if (key === "attrs") {
         for (const [name, v] of Object.entries(value as object)) {
           if (v === null || v === undefined) el.removeAttribute(name);
-          else el.setAttribute(name, String(v));
+          else el.setAttribute(name, this.renderedAttributeValue(el, name, v));
         }
         continue;
       }
@@ -123,6 +124,14 @@ class StylesStore {
         if (child) this.writeNode(child, groupNode as object);
       }
     }
+  }
+
+  /** Label groups carry the active Chinese fallback, not only the source style font */
+  private renderedAttributeValue(element: Element, name: string, value: unknown): string {
+    if (name === "font-family" && element.closest('[data-layer="labels"]')) {
+      return getConfiguredMapFontFamily(value);
+    }
+    return String(value);
   }
 
   /** The element a `groups` entry addresses */
