@@ -9,7 +9,7 @@
 ```text
 Branch: feat/fmg-1.160.0-sync
 Final HEAD: 37e8e3740108414722382668d7dcbfe13ed67615
-Package app source HEAD: 10a7db4304ba7b7fa5ad74f313deb4c90ce903f1
+Release source HEAD: b05f176d7d04249dc2572ba0ae84d0119df42366
 Final HEAD difference: docs/release-notes.md only
 Worktree: clean
 ```
@@ -106,8 +106,8 @@ Existing preview preserved after style change: true
 
 ```text
 Path: release/fmg-zh-CN-1.160.0-win-x64.exe
-Bytes: 137048868
-SHA-256: 76B8A485DA4A1988D52E44A629C8DED1B06DBB8D66C6B19DAC4BCF63D1C69943
+Bytes: 137048797
+SHA-256: AAF43D077648DC4577BABEED6DDA0BFDCBAEFE62965EFE7CB78B80735B60D085
 FileVersion: 1.160.0
 ProductVersion: 1.160.0
 SignatureStatus: NotSigned
@@ -118,18 +118,23 @@ SignatureStatus: NotSigned
 ```text
 Blockmap:
 release/fmg-zh-CN-1.160.0-win-x64.exe.blockmap
-Bytes: 143047
-SHA-256: B32ECB2B6714BEDEC9649D61EF47D05636DEC4BD7900BD4FBBC22DAA6CBD98D3
+Bytes: 143026
+SHA-256: 2215FA412F89DE0597DD9FBF48E6A84663F0F689CAAFA925EBBAD25295AA018E
 
 Updater metadata:
 release/latest.yml
 Bytes: 357
-SHA-256: E9E02D03052B2B46E2636E5F3D770634453ECF767DAC0978778B00BD0854A847
+SHA-256: EFBD340DCBB85AC41C395D85CC2AFF6A2A55CE9F851E647BA874357212DB745D
 
 Effective build config:
 release/builder-effective-config.yaml
 Bytes: 1200
 SHA-256: E7C5B570224B2AA6A558288703E94982298CCFCCE74E8583401321EB8E1CA3F0
+
+Checksum manifest:
+release/SHA256SUMS.txt
+Bytes: 281
+SHA-256: 2C2410FB9E5FB57F49C73B88FD7FFE7244E3EA8E1A74502D2290F892A3D58164
 ```
 
 安装后的主程序：
@@ -162,18 +167,18 @@ no console errors
 最终安装版机器证据：
 
 ```text
-.cache/t16-installed-roundtrip-20261213-attempt7.json
+.cache/t16-installed-roundtrip-20261213-attempt8.json
 Bytes: 37159
-SHA-256: E9BFD1B7B6B0DEE1C032934E7AEECE1614EC19574096DFC1CDEEB457B9BCE3B8
+SHA-256: CECDA417B8BF001A810D1E282B8B88BAD4C6A92776727B3910F20FB446BA44D1
 ```
 
 最终截图：
 
 ```text
-.cache/t16-installed-roundtrip-20261213-attempt7/installed-initial.png
-.cache/t16-installed-roundtrip-20261213-attempt7/installed-official-map.png
-.cache/t16-installed-roundtrip-20261213-attempt7/installed-confirmed.png
-.cache/t16-installed-roundtrip-20261213-attempt7/installed-reloaded.png
+.cache/t16-installed-roundtrip-20261213-attempt8/installed-initial.png
+.cache/t16-installed-roundtrip-20261213-attempt8/installed-official-map.png
+.cache/t16-installed-roundtrip-20261213-attempt8/installed-confirmed.png
+.cache/t16-installed-roundtrip-20261213-attempt8/installed-reloaded.png
 ```
 
 最终卸载结果：
@@ -241,7 +246,7 @@ FMG 简体中文版 1.160.0
 | --- | --- |
 | Windows x64 | `fmg-zh-CN-1.160.0-win-x64.exe` |
 
-SHA-256: `76B8A485DA4A1988D52E44A629C8DED1B06DBB8D66C6B19DAC4BCF63D1C69943`
+SHA-256: `AAF43D077648DC4577BABEED6DDA0BFDCBAEFE62965EFE7CB78B80735B60D085`
 
 ### 本次重点
 

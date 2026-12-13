@@ -1,7 +1,7 @@
 {
   "task": "T16 release gate",
   "date": "2026-12-13",
-  "status": "ready_for_user_approval",
+  "status": "formal_candidate_ready",
   "source": {
     "branch": "feat/fmg-1.160.0-sync",
     "head": "37e8e3740108414722382668d7dcbfe13ed67615",
@@ -65,26 +65,31 @@
     "architectureScope": "Windows x64 only",
     "installer": {
       "path": "release/fmg-zh-CN-1.160.0-win-x64.exe",
-      "bytes": 137048868,
-      "sha256": "76B8A485DA4A1988D52E44A629C8DED1B06DBB8D66C6B19DAC4BCF63D1C69943",
+      "bytes": 137048797,
+      "sha256": "AAF43D077648DC4577BABEED6DDA0BFDCBAEFE62965EFE7CB78B80735B60D085",
       "fileVersion": "1.160.0",
       "productVersion": "1.160.0",
       "signatureStatus": "NotSigned"
     },
     "blockmap": {
       "path": "release/fmg-zh-CN-1.160.0-win-x64.exe.blockmap",
-      "bytes": 143047,
-      "sha256": "B32ECB2B6714BEDEC9649D61EF47D05636DEC4BD7900BD4FBBC22DAA6CBD98D3"
+      "bytes": 143026,
+      "sha256": "2215FA412F89DE0597DD9FBF48E6A84663F0F689CAAFA925EBBAD25295AA018E"
     },
     "updaterMetadata": {
       "path": "release/latest.yml",
       "bytes": 357,
-      "sha256": "E9E02D03052B2B46E2636E5F3D770634453ECF767DAC0978778B00BD0854A847"
+      "sha256": "EFBD340DCBB85AC41C395D85CC2AFF6A2A55CE9F851E647BA874357212DB745D"
     },
     "effectiveConfig": {
       "path": "release/builder-effective-config.yaml",
       "bytes": 1200,
       "sha256": "E7C5B570224B2AA6A558288703E94982298CCFCCE74E8583401321EB8E1CA3F0"
+    },
+    "checksumManifest": {
+      "path": "release/SHA256SUMS.txt",
+      "bytes": 281,
+      "sha256": "2C2410FB9E5FB57F49C73B88FD7FFE7244E3EA8E1A74502D2290F892A3D58164"
     },
     "installedExecutable": {
       "bytes": 239500800,
@@ -95,9 +100,9 @@
       "productName": "FMG 简体中文版"
     },
     "finalRoundtrip": {
-      "reportPath": ".cache/t16-installed-roundtrip-20261213-attempt7.json",
+      "reportPath": ".cache/t16-installed-roundtrip-20261213-attempt8.json",
       "reportBytes": 37159,
-      "reportSha256": "E9BFD1B7B6B0DEE1C032934E7AEECE1614EC19574096DFC1CDEEB457B9BCE3B8",
+      "reportSha256": "CECDA417B8BF001A810D1E282B8B88BAD4C6A92776727B3910F20FB446BA44D1",
       "pass": true,
       "checks": {
         "packagedVersion": true,
@@ -159,8 +164,11 @@
   "draftRelease": {
     "tag": "v1.160.0",
     "title": "FMG 简体中文版 1.160.0",
+    "notesPath": ".github/release-notes-v1.160.0.md",
+    "notesBytes": 1327,
+    "notesSha256": "B89A931B1A59AF7C90B150CA42515E8795CD3BADFEF802AA9D9949B136E27120",
     "asset": "fmg-zh-CN-1.160.0-win-x64.exe",
-    "sha256": "76B8A485DA4A1988D52E44A629C8DED1B06DBB8D66C6B19DAC4BCF63D1C69943",
+    "sha256": "AAF43D077648DC4577BABEED6DDA0BFDCBAEFE62965EFE7CB78B80735B60D085",
     "uploaded": false,
     "tagCreated": false,
     "published": false
