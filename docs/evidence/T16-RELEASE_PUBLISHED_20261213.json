@@ -1,0 +1,91 @@
+{
+  "task": "T16 GitHub release publication receipt",
+  "date": "2026-12-13",
+  "status": "published",
+  "release": {
+    "id": 480190522,
+    "tag": "v1.160.0",
+    "title": "FMG 简体中文版 1.160.0",
+    "url": "https://github.com/u7255/Azgaar-s-Fantasy-Map-Generator---/releases/tag/v1.160.0",
+    "draft": false,
+    "prerelease": false,
+    "latest": true,
+    "publishedAt": "2026-12-13T07:51:34Z",
+    "commit": "9fee996332ac50decd5064cf5e61cef8eca45f6f",
+    "tagObject": "8836ad77caa13df90160b6bbb25597f7c35c2f69",
+    "branch": "feat/fmg-1.160.0-sync"
+  },
+  "installer": {
+    "name": "fmg-zh-CN-1.160.0-win-x64.exe",
+    "bytes": 137048797,
+    "sha256": "AAF43D077648DC4577BABEED6DDA0BFDCBAEFE62965EFE7CB78B80735B60D085",
+    "fileVersion": "1.160.0",
+    "productVersion": "1.160.0",
+    "signatureStatus": "NotSigned"
+  },
+  "assets": [
+    {
+      "name": "fmg-zh-CN-1.160.0-win-x64.exe",
+      "bytes": 137048797,
+      "digest": "sha256:aaf43d077648dc4577babeed6dda0bfdcbaefe62965efe7cb78b80735b60d085",
+      "state": "uploaded"
+    },
+    {
+      "name": "fmg-zh-CN-1.160.0-win-x64.exe.blockmap",
+      "bytes": 143026,
+      "digest": "sha256:2215fa412f89de0597dd9fbf48e6a84663f0f689caafa925ebbad25295aa018e",
+      "state": "uploaded"
+    },
+    {
+      "name": "latest.yml",
+      "bytes": 357,
+      "digest": "sha256:efbd340dcbb85ac41c395d85cc2aff6a2a55ce9f851e647ba874357212db745d",
+      "state": "uploaded"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 281,
+      "digest": "sha256:2c2410fb9e5fb57f49c73b88fd7ffe7244e3ea8e1a74502d2290f892a3d58164",
+      "state": "uploaded"
+    }
+  ],
+  "verification": {
+    "publicApi": true,
+    "draft": false,
+    "prerelease": false,
+    "latestTag": "v1.160.0",
+    "allAssetSizesMatch": true,
+    "allAssetDigestsMatch": true,
+    "allAssetStatesUploaded": true,
+    "snapshotPath": ".cache/t16-github-release-verification-20261213.json",
+    "snapshotBytes": 1636,
+    "snapshotSha256": "443BFEB84877194A40B50D9C9416421412144D9E3FB6B613F1F18B17070D0F4A"
+  },
+  "finalInstalledValidation": {
+    "reportPath": ".cache/t16-installed-roundtrip-20261213-attempt8.json",
+    "reportBytes": 37159,
+    "reportSha256": "CECDA417B8BF001A810D1E282B8B88BAD4C6A92776727B3910F20FB446BA44D1",
+    "pass": true,
+    "pageErrors": 0,
+    "consoleErrors": 0
+  },
+  "uploadRepair": {
+    "initialMismatchObserved": true,
+    "affectedAssets": [
+      "fmg-zh-CN-1.160.0-win-x64.exe.blockmap",
+      "latest.yml"
+    ],
+    "releaseMovedToDraft": true,
+    "wrongAssetsDeleted": true,
+    "assetsReuploaded": true,
+    "verifiedBeforeRepublish": true,
+    "finalReleasePublished": true
+  },
+  "scope": {
+    "windowsX64": true,
+    "arm64": false,
+    "macOS": false,
+    "linux": false,
+    "unsignedAcceptedByUser": true
+  }
+}
