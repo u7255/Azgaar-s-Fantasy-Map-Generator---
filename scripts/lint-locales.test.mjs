@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
-import { lintCatalog, missingKeys } from "./lint-locales.mjs";
+import { lintCatalog, missingKeys, pruneStaleKeys } from "./lint-locales.mjs";
 
 const ENGLISH = {
   Rivers: "Rivers",
@@ -88,6 +92,10 @@ describe("lintCatalog", () => {
       '"Say "hi"": a raw double quote breaks attribute markup, use “ ”'
     ]);
   });
+
+  it("can leave stale translation keys to the separate catalog warning", () => {
+    assert.deepEqual(lintCatalog({ Rivers: "Реки", Lakes: "Озёра" }, ENGLISH, { allowUnknownKeys: true }), []);
+  });
 });
 
 describe("missingKeys", () => {
@@ -100,5 +108,49 @@ describe("missingKeys", () => {
       "{{count}} burgs_other"
     ]);
     assert.deepEqual(missingKeys({}, ENGLISH, "zh"), ["Rivers", "{{layer}}: click", "{{count}} burgs_other"]);
+  });
+});
+
+describe("pruneStaleKeys", () => {
+  it("removes keys whose English source is gone and keeps local plural forms", () => {
+    const russian = {
+      Lakes: "Озёра",
+      Rivers: "Реки",
+      "{{count}} burgs_few": "{{count}} города",
+      "{{count}} burgs_other": "{{count}} городов"
+    };
+    assert.deepEqual(pruneStaleKeys(russian, ENGLISH), {
+      Rivers: "Реки",
+      "{{count}} burgs_few": "{{count}} города",
+      "{{count}} burgs_other": "{{count}} городов"
+    });
+  });
+});
+
+describe("locale command", () => {
+  it("exits non-zero when a release-blocking catalog has a hard error", () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "fmg-locales-"));
+    try {
+      fs.writeFileSync(
+        path.join(directory, "en.json"),
+        JSON.stringify({ Rivers: "Rivers" }, null, 2)
+      );
+      fs.writeFileSync(
+        path.join(directory, "zh.json"),
+        JSON.stringify({ Rivers: " " }, null, 2)
+      );
+
+      assert.throws(
+        () =>
+          execFileSync(process.execPath, ["scripts/lint-locales.mjs"], {
+            env: { ...process.env, LINT_LOCALES_DIR: directory },
+            stdio: "pipe"
+          }),
+        error => error.status !== 0
+      );
+    } finally {
+      const resolved = path.resolve(directory);
+      if (resolved.startsWith(path.resolve(os.tmpdir()))) fs.rmSync(resolved, { recursive: true, force: true });
+    }
   });
 });

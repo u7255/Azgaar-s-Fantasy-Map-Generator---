@@ -303,6 +303,13 @@ function renderStats(stats: NameReviewStats): string {
     .join("");
 }
 
+function renderPreviewNote(stats: NameReviewStats): string {
+  if (!stats.preview) return "";
+  return `<div class="localization-preview-note" id="localizationPreviewNote" role="note">${t(
+    "Existing previews are kept. Switching style does not overwrite them; accept or regenerate explicitly."
+  )}</div>`;
+}
+
 function renderRow(row: NameReviewRow, selectedKey?: string): string {
   const suggestion = row.candidateText || "—";
   const status = statusLabel(row);
@@ -491,6 +498,7 @@ function renderPanel(
       </label>
     </div>
     <div id="${STATUS_ID}" role="status" aria-live="polite">${escapeHtml(message)}</div>
+    ${renderPreviewNote(stats)}
     <div class="localization-workspace">
       <aside class="localization-summary" aria-label="${t("Status")}">
         <div class="localization-summary-title">${t("Status")}</div>
@@ -673,6 +681,7 @@ function renderClassicPanel(
       </label>
     </div>
     <div id="${STATUS_ID}" role="status" aria-live="polite">${escapeHtml(message)}</div>
+    ${renderPreviewNote(stats)}
     ${renderClassicTable(pageRows)}
     <div class="localization-pagination">
       <button type="button" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>${t("Previous")}</button>
@@ -805,6 +814,14 @@ function bindStyle(): void {
       margin-bottom: 0.3em;
       color: #625d6d;
       font-size: 0.8em;
+    }
+    #localizationPanel .localization-preview-note {
+      padding: 0.45em 0.7em;
+      border-left: 3px solid #b88a45;
+      background: #fff8e8;
+      color: #5f4728;
+      font-size: 0.78em;
+      line-height: 1.4;
     }
     #localizationPanel .localization-workspace {
       display: grid;
@@ -1268,14 +1285,7 @@ class LocalizationPanelController {
           options.map.localization.nameStyle = target.value;
           this.nameStyleCategory = resolveChineseNameStyle(target.value).category;
           Options.save();
-          const previewCount = nameReview.rows().filter(row => row.candidate?.slot === "zhPreview").length;
-          if (previewCount) {
-            const result = nameReview.regenerateStylePreviews();
-            if (result.changed) refreshMap();
-            this.render(t("Generated {{count}} previews", { count: result.changed }));
-          } else {
-            this.render(t("Name style updated. Existing names were not changed."));
-          }
+          this.render(t("Name style updated. Existing previews and confirmed names were not changed."));
         } else if (target.id === "localizationFilter" && FILTERS.includes(target.value as ReviewFilter)) {
           this.filter = target.value as ReviewFilter;
           this.page = 1;

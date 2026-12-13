@@ -110,6 +110,27 @@ describe("deep localization panel", () => {
     expect(mocks.drawLabels).not.toHaveBeenCalled();
   });
 
+  it("keeps existing previews and explains that a style change does not overwrite them", () => {
+    pack.states[1].localizedNames = {
+      zhPreview: createLocalizedName({
+        text: "阿登尼亚",
+        sourceName: "Ardenia",
+        sourceFullName: "Kingdom of Ardenia",
+        source: "transliteration",
+        status: "preview"
+      })
+    };
+    LocalizationPanel.open();
+
+    expect(document.getElementById("localizationPreviewNote")?.textContent).toContain("Existing previews are kept");
+    const style = document.getElementById("localizationNameStyle") as HTMLSelectElement;
+    style.value = "western-industrial";
+    style.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(pack.states[1].localizedNames?.zhPreview?.text).toBe("阿登尼亚");
+    expect(document.getElementById("localizationPreviewNote")?.textContent).toContain("Existing previews are kept");
+  });
+
   it("groups current styles under classic and keeps other naming styles empty", () => {
     LocalizationPanel.open();
     const category = document.getElementById("localizationNameStyleCategory") as HTMLSelectElement;
