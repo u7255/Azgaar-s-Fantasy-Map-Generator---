@@ -1,55 +1,114 @@
-# Fantasy Map Generator
+# Fantasy Map Generator 深度汉化版
 
-Azgaar's _Fantasy Map Generator_ is a free web application that helps fantasy writers, game masters, and cartographers create and edit fantasy maps.
+基于 [Azgaar's Fantasy Map Generator](https://github.com/Azgaar/Fantasy-Map-Generator) 官方
+`1.160.0` 的社区简体中文版本。
 
-Link: [azgaar.github.io/Fantasy-Map-Generator](https://azgaar.github.io/Fantasy-Map-Generator).
+当前品牌发布版本为 **2.0.0**，对应官方 `1.160.0`。应用内版本和安装包文件名仍为
+`1.160.0`，便于与上游版本对应。
 
-Refer to the [project wiki](https://github.com/Azgaar/Fantasy-Map-Generator/wiki) for guidance. Development is tracked on the [FMG dev board](https://github.com/users/Azgaar/projects/3). Some details are covered in my old blog [_Fantasy Maps for fun and glory_](https://azgaar.wordpress.com).
+本项目完全免费、开源，无收费或 VIP 限制。
 
-[![preview](https://github.com/Azgaar/Fantasy-Map-Generator/assets/26469650/9502eae9-92e0-4d0d-9f17-a2ba4a565c01)](https://github.com/Azgaar/Fantasy-Map-Generator/assets/26469650/11a42446-4bd5-4526-9cb1-3ef97c868992)
+## 下载
 
-[![preview](https://github.com/Azgaar/Fantasy-Map-Generator/assets/26469650/e751a9e5-7986-4638-b8a9-362395ef7583)](https://github.com/Azgaar/Fantasy-Map-Generator/assets/26469650/e751a9e5-7986-4638-b8a9-362395ef7583)
+前往 [最新 Release](https://github.com/u7255/Azgaar-s-Fantasy-Map-Generator---/releases/latest) 下载：
 
-[![preview](https://github.com/Azgaar/Fantasy-Map-Generator/assets/26469650/b0d0efde-a0d1-4e80-8818-ea3dd83c2323)](https://github.com/Azgaar/Fantasy-Map-Generator/assets/26469650/b0d0efde-a0d1-4e80-8818-ea3dd83c2323)
+- Windows x64：`fmg-zh-CN-1.160.0-win-x64.exe`
+- 校验文件：`SHA256SUMS.txt`
 
-Join our [Discord server](https://discordapp.com/invite/X7E84HU) and [Reddit community](https://www.reddit.com/r/FantasyMapGenerator) to share your creations, discuss the Generator, suggest ideas and get the most recent updates.
+安装器 SHA-256：
 
-Report bugs with the [bug report form](https://github.com/Azgaar/Fantasy-Map-Generator/issues/new?template=bug_report.yml), suggest features in [Ideas discussions](https://github.com/Azgaar/Fantasy-Map-Generator/discussions/categories/ideas), and ask usage questions in [Q&A](https://github.com/Azgaar/Fantasy-Map-Generator/discussions/categories/q-a). Search existing reports first. For bugs, include your FMG version, browser/OS, reproduction steps and an affected `.map` file in a ZIP archive when relevant. For ideas, explain the problem and your use case.
-
-In Discord, use `#fmg-bugs` or `#fmg-suggestions`; the assistant's `/bug` and `/idea` commands, when available, open forms for moderator review before GitHub submission. Asking the assistant a question does not file a report. See [reporting instructions and examples](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Reporting-bugs-and-ideas).
-
-Contact me via [email](mailto:azgaar.fmg@yandex.com) for non-public suggestions. For performance problems, first check the [performance tips](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Q&A#the-map-performance-is-poor-how-can-i-improve-it).
-
-You can support the project on [Patreon](https://www.patreon.com/azgaar).
-
-_Inspiration:_
-
-- Martin O'Leary's [_Generating fantasy maps_](https://mewo2.com/notes/terrain)
-
-- Amit Patel's [_Polygonal Map Generation for Games_](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation)
-
-- Scott Turner's [_Here Dragons Abound_](https://heredragonsabound.blogspot.com)
-
-## Desktop app
-
-Installers for Linux, Windows and macOS are attached to each
-[release](https://github.com/Azgaar/Fantasy-Map-Generator/releases). Nix users can build
-the same app from the flake instead — see [Install with Nix](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Install-with-Nix):
-
-```sh
-nix run github:Azgaar/Fantasy-Map-Generator
+```text
+AAF43D077648DC4577BABEED6DDA0BFDCBAEFE62965EFE7CB78B80735B60D085
 ```
 
-## Contribution
+`latest.yml` 和 `*.blockmap` 供应用内更新使用，通常不需要手动下载。
 
-Pull requests are highly welcomed. The codebase is messy and I will appreciate if you start with minor changes. Check out the [data model](https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Data-model) before contributing.
+安装包当前没有 Authenticode 代码签名。Windows SmartScreen 可能提示“未知发布者”，请在运行前核对
+`SHA256SUMS.txt`。
 
-The codebase is gradually transitioning from **vanilla JavaScript to TypeScript** while maintaining compatibility with the existing generation pipeline and old `.map` user files.
+## 2.0.0 更新
 
-The expected **future** architecture is based on a separation between **world data**, **procedural generation**, **interactive editing**, and **rendering**. The application is conceptually divided into four main layers: world data and styles (state), generators (model), editors (controllers), renderers (view).
+- 同步基于 Azgaar Fantasy Map Generator 官方 `1.160.0`。
+- 完成西幻中世纪、西幻近代、西幻工业、西幻现代、中式古典、中式近代、中式现代和中西混合八套中文命名风格。
+- 累计覆盖 306 条语言质量样本（240 条历史样本、66 条新增样本），并对重点问题样本完成定向复核。
+- 完成 28760 条全图名称质量校验，异源软失败从 2499 条降至 0，硬失败和 true collision 均为 0。
+- 官方 `1.160.0` 地图保存、关闭和重载后，源名称、设置、标题、seed 和生成数据保持不变。
+- 修复地图重载后中文标签未使用所选宋刻字体的问题。
+- 切换命名风格不再自动覆盖已有预览；只有明确操作才会生成或应用预览。
+- 清理简体中文陈旧 locale 键，中文目录缺失和硬错误均为 0。
+- 补充部分生物群系的简体中文文案，并改善界面排版和长时间阅读时的可读性。
 
-Flow:
-settings → generators → world data → renderer
-UI → editors → world data → renderer.
+## 中文版内容
 
-The data layer must contain no logic and no rendering code. Generators implement the procedural world simulation. Editors implement interactive editing tools used by the user. They perform controlled mutations of the world state. Editors can be viewed as interactive generators. The renderer converts the world state into SVG or WebGl graphics. Renderer must be pure visualization step and not modify world data.
+- 简体中文界面、菜单、提示和退出确认。
+- 中文名称持久化，支持与官方 `1.160.0` 地图互相打开。
+- 国家、省份、城镇、河流、道路、地物、标记、区域、旅程、市场、文化、宗教、商品和军团等实体的中文名称。
+- 中文、全拼、首字母和别名搜索。
+- 深度本地化面板、名称审核、旧预览保留和用户覆盖。
+- 小说地名志导出，支持 Markdown、CSV 和 JSON。
+- 四套本地中文字体，不依赖在线字体。
+- 长中文标签自动适配，减少截断和重叠。
+- 桌面窗口大小、最大化和全屏状态记忆。
+
+地图中的原始名称、ID、seed 和生成数据保持不变。中文名称作为扩展字段保存，不破坏官方格式。
+
+## 发布平台
+
+当前正式发布资产只提供 Windows x64。
+
+Windows arm64、macOS 和 Linux 尚未在对应目标硬件完成安装和启动验收，因此不进入本版本稳定发布资产。
+
+## 从源码运行
+
+要求 Node.js 24 或更高版本。
+
+```powershell
+git clone https://github.com/u7255/Azgaar-s-Fantasy-Map-Generator---.git
+cd Azgaar-s-Fantasy-Map-Generator---
+npm ci
+npm run build
+npm run electron -- build
+```
+
+开发模式：
+
+```powershell
+npm run electron
+```
+
+## 构建 Windows 安装包
+
+```powershell
+npm run electron -- dist --win --publish never
+```
+
+产物输出到 `release/`。
+
+## 验证
+
+发布候选完成了 TypeScript、全量 Vitest、脚本测试、场景测试、Electron 单元测试、Web E2E、
+Electron 窗口测试、本地化质量审计、Web 与 Electron 构建，以及 Windows x64 安装、启动、
+官方地图保存重载和卸载验证。
+
+详细记录位于 `docs/evidence/`。
+
+## 已知限制
+
+- 安装包未签名，Windows SmartScreen 可能提示未知发布者。
+- 旧的官方地图再次保存时，地图级 `options.map.localization` 仍可能被上游程序丢弃；实体级中文名称不受影响。
+- 其他语言的 locale 目录仍有既有缺失翻译警告，但不影响简体中文硬门禁。
+
+## 交流
+
+- QQ 群：`1128535442`
+- Bilibili：`肆点叁拾`
+- 问题与建议：[Issues](https://github.com/u7255/Azgaar-s-Fantasy-Map-Generator---/issues)
+
+## 上游与许可证
+
+- 上游项目：<https://github.com/Azgaar/Fantasy-Map-Generator>
+- 上游版本：`1.160.0`
+- 许可证：MIT
+
+本仓库保留上游版权声明和许可证。提交问题时请注明品牌发布版本、应用内版本、操作系统、
+复现步骤和相关地图文件。
