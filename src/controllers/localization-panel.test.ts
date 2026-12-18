@@ -108,6 +108,7 @@ describe("deep localization panel", () => {
     expect(pack.states[1].localizedNames?.zh?.text).toBe("阿登尼亚");
     expect(mocks.save).toHaveBeenCalled();
     expect(mocks.drawLabels).not.toHaveBeenCalled();
+    expect((document.getElementById("localizationReplacePreviews") as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("keeps existing previews and explains that a style change does not overwrite them", () => {
@@ -123,12 +124,82 @@ describe("deep localization panel", () => {
     LocalizationPanel.open();
 
     expect(document.getElementById("localizationPreviewNote")?.textContent).toContain("Existing previews are kept");
+    expect((document.getElementById("localizationReplacePreviews") as HTMLButtonElement).disabled).toBe(false);
     const style = document.getElementById("localizationNameStyle") as HTMLSelectElement;
     style.value = "western-industrial";
     style.dispatchEvent(new Event("change", { bubbles: true }));
 
     expect(pack.states[1].localizedNames?.zhPreview?.text).toBe("阿登尼亚");
     expect(document.getElementById("localizationPreviewNote")?.textContent).toContain("Existing previews are kept");
+    expect((document.getElementById("localizationReplacePreviews") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it.each(["refined", "classic"] as const)(
+    "replaces all previews explicitly in the %s layout and can undo",
+    variant => {
+      document.documentElement.dataset.uiVariant = variant;
+      const confirmed = createLocalizedName({
+        text: "阿登尼亚",
+        sourceName: "Ardenia",
+        sourceFullName: "Kingdom of Ardenia",
+        source: "manual",
+        status: "confirmed"
+      });
+      const oldPreview = createLocalizedName({
+        text: "旧异乡国",
+        sourceName: "Otherland",
+        source: "transliteration",
+        status: "preview",
+        styleId: "western-medieval"
+      });
+      pack.states[1].localizedNames = { zh: confirmed };
+      pack.states.push({
+        i: 2,
+        name: "Otherland",
+        fullName: "Kingdom of Otherland",
+        localizedNames: { zhPreview: oldPreview }
+      } as never);
+      LocalizationPanel.open();
+
+      const style = document.getElementById("localizationNameStyle") as HTMLSelectElement;
+      style.value = "western-modern";
+      style.dispatchEvent(new Event("change", { bubbles: true }));
+      expect(pack.states[2].localizedNames?.zhPreview).toEqual(oldPreview);
+
+      (document.getElementById("localizationReplacePreviews") as HTMLButtonElement).click();
+      expect(pack.states[1].localizedNames?.zh).toEqual(confirmed);
+      expect(pack.states[2].localizedNames?.zhPreview).toMatchObject({
+        status: "preview",
+        source: "transliteration",
+        styleId: "western-modern"
+      });
+      expect(pack.states[2].localizedNames?.zhPreview?.text).not.toBe(oldPreview.text);
+      expect(document.getElementById("localizationPanelStatus")?.textContent).toContain("Replaced 1 preview");
+      expect(mocks.drawLabels).toHaveBeenCalledOnce();
+      expect((document.getElementById("localizationUndo") as HTMLButtonElement).disabled).toBe(false);
+
+      (document.getElementById("localizationUndo") as HTMLButtonElement).click();
+      expect(pack.states[2].localizedNames?.zhPreview).toEqual(oldPreview);
+      expect(mocks.drawLabels).toHaveBeenCalledTimes(2);
+    }
+  );
+
+  it("reports when there are no current previews to replace", () => {
+    pack.states[1].localizedNames = {
+      zhPreview: createLocalizedName({
+        text: "旧阿登国",
+        sourceName: "Ardenia",
+        source: "transliteration",
+        status: "preview"
+      })
+    };
+    LocalizationPanel.open();
+    delete pack.states[1].localizedNames;
+
+    (document.getElementById("localizationReplacePreviews") as HTMLButtonElement).click();
+    expect(document.getElementById("localizationPanelStatus")?.textContent).toBe("No previews to replace");
+    expect(mocks.drawLabels).not.toHaveBeenCalled();
+    expect((document.getElementById("localizationReplacePreviews") as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("groups current styles under classic and keeps other naming styles empty", () => {
@@ -199,6 +270,8 @@ describe("deep localization panel", () => {
     expect(panel.querySelector(".localization-actions")).not.toBeNull();
     expect(panel.querySelectorAll(".localization-row .localization-actions button")).toHaveLength(4);
     expect(document.getElementById("localizationNameStyleCategory")).not.toBeNull();
+    expect(document.getElementById("localizationReplacePreviews")).not.toBeNull();
+    expect((document.getElementById("localizationReplacePreviews") as HTMLButtonElement).disabled).toBe(true);
     expect(row).not.toBeNull();
   });
 

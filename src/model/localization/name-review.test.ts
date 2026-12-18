@@ -255,6 +255,106 @@ describe("T06 review model", () => {
     });
   });
 
+  it("replaces active regeneratable previews, preserves protected and ineligible rows, and can undo", () => {
+    const confirmedZh = localized("阿登尼亚", "Ardenia");
+    const confirmedOverride = localized("异乡国", "Otherland");
+    const hiddenPreview = { ...localized("隐藏旧预览", "Ardenia", "preview"), styleId: "western-medieval" };
+    pack.states[1].localizedNames = { zh: confirmedZh, zhPreview: hiddenPreview };
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      fullName: "Kingdom of Otherland",
+      localizedNames: { zhOverride: confirmedOverride }
+    } as never);
+    pack.provinces[1].localizedNames = {
+      zhPreview: { ...localized("旧渡鸦郡", "Ravenshire", "preview"), styleId: "western-medieval" }
+    };
+    pack.burgs[1].localizedNames = {
+      zhPreview: { ...localized("旧鸦堡", "Ravenhold", "preview"), styleId: "western-medieval" }
+    };
+    pack.rivers[1].localizedNames = {
+      zhPreview: { ...localized("旧河", "Alder", "preview"), styleId: "western-medieval" }
+    };
+    pack.markers[0].name = "";
+    const ineligiblePreview = {
+      ...createLocalizedName({ text: "无名标记", source: "transliteration", status: "preview" }),
+      styleId: "western-medieval"
+    };
+    pack.markers[0].localizedNames = { zhPreview: ineligiblePreview };
+    const stalePreview = { ...localized("旧湖", "Wrong Lake", "preview"), styleId: "western-medieval" };
+    pack.features[1].localizedNames = { zhPreview: stalePreview };
+
+    const before = JSON.stringify(pack, (key, value) => (key === "localizedNames" ? undefined : value));
+    const beforeLocalized = structuredClone({
+      state: pack.states[1].localizedNames,
+      otherState: pack.states[2].localizedNames,
+      province: pack.provinces[1].localizedNames,
+      burg: pack.burgs[1].localizedNames,
+      river: pack.rivers[1].localizedNames,
+      marker: pack.markers[0].localizedNames,
+      feature: pack.features[1].localizedNames
+    });
+    options.map.localization.nameStyle = "western-modern";
+
+    const store = new NameReviewStore();
+    const result = store.regenerateStylePreviews();
+
+    expect(result.changed).toBe(3);
+    expect(pack.provinces[1].localizedNames?.zhPreview?.styleId).toBe("western-modern");
+    expect(pack.burgs[1].localizedNames?.zhPreview?.styleId).toBe("western-modern");
+    expect(pack.rivers[1].localizedNames?.zhPreview?.styleId).toBe("western-modern");
+    expect(pack.states[1].localizedNames).toEqual({ zh: confirmedZh, zhPreview: hiddenPreview });
+    expect(pack.states[2].localizedNames).toEqual({ zhOverride: confirmedOverride });
+    expect(pack.markers[0].localizedNames?.zhPreview).toEqual(ineligiblePreview);
+    expect(pack.features[1].localizedNames?.zhPreview).toEqual(stalePreview);
+    expect(JSON.stringify(pack, (key, value) => (key === "localizedNames" ? undefined : value))).toBe(before);
+    expect(options.map.seed).toBe("633769215");
+
+    expect(store.undo()).toBe(3);
+    expect(
+      structuredClone({
+        state: pack.states[1].localizedNames,
+        otherState: pack.states[2].localizedNames,
+        province: pack.provinces[1].localizedNames,
+        burg: pack.burgs[1].localizedNames,
+        river: pack.rivers[1].localizedNames,
+        marker: pack.markers[0].localizedNames,
+        feature: pack.features[1].localizedNames
+      })
+    ).toEqual(beforeLocalized);
+  });
+
+  it("replaces conflicted previews and stays deterministic when run again", () => {
+    pack.states[1].localizedNames = {
+      zhPreview: { ...localized("共同国名", "Ardenia", "preview"), styleId: "chinese-classical" }
+    };
+    pack.states.push({
+      i: 2,
+      name: "Otherland",
+      localizedNames: {
+        zhPreview: { ...localized("共同国名", "Otherland", "preview"), styleId: "chinese-classical" }
+      }
+    } as never);
+    options.map.localization.nameStyle = "western-modern";
+
+    const store = new NameReviewStore();
+    expect(
+      store
+        .rows()
+        .filter(row => row.isConflict)
+        .map(row => row.key)
+    ).toEqual(["state:1", "state:2"]);
+
+    expect(store.regenerateStylePreviews()).toMatchObject({ changed: 2 });
+    expect(pack.states.slice(1).every(state => state.localizedNames?.zhPreview?.styleId === "western-modern")).toBe(
+      true
+    );
+    const afterFirstRun = JSON.stringify(pack.states.slice(1).map(state => state.localizedNames));
+
+    expect(store.regenerateStylePreviews(store.rows())).toMatchObject({ changed: 2 });
+    expect(JSON.stringify(pack.states.slice(1).map(state => state.localizedNames))).toBe(afterFirstRun);
+  });
+
   it("uses native Chinese ethnonyms for culture previews", () => {
     options.map.localization.nameStyle = "chinese-classical";
     const store = new NameReviewStore();

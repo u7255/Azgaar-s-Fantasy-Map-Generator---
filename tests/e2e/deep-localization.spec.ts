@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import { waitForMap } from "./wait-for-map";
 
+declare const FMG: any;
+
 test.describe("deep localization", () => {
   test("opens from the shell tab and keeps the three display modes available", async ({ page }) => {
     await page.goto("/?seed=deep-localization-entry&width=1280&height=720");
@@ -144,5 +146,46 @@ test.describe("deep localization", () => {
     await entry.click();
     await expect(page.locator("#novelGazetteerDialog")).toBeVisible();
     await expect(page.locator("#novelGazetteerIncludePreview")).not.toBeChecked();
+  });
+
+  test("keeps previews on style change and replaces them only through the explicit action", async ({ page }) => {
+    await page.goto("/?seed=deep-localization-replace-all&width=1280&height=720");
+    await waitForMap(page);
+    await page.click("#optionsTrigger");
+    await page.click("#localizationTab");
+
+    const replace = page.locator("#localizationReplacePreviews");
+    const previewStyles = () =>
+      page.evaluate(() => {
+        const collections = [
+          FMG.pack.states,
+          FMG.pack.provinces,
+          FMG.pack.burgs,
+          FMG.pack.rivers,
+          FMG.pack.cultures,
+          FMG.pack.religions
+        ];
+        return collections
+          .flatMap((entities: any[]) => entities)
+          .filter((entity: any) => entity?.i > 0 && entity.localizedNames?.zhPreview?.status === "preview")
+          .map((entity: any) => entity.localizedNames.zhPreview.styleId);
+      });
+
+    await expect(replace).toBeDisabled();
+    await page.locator("#localizationGenerateMissing").click();
+    await expect(replace).toBeEnabled();
+    const originalStyles = await previewStyles();
+    expect(originalStyles.length).toBeGreaterThan(0);
+    expect(originalStyles.every(style => style === "western-medieval")).toBe(true);
+
+    await page.locator("#localizationNameStyle").selectOption("western-modern");
+    expect(await previewStyles()).toEqual(originalStyles);
+
+    await replace.click();
+    await expect(page.locator("#localizationPanelStatus")).toContainText("Replaced");
+    expect(await previewStyles()).toEqual(originalStyles.map(() => "western-modern"));
+
+    await page.locator("#localizationUndo").click();
+    expect(await previewStyles()).toEqual(originalStyles);
   });
 });

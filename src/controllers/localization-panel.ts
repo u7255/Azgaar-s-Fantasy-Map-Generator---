@@ -111,7 +111,7 @@ const CLASSIC_LOCALIZATION_STYLE = /* css */ `
     line-height: normal;
     text-align: center;
   }
-  #localizationPanel.layout-classic .localization-actions button:nth-of-type(-n + 3) {
+  #localizationPanel.layout-classic .localization-actions button:nth-of-type(-n + 4) {
     background: #f7f6f9;
     box-shadow: none;
     color: #3e3948;
@@ -310,6 +310,10 @@ function renderPreviewNote(stats: NameReviewStats): string {
   )}</div>`;
 }
 
+function hasReplaceablePreviews(rows: readonly NameReviewRow[]): boolean {
+  return rows.some(row => row.candidate?.slot === "zhPreview" && row.canRegenerate);
+}
+
 function renderRow(row: NameReviewRow, selectedKey?: string): string {
   const suggestion = row.candidateText || "—";
   const status = statusLabel(row);
@@ -444,6 +448,7 @@ function renderPanel(
   const activeStyleInCategory = categoryStyles.some(style => style.id === nameStyle);
   const emptyCategory = categoryStyles.length === 0;
   const categoryPlaceholder = emptyCategory ? t("No other naming styles yet") : t("Select a naming style");
+  const replacePreviewsDisabled = hasReplaceablePreviews(rows) ? "" : "disabled";
 
   root.innerHTML = /* html */ `
     <div class="localization-toolbar">
@@ -506,6 +511,7 @@ function renderPanel(
         <div class="localization-actions">
           <button type="button" id="localizationGenerateMissing">${t("Generate missing")}</button>
           <button type="button" id="localizationRegenerateLong">${t("Regenerate long names")}</button>
+          <button type="button" id="localizationReplacePreviews" ${replacePreviewsDisabled}>${t("Replace all previews")}</button>
           <button type="button" id="localizationApplyPreviews">${t("Apply previews")}</button>
           <button type="button" id="localizationUndo" ${nameReview.canUndo() ? "" : "disabled"}>${t("Undo last batch")}</button>
           <button type="button" id="localizationGazetteer" data-tip="${t("Export a gazetteer for a novel, game or world bible")}">${t("Novel Gazetteer")}</button>
@@ -613,6 +619,7 @@ function renderClassicPanel(
   const activeStyleInCategory = categoryStyles.some(style => style.id === nameStyle);
   const emptyCategory = categoryStyles.length === 0;
   const categoryPlaceholder = emptyCategory ? t("No other naming styles yet") : t("Select a naming style");
+  const replacePreviewsDisabled = hasReplaceablePreviews(rows) ? "" : "disabled";
 
   root.classList.remove("layout-refined");
   root.classList.add("layout-classic");
@@ -672,6 +679,7 @@ function renderClassicPanel(
     <div class="localization-actions">
       <button type="button" id="localizationGenerateMissing">${t("Generate missing")}</button>
       <button type="button" id="localizationRegenerateLong">${t("Regenerate long names")}</button>
+      <button type="button" id="localizationReplacePreviews" ${replacePreviewsDisabled}>${t("Replace all previews")}</button>
       <button type="button" id="localizationApplyPreviews">${t("Apply previews")}</button>
       <button type="button" id="localizationUndo" ${nameReview.canUndo() ? "" : "disabled"}>${t("Undo last batch")}</button>
       <button type="button" id="localizationGazetteer" data-tip="${t("Export a gazetteer for a novel, game or world bible")}">${t("Novel Gazetteer")}</button>
@@ -780,7 +788,7 @@ function bindStyle(): void {
       line-height: 1.25;
       text-align: left;
     }
-    #localizationPanel .localization-actions button:nth-of-type(-n + 3) {
+    #localizationPanel .localization-actions button:nth-of-type(-n + 4) {
       box-shadow: inset 0.24em 0 0 var(--header);
       background: color-mix(in srgb, var(--header) 18%, white);
       color: #332c3f;
@@ -1321,6 +1329,7 @@ class LocalizationPanelController {
         const id = (event.target as HTMLElement).id;
         if (id === "localizationGenerateMissing") this.generateMissing();
         else if (id === "localizationRegenerateLong") this.regenerateLong();
+        else if (id === "localizationReplacePreviews") this.replacePreviews();
         else if (id === "localizationApplyPreviews") this.applyPreviews();
         else if (id === "localizationUndo") this.undoLastBatch();
         else if (id === "localizationGazetteer") NovelGazetteer.open();
@@ -1424,6 +1433,14 @@ class LocalizationPanelController {
       result.changed
         ? t("Regenerated {{count}} long-name previews", { count: result.changed })
         : t("No long names need regeneration")
+    );
+  }
+
+  private replacePreviews(): void {
+    const result = nameReview.regenerateStylePreviews();
+    if (result.changed) refreshMap();
+    this.render(
+      result.changed ? t("Replaced {{count}} previews", { count: result.changed }) : t("No previews to replace")
     );
   }
 
