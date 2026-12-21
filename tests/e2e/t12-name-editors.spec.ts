@@ -48,7 +48,9 @@ test.describe("T12-B localized entity editors", () => {
       const province = burg ? pack.provinces[pack.cells.province[burg.cell]] : undefined;
       const state = burg ? pack.states[burg.state] : undefined;
       const river = pack.rivers.find((item: any) => item.i && !item.removed);
-      const route = pack.routes.find((item: any) => item.i !== undefined && item.points?.length >= 2);
+      const route = pack.routes.find(
+        (item: any) => item.name && item.i !== undefined && item.points?.length >= 2
+      );
 
       if (!state || !province || !burg || !river || !route) throw new Error("The seed map lacks a T12-B entity");
 
@@ -71,7 +73,7 @@ test.describe("T12-B localized entity editors", () => {
     const stateForm = COMMON_FORM_LABELS[ids.state.formName] ?? ids.state.formName;
     const provinceForm = COMMON_FORM_LABELS[ids.province.formName] ?? ids.province.formName;
 
-    await page.evaluate(() => FMG.Controllers.StatesEditor.open());
+    await page.evaluate(() => FMG.Controllers.StatesOverview.open());
     let row = page.locator(`#statesBodySection .states[data-id="${ids.state.id}"]`);
     await expect(row.locator('[data-col="name"]')).toHaveValue("奥文");
     await expect(row.locator('[data-col="form"]')).toHaveValue(stateForm);
@@ -116,11 +118,12 @@ test.describe("T12-B localized entity editors", () => {
     await expect(row.locator('[data-col="basin"]')).toHaveValue("赤杨河");
 
     await page.evaluate(() => FMG.Controllers.RoutesOverview.open());
+    await page.locator("#routesSearch").fill("国王大道");
     row = page.locator(`#routesBody .states[data-id="${ids.route.id}"]`);
     await expect(row.locator('[data-col="name"]')).toHaveValue("国王大道");
 
     await page.evaluate(() => FMG.Dialog.closeAll());
-    await page.evaluate(() => FMG.Controllers.StatesEditor.open());
+    await page.evaluate(() => FMG.Controllers.StatesOverview.open());
     await page.evaluate(() => FMG.Controllers.LocalizationPanel.open());
     await page.locator("#localizationDisplayMode").selectOption("source");
     row = page.locator(`#statesBodySection .states[data-id="${ids.state.id}"]`);
@@ -159,7 +162,9 @@ test.describe("T12-B localized entity editors", () => {
       const province = burg ? pack.provinces[pack.cells.province[burg.cell]] : undefined;
       const state = burg ? pack.states[burg.state] : undefined;
       const river = pack.rivers.find((item: any) => item.i && !item.removed);
-      const route = pack.routes.find((item: any) => item.i !== undefined && item.points?.length >= 2);
+      const route = pack.routes.find(
+        (item: any) => item.name && item.i !== undefined && item.points?.length >= 2
+      );
       if (!state || !province || !burg || !river || !route) throw new Error("The seed map lacks a T12-B entity");
 
       const refs = {

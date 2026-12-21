@@ -222,4 +222,6 @@ class BiomeRulesController {
 
 export const BiomeRules = new BiomeRulesController();
 
-window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => BiomeRules.refresh());
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => BiomeRules.refresh());
+}

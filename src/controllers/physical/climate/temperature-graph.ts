@@ -200,6 +200,8 @@ function open(burgId: number): void {
 
 export const TemperatureGraph = { open };
 
-window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
-  if (Dialog.isOpen(DIALOG_ID)) Dialog.refresh(DIALOG_ID);
-});
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+    if (Dialog.isOpen(DIALOG_ID)) Dialog.refresh(DIALOG_ID);
+  });
+}

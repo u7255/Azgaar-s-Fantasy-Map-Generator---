@@ -16,7 +16,7 @@ async function attachLocalizedNames(page: import("@playwright/test").Page) {
 
     const culture = pack.cultures.find((item: any) => item.i && !item.removed);
     const religion = pack.religions.find((item: any) => item.i && !item.removed);
-    const biome = pack.biomes.find((item: any) => item.i && !item.removed);
+    const biome = options.map.biomes.find((item: any) => item.i && !item.removed);
     const good = options.map.goods.find((item: any) => item.name);
     const market = pack.markets.find((item: any) => item.i);
     const state = pack.states.find((item: any) => item.i && !item.removed);
