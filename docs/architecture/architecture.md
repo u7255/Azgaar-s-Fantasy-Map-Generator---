@@ -44,6 +44,35 @@ All the map-related state should be represented by a single gigantic `map` objec
 
 ---
 
+# The Edit Model
+
+Users should control generation freely, the map data should stay minimal, and an edit should be
+clean and never break what depends on it. One idea serves all three: **generation is a pure
+function of editable inputs.** The inputs are settings and local overrides, and the same inputs
+always produce the same result. To change a result, the user changes an input.
+
+This is a guiding concept, applied per kind of data, not a recipe for every change.
+
+- **The file stores what the map is.** Whatever the user would notice changing is data and is
+  saved. Loading never reruns a generator over saved data.
+- **What follows from stored data may be derived at runtime** when it is cheap and never edited
+  directly: the Voronoi geometry from its points, a coastline's detail from the coastline settings,
+  the winds of a date from the climate inputs.
+- **Each aspect picks its side.** Where the user cares about the character of a result (the
+  climate), they edit its inputs and nothing is painted over the output. Where they care about the
+  exact result (a border, a burg, a name), the result is the data and is edited directly.
+
+What an aspect on the inputs side needs:
+
+- **All its inputs are map config.** Recalculation reads them long after generation, so by
+  [the test](./configuration.md#the-test) they live in `options.map`, overrides included.
+- **Overrides are addressed by position, not by id.** A wind or an anomaly placed at coordinates
+  with a reach survives a new graph; one keyed to a cell or an entity does not.
+- **A random stream of its own**, seeded from the map seed and the aspect's name, so nothing rolled
+  elsewhere shifts its rolls and a small change of input stays a small change of result.
+
+---
+
 # Layer Responsibilities
 
 ## 1. World Data Layer (State)
@@ -104,7 +133,7 @@ Responsibilities:
 Key design ideas:
 
 - Generators operate on pure world data
-- Inputs and outputs should be deterministic (seeded)
+- Inputs and outputs should be deterministic (seeded): see [The Edit Model](#the-edit-model)
 - Generators must not directly manipulate SVG or UI
 - Systems should be independently runnable (ideally)
 - Pipeline stages should be a composable as possible
@@ -135,7 +164,7 @@ Responsibilities:
 Examples:
 
 - River editor
-- States editor
+- States Overview
 - Burg editor
 - Religion editor
 - Province editor
@@ -205,7 +234,7 @@ Roles, by layer:
 
 - **State** — the `styles` global, complete by construction: `Styles.parse` repairs an invalid or
   missing section from the defaults, so no read site carries a fallback. Serialized whole into the `.map`.
-- **Renderers** — read `styles.<element>.options` when drawing; `Styles.write` puts `attrs` onto the
+- **Renderers** — read `styles.<element>.options` when drawing; `StyleWriter.write` puts `attrs` onto the
   elements they drew, addressed by `data-layer` / `data-group`, never by element id.
 - **Controllers** — `Controllers.StyleEditor` is a form built from the schema at open time: it
   mutates the store and runs the change's effect (write the one attr, or redraw the layer).
@@ -282,7 +311,7 @@ schema (`model/options/`), icon references (`icons`, `icon-sets`) and the entity
 textbook MVC "controller." It holds three kinds of UI:
 
 - **Editors** — user-driven mutations of world data (`coastline-editor`,
-  `cultures-editor`, `states-editor`). These are the "C" of the conceptual model.
+  `cultures-editor`, `states-overview`). These are the "C" of the conceptual model.
 - **Tools** — interactive map tools and workflows.
 - **Overviews / visualizations** — read-only views that _present_ map state without
   mutating it (`market-overview`, `charts-overview`, `production-chains`,
@@ -297,10 +326,14 @@ state**._ A controller does **not** hold pure static data, services, or serializ
 `src/ui/` holds UI that is **not owned by one editor** and that several callers share rather than copy:
 
 - `ui/dialog/` — the `Dialog` window, dialog helpers, editor tables, sorting, line highlighting, the per-browser dialog state
-- `ui/elements/` — reusable custom elements with no map knowledge (`fill-box`, `slider-input`)
-- `ui/tooltips.ts` — the tip line
+- `ui/elements/` — reusable elements with no map knowledge (`fill-box`, `slider-input`, `checkbox`); how
+  components carry their styles is in the [UI style guide](./ui-style-guide.md)
+- `ui/hover-tooltip.ts` — the floating tooltip by the pointer for every `data-tip` outside the map
+- `ui/status-line.ts` — the line at the bottom: what the pointer is over on the map (`StatusLine.readout`), else the hint of the mode on (`StatusLine.pin(key, …)` / `unpin(key)`)
+- `ui/toasts.ts` — `toast(message, type?)`: action results, warnings and input mistakes; errors stay until clicked
+- `ui/error-dialog.ts` — `showError(error, context?)` for a failed operation, and the uncaught-error report installed at boot
 - `ui/map/` — interaction with the map canvas: pan and zoom, the default map events (`viewbox-events`),
-  the hover tooltip, the brush (`map-brush`, which owns the size control, radius circle and gestures
+  the map hover, the brush (`map-brush`, which owns the size control, radius circle and gestures
   while each tool supplies what a stroke does), placement, `reveal`, and map modes such as `annex-mode`,
   which the States and Provinces editors both drive with their own merge logic
 
@@ -392,23 +425,26 @@ The `Controllers` and `Services` registries are lazy handles, not eager dependen
 dispatch through them (`viewbox-events` opens an editor on click), the model and renderers may not.
 Type-only imports (`import type { LayerId }`) carry no runtime dependency and may cross.
 
-So `states-editor` imports `tip` from `ui/tooltips`, but a **model or a renderer module that wants
-to show a tooltip may not** — that import would point up the stack. Move the message to the
+So `states-overview` imports `toast` from `ui/toasts`, but a **model or a renderer module that wants
+to show a message may not** — that import would point up the stack. Move the message to the
 controller that owns the interaction, or let the caller pass the behavior down: `createRegistry` in
 `utils/registry.ts` takes its loading feedback from the registry that builds it, and the minimap
 follows the camera through `onViewportChange` in `ui/map/zoom.ts` rather than being called by it.
 
-Two seams carry what still has to travel up:
+Three seams carry what still has to travel up:
 
-- **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/tooltips` shows it.
+- **`notify`** (`utils/notices.ts`): a model or renderer message for the user; `ui/toasts` shows it.
+- **`report`** (`utils/notices.ts`): a generator's message for the end of a pipeline run, such as an
+  extreme-climate warning. A run starts with an empty list; once the map is drawn, `showReports`
+  (`ui/dialog/dialog-helpers.ts`) shows every report of the run in one window. A tooltip notice would
+  be overwritten before the map appears.
 - **`App`** (`ui/app-commands.ts`): the composition root's commands — generate or regenerate the map,
   sync the options panel, open a tab, the command catalog — bound by `app/index.ts` at start-up, so a
   controller or a service calls `App.regeneratePrompt()` without importing `app/`.
 
-A few direct upward imports are accepted where a seam would only add indirection: the style store
-redraws through the layers registry (`Styles.apply` → `Layers.draw`), the options model keeps custom
-icons in `services/local-db`, and the legend positions are stored with the dialog layouts in
-`ui/dialog/state`.
+A few direct upward imports are accepted where a seam would only add indirection: the options model
+keeps custom icons in `services/local-db`, and the legend positions are stored with the dialog layouts
+in `ui/dialog/state`.
 
 ---
 
@@ -429,8 +465,9 @@ A generator turns inputs into world data.
   data to write. The fewer hidden inputs (ambient globals) it reads, the easier it is to
   reason about and to test. New generators ship with unit tests (`*-generator.test.ts`) —
   design for that from line one.
-- **Deterministic.** The same seed reproduces the same world. Seed the RNG once, up front;
-  never depend on wall-clock time or unspecified iteration order.
+- **Deterministic.** The same inputs reproduce the same result ([The Edit Model](#the-edit-model)).
+  A generator seeds a random stream of its own from the map seed and its name, instead of drawing
+  from one shared stream; never depend on wall-clock time or unspecified iteration order.
 - **No view, no UI.** A generator never reads the DOM, builds SVG, or opens a dialog. If it
   needs to _show_ something, that is a renderer's or controller's job.
 - **Model classes own their edits.** An edit to an entity (`Burgs.rename`, `States.recolor`,
@@ -511,13 +548,11 @@ A controller is the thin seam between a user action and the state.
 - **Safe to re-enter.** Opening a panel twice must be harmless: wire one-time handlers once
   and keep per-session state minimal and local.
 - **One object, lazily reached.** A controller exports a single named object —
-  `export const StatesEditor = { open }` — and is reached through the `Controllers` registry
-  (`Controllers.StatesEditor.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
-- **Transient overlays own their styles.** A palette, popover, or bubble that lives only while
-  it is open may render its own `<style>` block next to its markup, scoped under its own id, so
-  the rules are created and removed with the element. Keep `src/index.css` for the shell and
-  for widgets whose markup is static in `src/index.html`. The omnibar is the reference case: its
-  stylesheet is one block in `omnibar.ts`, scoped under `#omnibar`.
+  `export const StatesOverview = { open }` — and is reached through the `Controllers` registry
+  (`Controllers.StatesOverview.open()`), never imported eagerly. See [Lazy module registry](#lazy-module-registry).
+- **Styles live with the markup.** Inline styles first; a dialog's own `<style>` block, scoped under
+  its id, for what inline can't express; shared patterns as components. See the
+  [UI style guide](./ui-style-guide.md).
 
 ## Configurations and data
 
@@ -537,12 +572,22 @@ Static content: lookup tables, templates, tuning constants, reference lists.
   silently dropped field corrupts saves.
 - **Pure functions.** Serialization reads state and returns bytes; it owns no state of its
   own.
-- **Migrations are isolated and one-time.** Upgrading an older `.map` belongs only in
-  `src/services/io/auto-update.ts`, in the `isOlderThan("<version>")` block of the version that
-  changed the format. It runs once, on load of an older file; saving writes the current shape, so
-  the next load skips it. Code outside `auto-update` (the loader, generators, renderers, editors)
-  assumes the current shape: it never back-fills fields older maps lack, nor carries fallbacks for
-  them. When a format changes, add the migration block, not a guard in the code that reads the field.
+- **Migrations live in one folder.** `src/services/migrations/` holds every piece of code that knows
+  a shape an older version stored, and nothing else does. The app enters it at three places: the boot
+  (`OptionsUpdate.updateStored`), the map load (`MapUpdate.updateRecords` before the records are read,
+  `MapUpdate.resolveVersionConflicts` after) and the style preset reader (`StylesUpdate.readPreset`, `StylesUpdate.updatePreset`). Each file is one
+  singleton class (`MapUpdate`, `OptionsUpdate`, `StylesUpdate`) read top to bottom: the entry points,
+  the version steps in the order they run, the helpers. `MapUpdate` uses `OptionsUpdate`, and both use
+  `StylesUpdate`.
+- **Migrations are one-time.** Upgrading an older `.map` belongs only in `map-update.ts`, in the
+  step of the version that changed the format (`v1_157_0`), listed in `runSteps`. It runs once, on load of
+  an older file; saving writes the current shape, so the next load skips it. Code outside the folder
+  (the loader, generators, renderers, editors) assumes the current shape: it never back-fills fields
+  or records older maps lack, nor carries fallbacks for them. When a format changes, add the
+  migration block, not a guard in the code that reads the field.
+- **Options are updated in one place.** A change to the options' shape belongs only in
+  `options-update.ts`, gated on the version. The boot runs it on the options this browser kept, the
+  file update runs it as a step on a file's settings.
 - **Migrations keep the user's data.** A migration converts what the file holds. It never reruns a
   generator over it: a generator only fills in what the file lacks.
 
@@ -592,7 +637,7 @@ two typed registries — `Controllers` (built in `src/controllers/index.ts`) and
 `src/services/index.ts`) — backed by one factory in `src/utils/registry.ts`.
 
 - **One export per module (the convention).** Each registered module exports a single named
-  object whose properties are its public methods — `export const StatesEditor = { open }`,
+  object whose properties are its public methods — `export const StatesOverview = { open }`,
   `export const Save = { toStorage, toMachine, toDropbox, prepareMapData, writeToStorage }`. The registry key matches
   that export name. A module exposing data or a nested object wraps it in a method facade (e.g.
   `CloudStorage` wraps the Dropbox provider) so it fits the dispatch contract.
@@ -638,8 +683,20 @@ permanent child elements and static attributes, and the `draw` / `erase` functio
 The active set and the layer order are serialized with the map (`data[50]`) and re-applied with
 `Layers.restore` on load; the load then draws every layer from the map data, as generation does.
 `restore` tolerates version skew in both directions: unknown ids are ignored, and layers
-the file predates slot in after their registration-order predecessor. A layer id never changes, while
-its svg group id is the registry's own: a file carries no groups for the load to adopt.
+the file predates slot in after their registration-order predecessor. A layer id never changes, and
+it is also the id of the layer's svg group; a file carries no groups for the load to adopt. The ids
+older files gave some groups (`terrs`, `regions`, `ruler`, …) live only in the migrations that read
+those files (`legacyGroupId` in `services/migrations/styles-update.ts`).
+
+Code reaches a layer's group through its `Layer`, never by a hand-written element id:
+
+- `draw` and `erase` use the `Layer` they are given; any other code asks `Layers.get(id)`.
+- `getEl()` and `getChild(id)` return the live group or a declared child and throw when it is missing;
+  `find(root?, child?)` returns `null` instead, and also searches another root, such as an export
+  clone, by `data-layer` and `data-group`. On the live map each is a hash lookup.
+- Selectors that stay strings — `closest()`, CSS, queries on an export clone — use
+  `[data-layer="…"]` and `[data-group="…"]`. In live code, get the group first and query inside it:
+  an attribute selector at the document root walks the whole map.
 
 ---
 

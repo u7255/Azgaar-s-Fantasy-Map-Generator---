@@ -43,7 +43,7 @@ import {
   tone
 } from "@/ui/economy-view";
 import { currentEntityName } from "@/ui/entity-name";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
@@ -64,7 +64,7 @@ function open(kind: Kind, id: number): void {
   const title = getTitle(kind, id);
   if (!title) return;
   if (!(kind === "state" ? Accounts.ofState(id) : Accounts.ofProvince(id))) {
-    tip(EconomyTerms.noData(), true, "error", 5000);
+    toast(EconomyTerms.noData(), "error");
     return;
   }
 

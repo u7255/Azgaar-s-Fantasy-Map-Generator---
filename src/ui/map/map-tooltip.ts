@@ -8,20 +8,70 @@ import { TradeTraffic } from "@/model/economy/trade-traffic";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { MapEntities } from "@/model/map-entities";
+import { Koppen } from "@/model/physical/climate/koppen";
+import { Development } from "@/model/society/development-generator";
 import { Notes } from "@/model/story/notes";
 import { convertTemperature, getCellPopulation, getFriendlyHeight, getFriendlyPrecipitation } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { goodBadge } from "@/renderers/draw-goods";
 import { Layers } from "@/renderers/layers";
 import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-overlay";
 import type { Good } from "@/types/economy";
 import type { Point } from "@/types/global";
 import { developmentTip } from "@/ui/development-view";
+import { getDataTip } from "@/ui/hover-tooltip";
 import { highlightEmblemElement } from "@/ui/map/highlight";
-import { showMainTip, tip } from "@/ui/tooltips";
+import { resolveTarget } from "@/ui/map/map-targets";
+import { StatusLine } from "@/ui/status-line";
 import { sentences, t } from "@/utils/i18n";
-import { findEl, getPointer } from "@/utils/node-utils";
+import { addStyle, findEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
+
+// the hovered entity's notes, top right
+addStyle(
+  "notes",
+  /* css */ `
+  #notes {
+    display: none;
+    position: fixed;
+    width: 28vw;
+    right: 1vw;
+    top: 1vw;
+    font-size: 1.2em;
+    border: 1px solid #5e4fa2;
+    background: rgba(255, 250, 228, 0.7);
+    box-shadow: 2px 2px 5px -3px #3a2804;
+  }
+
+  @media screen and (max-width: 600px) {
+    #notes {
+      width: 50vw;
+    }
+  }
+
+  #notesHeader {
+    font-weight: bold;
+    font-size: 1.3em;
+    padding: 16px 0 4px 12px;
+    border-bottom: 1px solid #5e4fa2;
+  }
+
+  #notesBody {
+    padding: 14px 12px;
+    max-height: 80vh;
+    overflow: auto;
+  }
+
+  #notesBody > iframe {
+    user-select: none;
+  }
+
+  #notesBody p {
+    margin: 4px;
+  }
+`
+);
 
 /**
  * Get the composed path of a node (including shadow DOM and window)
@@ -45,8 +95,7 @@ export function handleMouseMove(event: MouseEvent | TouchEvent): void {
   showNotes(event);
 
   const gridCellId = Grid.findCell(point[0], point[1]);
-  if (findEl("tooltip")?.dataset.main) showMainTip();
-  else showMapTooltip(point, event, cellId, gridCellId);
+  showMapTooltip(point, event, cellId, gridCellId);
 }
 
 let currentNoteId: string | null = null; // currently displayed note, to not rerender too often
@@ -55,7 +104,7 @@ let currentNoteId: string | null = null; // currently displayed note, to not rer
 export function showNotes(event: Event): void {
   if (findEl("notesEditor")) return;
 
-  const ref = MapEntities.resolveTarget(event.target instanceof Element ? event.target : null);
+  const ref = resolveTarget(event.target instanceof Element ? event.target : null);
   const id = ref && MapEntities.key(ref);
   const note = ref && Notes.get(ref);
 
@@ -92,24 +141,16 @@ function getPopulationTip(cellId: number): string {
   });
 }
 
-/** Show the tooltip for the hovered map element or, failing that, for the active layer */
+/** Describe the hovered map element in the status line, else the active layer's value in the cell */
 export function showMapTooltip(point: Point, event: Event, cellId: number, gridCellId: number): void {
-  tip(""); // clear tip
-
   const target = event.target as SVGElement;
   const path = (event.composedPath ? event.composedPath() : getComposedPath(target)) as HTMLElement[];
-  if (!path[path.length - 8]) return;
-
-  const group = path[path.length - 7].id;
-  const isLand = pack.cells.h[cellId] >= 20;
-
-  const elementTip = getElementTip({ group, target, event, path, cellId });
-  if (elementTip !== undefined) {
-    tip(elementTip);
-    return;
-  }
-
-  showLayerTip(point, cellId, gridCellId, isLand);
+  const isOnMap = Boolean(path[path.length - 8]);
+  const group = path[path.length - 7]?.dataset?.layer ?? ""; // the hovered layer
+  const tip =
+    getDataTip(target) ||
+    (isOnMap ? (getElementTip({ group, target, event, path, cellId }) ?? getCellTip(point, cellId, gridCellId)) : "");
+  StatusLine.readout(tip || "");
 }
 
 /** Add what a click on the element does; on a view-only map clicks open nothing, and an empty tip shows the layer's */
@@ -132,7 +173,7 @@ interface TipContext {
  */
 function getElementTip({ group, target, event, path, cellId }: TipContext): string | undefined {
   const parent = target.parentNode as SVGElement;
-  const burgElement = target.closest<SVGElement>("[data-label-type='burg'][data-id], #burgIcons [data-id]");
+  const burgElement = target.closest<SVGElement>("[data-label-type='burg'][data-id], [data-layer=burgIcons] [data-id]");
   if (burgElement) {
     const burgId = Number(burgElement.dataset.id);
     const burg = pack.burgs[burgId];
@@ -145,23 +186,21 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
     return withHint(sentences(name, `${t("Population")}: ${population}`));
   }
 
-  const labelElement = target.closest<SVGElement>("#labels [data-label-type]");
+  const labelElement = target.closest<SVGElement>("[data-layer=labels] [data-label-type]");
   if (labelElement) return withHint(escapeHtml(getLabelText(labelElement)));
 
-  if (group === "armies") {
-    const ref = MapEntities.resolveTarget(target);
-    return withHint(escapeHtml(ref ? MapEntities.getName(ref) : (parent.dataset.name ?? "")));
-  }
+  if (group === "military")
+    return withHint(escapeHtml(target.closest<SVGElement>("[data-layer=military] > g > g")?.dataset.name ?? ""));
 
   if (group === "emblems" && target.tagName === "use") return getEmblemTip(target, parent, event);
 
   if (group === "rivers") {
-    const ref = MapEntities.resolveTarget(target);
+    const ref = resolveTarget(target);
     return withHint(escapeHtml(ref ? MapEntities.getName(ref) : ""));
   }
 
   if (group === "routes") {
-    const ref = MapEntities.resolveTarget(target);
+    const ref = resolveTarget(target);
     if (ref && MapEntities.get(ref)) {
       const name = MapEntities.getName(ref);
       return withHint(name ? escapeHtml(name) : undefined);
@@ -169,12 +208,12 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
     return undefined;
   }
 
-  if (group === "terrain" || group === "ice") return withHint();
+  if (group === "relief" || group === "ice") return withHint();
 
   if (group === "markers")
     return withHint(undefined, t("Click to edit the Marker. Hold Shift to not close the assosiated note"));
 
-  if (group === "ruler")
+  if (group === "rulers")
     return findEl("measurersEditor") ? t("Drag the measurer or its points to edit") : t("Measurers Editor");
 
   // markets and goods swallow the tip even when there is nothing to say, layer values are not shown below them
@@ -222,9 +261,9 @@ function getLabelText(labelElement: SVGElement): string {
 
 function getEmblemTip(target: SVGElement, parent: SVGElement, event: Event): string | undefined {
   const [elements, type] =
-    parent.id === "burgEmblems"
+    parent.dataset.group === "burgEmblems"
       ? ([pack.burgs, "burg"] as const)
-      : parent.id === "provinceEmblems"
+      : parent.dataset.group === "provinceEmblems"
         ? ([pack.provinces, "province"] as const)
         : ([pack.states, "state"] as const);
 
@@ -295,24 +334,31 @@ function getTrafficTip(target: SVGElement, cellId: number): string | undefined {
 }
 
 function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
-  if (target.closest("#goodsTraffic")) return getTrafficTip(target, cellId);
+  if (target.closest("[data-layer=goods] > [data-group=goodsTraffic]")) return getTrafficTip(target, cellId);
 
-  const icon = target.closest<SVGElement>("#goodsIcons [data-i]");
+  const icon = target.closest<SVGElement>("[data-layer=goods] > [data-group=goodsIcons] [data-i]");
   if (icon) {
     const good = Goods.get(Number(icon.dataset.i));
     if (!good) return undefined;
-    const units = Output.ofCell(Number(icon.dataset.cell))[good.i] || 0; // 0 where the land is not developed enough
-    return t("Deposit production: {{- production}}", { production: badgeOf(good, `${units}`) });
+    const depositCell = Number(icon.dataset.cell);
+    const units = Output.ofCell(depositCell)[good.i] || 0;
+    const production = t("Deposit production: {{- production}}", { production: badgeOf(good, `${units}`) });
+    const level = Development.ofCell(depositCell);
+    if (units || !good.development || level >= good.development) return production;
+    return sentences(
+      production,
+      t("Needs development {{required}}, here {{level}}", { required: good.development, level })
+    );
   }
 
-  if (target.closest("#goodsCells")) {
+  if (target.closest("[data-layer=goods] > [data-group=goodsCells]")) {
     const production = listGoods(Object.entries(Output.ofCell(cellId)))
       .map(({ badge }) => badge)
       .join(" ");
     return t("Cell rural production: {{- production}}", { production });
   }
 
-  if (target.closest("#goodsBurgs")) {
+  if (target.closest("[data-layer=goods] > [data-group=goodsBurgs]")) {
     const burgEl = target.closest<SVGElement>("[data-id]");
     const burg = burgEl && pack.burgs[Number(burgEl.dataset.id)];
     if (!burg || burg.removed) return undefined;
@@ -341,35 +387,55 @@ function getGoodsTip(target: SVGElement, cellId: number): string | undefined {
   return undefined;
 }
 
-/** Show the value of the active data layer in the hovered cell */
-function showLayerTip(point: Point, cellId: number, gridCellId: number, isLand: boolean): void {
+/** The wind, what its shading marks and the sea current at the point while their layers are on, then the value of the data layer under them */
+function getCellTip(point: Point, cellId: number, gridCellId: number): string {
+  const [x, y] = point;
+  const isLand = pack.cells.h[cellId] >= 20;
+  const current = Layers.isOn("currents") && !isLand && ClimateDisplay.getCurrent(x, y);
+  const tips = [
+    Layers.isOn("winds") && `${t("Wind")}, ${ClimateDisplay.getPeriod()}: ${ClimateDisplay.getWind(x, y)}`,
+    Layers.isOn("winds") && styles.winds.options.shading && ClimateDisplay.getWindZones(x, y, cellId).join(", "),
+    current && `${current} (${ClimateDisplay.getPeriod()})`,
+    getLayerTip(point, cellId, gridCellId, isLand)
+  ].filter(tip => !!tip) as string[];
+  return tips.length ? sentences(...tips) : "";
+}
+
+/** The value of the active data layer in the hovered cell */
+function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: boolean): string | undefined {
   const { cells } = pack;
-  if (Layers.isOn("precipitation") && isLand)
-    return void tip(t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) }));
-  if (Layers.isOn("population")) return void tip(getPopulationTip(cellId));
-  if (Layers.isOn("temperature"))
-    return void tip(`${t("Temperature")}: ${convertTemperature(grid.cells.temp[gridCellId])}`);
-  if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
-    return void tip(developmentTip(cells.development[cellId]));
+  if (Layers.isOn("precipitation") && isLand) {
+    if (!ClimateDisplay.getMonth()) {
+      return t("Annual Precipitation: {{value}}", { value: getFriendlyPrecipitation(cellId, pack, grid) });
+    }
+    return `${t("Precipitation")}, ${ClimateDisplay.getPeriod()}: ${rn((ClimateDisplay.getCell(gridCellId).prec * 100) / 12)} mm`;
   }
-  if (Layers.isOn("biomes") && cells.biome[cellId]) {
+  if (Layers.isOn("population")) return getPopulationTip(cellId);
+  if (Layers.isOn("temperature")) {
+    return `${t("Temperature")}, ${ClimateDisplay.getPeriod()}: ${convertTemperature(ClimateDisplay.getCell(gridCellId).temp)}`;
+  }
+  if (isDevelopmentOverlayShown() && cells.development?.[cellId]) {
+    return developmentTip(cells.development[cellId]);
+  }
+  if (Layers.isOn("koppen") && isLand) return `${t("Climate")}: ${Koppen.getLabel(Koppen.getClass(cellId))}`;
+  if (Layers.isOn("biomes") && isLand) {
     const biomeId = cells.biome[cellId];
-    return void tip(`${t("Biome")}: ${escapeHtml(MapEntities.getName({ type: "biome", id: biomeId }))}`);
+    return `${t("Biome")}: ${escapeHtml(MapEntities.getName({ type: "biome", id: biomeId }))}`;
   }
   if (Layers.isOn("religions") && cells.religion[cellId]) {
     const religionId = cells.religion[cellId];
     const religion = pack.religions[religionId];
     const name = MapEntities.getName({ type: "religion", id: religion.i });
-    if (religion.type === "Cult") return void tip(`${t("Cult")}: ${escapeHtml(name)}`);
-    if (religion.type === "Heresy") return void tip(`${t("Heresy")}: ${escapeHtml(name)}`);
-    if (religion.type === "Folk") return void tip(`${t("Folk religion")}: ${escapeHtml(name)}`);
-    return void tip(`${t("Organized religion")}: ${escapeHtml(name)}`);
+    if (religion.type === "Cult") return `${t("Cult")}: ${escapeHtml(name)}`;
+    if (religion.type === "Heresy") return `${t("Heresy")}: ${escapeHtml(name)}`;
+    if (religion.type === "Folk") return `${t("Folk religion")}: ${escapeHtml(name)}`;
+    return `${t("Organized religion")}: ${escapeHtml(name)}`;
   }
   if (cells.state[cellId] && (Layers.isOn("provinces") || Layers.isOn("states"))) {
     const stateId = cells.state[cellId];
     const provinceId = cells.province[cellId];
     const province = provinceId ? `${MapEntities.getName({ type: "province", id: provinceId })}, ` : "";
-    return void tip(province + MapEntities.getName({ type: "state", id: stateId }));
+    return province + MapEntities.getName({ type: "state", id: stateId });
   }
   if (Layers.isOn("cultures") && cells.culture[cellId]) {
     const cultureId = cells.culture[cellId];
@@ -377,8 +443,8 @@ function showLayerTip(point: Point, cellId: number, gridCellId: number, isLand: 
     const ancestry = culture?.ancestry?.trim();
     const cultureName = MapEntities.getName({ type: "culture", id: culture.i });
     const name = ancestry ? `${cultureName} (${ancestry})` : cultureName;
-    return void tip(`${t("Culture")}: ${escapeHtml(name)}`);
+    return `${t("Culture")}: ${escapeHtml(name)}`;
   }
-  if (Layers.isOn("cells")) return void tip(`${t("Cell")}: ${cellId} (${t("Grid")}: ${gridCellId})`);
-  if (Layers.isOn("heightmap")) return void tip(`${t("Height")}: ${getFriendlyHeight(point, pack, grid)}`);
+  if (Layers.isOn("cells")) return `${t("Cell")}: ${cellId} (${t("Grid")}: ${gridCellId})`;
+  if (Layers.isOn("heightmap")) return `${t("Height")}: ${getFriendlyHeight(point, pack, grid)}`;
 }

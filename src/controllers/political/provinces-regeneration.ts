@@ -5,7 +5,8 @@ import { unfog } from "@/renderers/overlays/fogging";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs, refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { currentEntityName } from "@/ui/entity-name";
-import { tip } from "@/ui/tooltips";
+import { checkbox } from "@/ui/elements/checkbox";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 
@@ -47,11 +48,12 @@ function render(): void {
   for (const { i, coa } of states) if (coa) EmblemRenderer.trigger(`stateCOA${i}`, coa);
   const rows = states.map(
     ({ i, name, color }) => /* html */ `<div data-tip="${currentEntityName({ type: "state", id: i }, name)}">
-      <input id="${DIALOG_ID}State${i}" class="checkbox" type="checkbox" value="${i}" checked />
-      <label for="${DIALOG_ID}State${i}" class="checkbox-label">
-        <fill-box fill="${color}" disabled></fill-box>
-        <svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${i}"></use></svg>${currentEntityName({ type: "state", id: i }, name)} (${provinces(i)})
-      </label>
+      ${checkbox(
+        `${DIALOG_ID}State${i}`,
+        ` <fill-box fill="${color}" disabled></fill-box>
+        <svg class="coaIcon" viewBox="0 0 200 200"><use href="#stateCOA${i}"></use></svg>${currentEntityName({ type: "state", id: i }, name)} (${provinces(i)})`,
+        `value="${i}" checked`
+      )}
     </div>`
   );
 
@@ -59,8 +61,7 @@ function render(): void {
   dialog.innerHTML = /* html */ `
     <p style="margin-top: 0">${t("Select states to regenerate provinces for. Locked provinces will remain as they are")}</p>
     <div style="margin-bottom: 0.4em">
-      <input id="${DIALOG_ID}All" class="checkbox" type="checkbox" />
-      <label for="${DIALOG_ID}All" class="checkbox-label"><b>${t("All states")}</b></label>
+      ${checkbox(`${DIALOG_ID}All`, `<b>${t("All states")}</b>`)}
     </div>
     <div class="stateList" style="width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3em">
       ${rows.join("") || t("No states to regenerate provinces for")}
@@ -83,7 +84,7 @@ function render(): void {
 function regenerate(): void {
   const boxes = ensureEl(DIALOG_ID).querySelectorAll<HTMLInputElement>(".stateList input:checked");
   const stateIds = Array.from(boxes, box => Number(box.value));
-  if (!stateIds.length) return void tip(t("Please select at least one state"), false, "error");
+  if (!stateIds.length) return void toast(t("Please select at least one state"), "error");
 
   Provinces.regenerate(true, stateIds);
   unfog();

@@ -24,7 +24,7 @@ import {
 import { currentEntityName, localizedNameColumn, localizedNameCsv, renderLocalizedNameCell } from "@/ui/entity-name";
 import { highlightElement } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -114,7 +114,12 @@ function open(): void {
   renderDialog();
   journeysTable.reset();
 
-  Dialog.open(dialogId, { title: t("Journeys Overview"), position, onClose: onClose });
+  Dialog.open(dialogId, {
+    title: t("Journeys Overview"),
+    position,
+    onClose: onClose,
+    onRefresh: journeysTable.refresh
+  });
 }
 
 function renderDialog(): void {
@@ -150,7 +155,7 @@ function renderDialog(): void {
   ensureEl<HTMLInputElement>("journeysSearch").value = filterState.search;
   bindColumnSorting(dialogId, journeysTable.reset);
   applyLineHighlighting(dialogId, ({ target }) => {
-    const group = target.closest<SVGElement>("#journeys > g[id^='journey']");
+    const group = target.closest<SVGElement>("[data-layer=journeys] > g[id^='journey']");
     return group ? Number(group.id.slice("journey".length)) : undefined;
   });
 
@@ -314,20 +319,18 @@ function createEmptyJourney(): void {
 function generateRandomJourney(): void {
   const journey = Journeys.addRandom();
   if (!journey) {
-    tip(t("Can't plot a journey: the map needs at least two burgs connected by land or sea"), true, "error", 6000);
+    toast(t("Can't plot a journey: the map needs at least two burgs connected by land or sea"), "error");
     return;
   }
 
   Layers.draw("journeys");
   journeysTable.refresh();
-  tip(
+  toast(
     t("Generated “{{journey}}”, segments: {{segments}}", {
       journey: MapEntities.getName({ type: "journey", id: journey.i }),
       segments: journey.segments.length
     }),
-    true,
-    "success",
-    6000
+    "success"
   );
 }
 
@@ -370,7 +373,7 @@ function triggerJourneyRemove(this: HTMLElement): void {
 function triggerAllJourneysRemove(): void {
   const unlocked = pack.journeys.filter(journey => !journey.lock);
   if (!unlocked.length) {
-    tip(t("No unlocked journeys to remove"), true, "error", 6000);
+    toast(t("No unlocked journeys to remove"), "error");
     return;
   }
 

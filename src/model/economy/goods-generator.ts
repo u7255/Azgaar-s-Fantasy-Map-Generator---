@@ -2,10 +2,12 @@ import Alea from "alea";
 import { color, shuffler } from "d3";
 import { CULTURE_TYPES } from "@/data/culture-types";
 import { type ENTITY_MULTIPLIERS, GOODS_DATA, GOODS_ICON_SET } from "@/data/goods";
+import { KOPPEN_CODES, type KoppenClass } from "@/data/koppen";
 import { Icons } from "@/model/icons";
 import { resolveEntityDisplayName } from "@/model/localization/entity-display-name";
 import { refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { Options } from "@/model/options/options-model";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Tags } from "@/model/tags";
 import type { Good } from "@/types/economy";
 import { requireColor } from "@/utils/color-utils";
@@ -19,7 +21,7 @@ type ProductionRules = Partial<{
   depositYield: number | null;
   clustering: number | null;
   recipes: Record<number, number>[] | null;
-  biomeOutput: Partial<Record<number, number>> | null;
+  koppenOutput: Good["koppenOutput"] | null;
   multipliers: Good["multipliers"] | null;
   demandCoverage: Good["demandCoverage"] | null;
 }>;
@@ -80,8 +82,14 @@ export class GoodsModule {
     const methods = `{${Object.keys(this.getMethods()).join(", ")}}`;
     const spread = new Function(methods, `return ${good.distribution}`);
     const free = (cellId: number) =>
-      !cells.good[cellId] && !(cells.biome[cellId] === 11 && pack.biomes[11].habitability === 0); // glaciers
-    const fits = (cellId: number) => free(cellId) && spread(this.getMethods(cellId));
+      !cells.good[cellId] && !(cells.h[cellId] >= 20 && options.map.biomes[cells.biome[cellId]]?.habitability === 0); // not on dead land: glaciers
+    let current = 0;
+    const cellMethods = this.getMethods(() => current); // one set for all cells: they read `current`
+    const fits = (cellId: number) => {
+      if (!free(cellId)) return false;
+      current = cellId;
+      return spread(cellMethods);
+    };
 
     let eligible: number[] | null = null; // listed once random draws keep missing
     const pickAnywhere = () => {
@@ -146,44 +154,44 @@ export class GoodsModule {
     if (changed) Options.save();
   }
 
-  getMethods(cellId = 0) {
+  /** the distribution functions for a cell, or for the cell a getter names when it is called */
+  getMethods(cell: number | (() => number) = 0) {
+    const at = typeof cell === "number" ? () => cell : cell;
     return {
       random: (number: number) => number >= 100 || (number > 0 && number / 100 > Math.random()),
-      nth: (number: number) => !(cellId % number),
-      minPop: (min: number) => (pack.cells.pop?.[cellId] ?? 0) >= min, // no population yet on a new map
-      maxPop: (max: number) => (pack.cells.pop?.[cellId] ?? 0) <= max,
-      minHabitability: (min: number) => pack.biomes[pack.cells.biome[cellId]].habitability >= min,
-      habitability: () => pack.biomes[pack.cells.biome[cellId]].habitability > Math.random() * 100,
-      elevation: () => pack.cells.h[cellId] / 100 > Math.random(),
-      biome: (...biomes: number[]) => biomes.includes(pack.cells.biome[cellId]),
-      minHeight: (heigh: number) => pack.cells.h[cellId] >= heigh,
-      maxHeight: (heigh: number) => pack.cells.h[cellId] <= heigh,
-      minTemp: (temp: number) => grid.cells.temp[pack.cells.g[cellId]] >= temp,
-      maxTemp: (temp: number) => grid.cells.temp[pack.cells.g[cellId]] <= temp,
-      shore: (...rings: number[]) => rings.includes(pack.cells.t[cellId]),
+      nth: (number: number) => !(at() % number),
+      minPop: (min: number) => (pack.cells.pop?.[at()] ?? 0) >= min, // no population yet on a new map
+      maxPop: (max: number) => (pack.cells.pop?.[at()] ?? 0) <= max,
+      minHabitability: (min: number) => options.map.biomes[pack.cells.biome[at()]].habitability >= min,
+      habitability: () => options.map.biomes[pack.cells.biome[at()]].habitability > Math.random() * 100,
+      elevation: () => pack.cells.h[at()] / 100 > Math.random(),
+      koppen: (...codes: string[]) => pack.cells.h[at()] >= 20 && Koppen.is(at(), ...codes), // land of the classes or groups: "Af", "BW", "C"
+      minHeight: (heigh: number) => pack.cells.h[at()] >= heigh,
+      maxHeight: (heigh: number) => pack.cells.h[at()] <= heigh,
+      minTemp: (temp: number) => grid.cells.temp[pack.cells.g[at()]] >= temp,
+      maxTemp: (temp: number) => grid.cells.temp[pack.cells.g[at()]] <= temp,
+      minPrec: (mm: number) => grid.cells.prec[pack.cells.g[at()]] * 100 >= mm, // of the year
+      maxPrec: (mm: number) => grid.cells.prec[pack.cells.g[at()]] * 100 <= mm,
+      shore: (...rings: number[]) => rings.includes(pack.cells.t[at()]),
       type: (...types: string[]) => {
-        const feature = pack.features[pack.cells.f[cellId]];
+        const feature = pack.features[pack.cells.f[at()]];
         return types.includes(feature.type) || (!!feature.subtype && types.includes(feature.subtype));
       },
-      river: () => pack.cells.r[cellId]
+      river: () => pack.cells.r[at()]
     };
   }
 
-  getBiomesProduction(): Record<number, { goodId: number; production: number }[]> {
-    return options.map.goods.reduce(
-      (acc, good) => {
-        if (!good.biomeOutput) return acc;
-        for (const [biomeIdStr, production] of Object.entries(good.biomeOutput)) {
-          const biomeId = +biomeIdStr;
-          if (production) {
-            if (!acc[biomeId]) acc[biomeId] = [];
-            acc[biomeId].push({ goodId: good.i, production });
-          }
-        }
-        return acc;
-      },
-      {} as Record<number, { goodId: number; production: number }[]>
-    );
+  /** the goods rural people make in each climate, with the units a population point makes a day */
+  getClimateProduction(): Partial<Record<KoppenClass, { goodId: number; production: number }[]>> {
+    const byClass: Partial<Record<KoppenClass, { goodId: number; production: number }[]>> = {};
+    for (const good of options.map.goods) {
+      for (const [code, production] of Object.entries(good.koppenOutput ?? {})) {
+        if (!production) continue;
+        byClass[code as KoppenClass] ??= [];
+        byClass[code as KoppenClass]!.push({ goodId: good.i, production });
+      }
+    }
+    return byClass;
   }
 
   getStroke(colorHex: string): string {
@@ -259,7 +267,7 @@ export class GoodsModule {
     Tags.set(this.edit(goodId), tags);
   }
 
-  /** Set how a good is produced: deposits ([min, max] on the map), depositYield (multiplier on each deposit's output), clustering (chance, 0–1, a deposit lands beside the previous one), recipes ([{ goodId: amount }]), biomeOutput ({ biomeId: amount }), multipliers ({ cultureType | culture | state | religion | biome | zone: { key: factor } }), demandCoverage ({ category: share }). A key set to null clears it. Takes effect on the next economy run */
+  /** Set how a good is produced: deposits ([min, max] on the map), depositYield (multiplier on each deposit's output), clustering (chance, 0–1, a deposit lands beside the previous one), recipes ([{ goodId: amount }]), koppenOutput ({ "Cfb": amount }: units a rural population point makes a day in cells of the Köppen class), multipliers ({ cultureType | culture | state | religion | koppen | zone: { key: factor } }), demandCoverage ({ category: share }). A key set to null clears it. Takes effect on the next economy run */
   setProduction(goodId: number, rules: ProductionRules): void {
     if (typeof rules !== "object" || rules === null) throw new Error("The production rules must be an object");
     const nonNegative = (value: unknown, label: string) => {
@@ -275,6 +283,7 @@ export class GoodsModule {
       }
     };
     const isId = (id: string) => /^\d+$/.test(id); // ids of other entities; stale ones are harmless
+    const isKoppen = (code: string) => (KOPPEN_CODES as string[]).includes(code);
     const next: Partial<Good> = {};
     for (const [key, value] of Object.entries(rules)) {
       if (value === null) {
@@ -297,7 +306,7 @@ export class GoodsModule {
           if (!Object.keys(recipe).length) throw new Error("Each recipe needs at least one ingredient");
           if (Object.values(recipe).some(amount => !amount)) throw new Error("Recipe amounts must be positive");
         }
-      } else if (key === "biomeOutput") record(value, "The biome output", isId);
+      } else if (key === "koppenOutput") record(value, "The Köppen output", isKoppen);
       else if (key === "demandCoverage")
         record(value, "The demand coverage", id => (DEMAND_PRIORITY as readonly string[]).includes(id));
       else if (key === "multipliers") {
@@ -306,7 +315,7 @@ export class GoodsModule {
           culture: isId,
           state: isId,
           religion: isId,
-          biome: isId,
+          koppen: isKoppen,
           zone: isId
         };
         if (typeof value !== "object" || Array.isArray(value)) throw new Error("Multipliers must be an object");
@@ -317,7 +326,7 @@ export class GoodsModule {
         }
       } else
         throw new Error(
-          `Unknown production rule ${key}; known: deposits, depositYield, clustering, recipes, biomeOutput, multipliers, demandCoverage`
+          `Unknown production rule ${key}; known: deposits, depositYield, clustering, recipes, koppenOutput, multipliers, demandCoverage`
         );
       next[key as keyof ProductionRules] = structuredClone(value) as never;
     }

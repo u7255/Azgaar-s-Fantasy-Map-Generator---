@@ -1,13 +1,16 @@
 import { Controllers } from "@/controllers";
+import type { KoppenClass } from "@/data/koppen";
 import { Labels } from "@/model/annotations/labels-generator";
 import { Options } from "@/model/options/options-model";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
+import { StylePresetsService } from "@/services/style-presets";
 import type { BurgGroup } from "@/types/burg-groups";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
+import { pickKoppen } from "@/ui/dialog/koppen-picker";
 import { type LimitationItem, pickLimitation } from "@/ui/dialog/limitation-picker";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { isValidJSON } from "@/utils/string-utils";
@@ -68,7 +71,7 @@ function renderDialog(): void {
             <th data-tip="${t("Group name")}">${t("Name")}</th>
             <th data-tip="${t("Burg preview generator")}">${t("Preview generator")}</th>
             <th data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}" colspan="3">${t("Population")}</th>
-            <th data-tip="${t("Select allowed biomes")}">${t("Biomes")}</th>
+            <th data-tip="${t("Select allowed Köppen classes")}">${t("Köppen")}</th>
             <th data-tip="${t("Select allowed states")}">${t("States")}</th>
             <th data-tip="${t("Select allowed cultures")}">${t("Cultures")}</th>
             <th data-tip="${t("Select allowed religions")}">${t("Religions")}</th>
@@ -107,10 +110,7 @@ function renderDialog(): void {
     const row = el.closest("tr");
     if (!row) return;
 
-    if (el.getAttribute("name") === "biomes") {
-      const biomes = pack.biomes.filter(biome => !biome.removed).map(({ i, name, color }) => ({ i, name, color }));
-      return selectLimitation(el, biomes, "biome");
-    }
+    if (el.getAttribute("name") === "koppen") return selectKoppen(el);
     if (el.getAttribute("name") === "states") return selectLimitation(el, pack.states, "state");
     if (el.getAttribute("name") === "cultures") return selectLimitation(el, pack.cultures, "culture");
     if (el.getAttribute("name") === "religions") return selectLimitation(el, pack.religions, "religion");
@@ -157,39 +157,39 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="min" min="0" step="any" value="${group.min || ""}" /></td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="max" min="0" step="any" value="${group.max || ""}" /></td>
       <td data-tip="${t("Set population percentile: 0-100, where 90 means the burg must have a population higher than 90% of all burgs")}"><input type="number" name="percentile" min="0" max="100" step="any" value="${group.percentile || ""}" /></td>
-      <td data-tip="${t("Select allowed biomes")}">
-        <input type="hidden" name="biomes" value="${group.biomes || ""}">
-        <button type="button" name="biomes">${group.biomes ? t("Some") : t("All")}</button>
+      <td data-tip="${t("Select allowed Köppen classes")}">
+        <input type="hidden" name="koppen" value="${group.koppen || ""}">
+        <button type="button" style="width: 100%" name="koppen">${group.koppen ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed states")}">
         <input type="hidden" name="states" value="${group.states || ""}">
-        <button type="button" name="states">${group.states ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="states">${group.states ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed cultures")}">
         <input type="hidden" name="cultures" value="${group.cultures || ""}">
-        <button type="button" name="cultures">${group.cultures ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="cultures">${group.cultures ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed religions")}">
         <input type="hidden" name="religions" value="${group.religions || ""}">
-        <button type="button" name="religions">${group.religions ? t("Some") : t("All")}</button>
+        <button type="button" style="width: 100%" name="religions">${group.religions ? t("Some") : t("All")}</button>
       </td>
       <td data-tip="${t("Select allowed features")}" >
         <input type="hidden" name="features" value='${JSON.stringify(group.features || {})}'>
-        <button type="button" name="features">${Object.keys(group.features || {}).length ? t("Some") : t("Any")}</button>
+        <button type="button" style="width: 100%" name="features">${Object.keys(group.features || {}).length ? t("Some") : t("Any")}</button>
       </td>
       <td data-tip="${t("Number of burgs in group")}">${count}</td>
       <td data-tip="${t("Activate/deactivate group")}"><input type="checkbox" name="active" class="native" ${group.active && "checked"} /></td>
       <td data-tip="${t("Select group to be assigned if other groups are not passed")}"><input type="radio" name="isDefault" ${group.isDefault && "checked"}></td>
-      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" name="up" class="icon-up-big"></button></td>
-      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" name="down" class="icon-down-big"></button></td>
-      <td data-tip="${t("Remove")}"><button type="button" name="remove" class="icon-trash"></button></td>
+      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" style="width: 100%" name="up" class="icon-up-big"></button></td>
+      <td data-tip="${t("Assignment order: move group up or down")}"><button type="button" style="width: 100%" name="down" class="icon-down-big"></button></td>
+      <td data-tip="${t("Remove")}"><button type="button" style="width: 100%" name="remove" class="icon-trash"></button></td>
     </tr>`;
 }
 
 function selectLimitation(
   el: HTMLElement,
   items: LimitationItem[],
-  entityType: "biome" | "state" | "culture" | "religion"
+  entityType: "state" | "culture" | "religion"
 ): void {
   const input = el.previousElementSibling as HTMLInputElement;
   pickLimitation({
@@ -201,6 +201,19 @@ function selectLimitation(
     onApply: allowed => {
       input.value = allowed.join(",");
       el.innerHTML = allowed.length ? t("Some") : t("All");
+    }
+  });
+}
+
+function selectKoppen(el: HTMLElement): void {
+  const input = el.previousElementSibling as HTMLInputElement;
+  pickKoppen({
+    title: t("Limit group"),
+    heading: t("Limit group by {{feature}}", { feature: "Köppen" }),
+    allowed: input.value ? (input.value.split(",") as KoppenClass[]) : [],
+    onApply: codes => {
+      input.value = codes.join(",");
+      el.innerHTML = codes.length ? t("Some") : t("All");
     }
   });
 }
@@ -279,7 +292,7 @@ function selectFeaturesLimitation(el: HTMLElement): void {
 function removeRow(row: HTMLElement): void {
   const rows = ensureEl("burgGroupsBody").children;
   if (rows.length < 2) {
-    tip(t("At least one group should be defined"), false, "error");
+    toast(t("At least one group should be defined"), "error");
     return;
   }
 
@@ -374,7 +387,9 @@ function rowToGroup(row: Element): BurgGroup {
     max: getConstraint("max"),
     percentile: getConstraint("percentile"),
     features: getFeatures(input("features").value),
-    biomes: getLimitation("biomes"),
+    koppen: (input("koppen").value.split(",").filter(Boolean) as KoppenClass[]).length
+      ? (input("koppen").value.split(",") as KoppenClass[])
+      : undefined,
     states: getLimitation("states"),
     cultures: getLimitation("cultures"),
     religions: getLimitation("religions")
@@ -393,7 +408,7 @@ function submitForm(event: Event): void {
 
   const rows = Array.from(ensureEl("burgGroupsBody").children);
   if (!rows.length) {
-    tip(t("At least one group should be defined"), false, "error");
+    toast(t("At least one group should be defined"), "error");
     return;
   }
 
@@ -405,7 +420,7 @@ function submitForm(event: Event): void {
   const populations = validBurgs.map(b => b.population!).sort((a, b) => a - b);
   validBurgs.forEach(burg => void Burgs.defineGroup(burg, populations));
   Labels.ensureBurgLabelGroups();
-  Burgs.ensureBurgGroupStyles();
+  StylePresetsService.ensureGroupStyles(); // label and icon styles for new groups
 
   Layers.draw("burgIcons");
   Layers.draw("labels");

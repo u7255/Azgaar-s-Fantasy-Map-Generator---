@@ -155,7 +155,7 @@ function apply(): void {
   States.setTariffs(stateId, edit.rules);
   States.setAdjustments(stateId, edit.adjustments);
 
-  if (findEl("statesEditor")) void Controllers.StatesEditor.refresh();
+  if (findEl("statesOverview")) void Controllers.StatesOverview.refresh();
   onApplied?.();
   render();
   App.openEconomyRegeneration(["production"]);

@@ -126,17 +126,6 @@ const ELEMENT_PATTERNS: [RegExp, EntityType][] = [
   [/^religion(\d+)$/, "religion"],
   [/^biome(\d+)$/, "biome"]
 ];
-/** Layers whose elements carry their entity's id in a data attribute */
-const DATA_TARGETS: [layer: string, attribute: string, type: EntityType][] = [
-  ["#burgIcons, #goodsBurgs", "data-id", "burg"],
-  ["#burgEmblems", "data-i", "burg"],
-  ["#provinceEmblems", "data-i", "province"],
-  ["#stateEmblems", "data-i", "state"],
-  ["#goodsIcons", "data-i", "good"],
-  ["#ice", "data-id", "ice"],
-  ["#terrain", "data-id", "relief"],
-  ["#lakes, #coastline", "data-f", "feature"]
-];
 const REGIMENT_PATTERN = /^regiment(\d+)-(\d+)$/;
 const SEGMENT_PATTERN = /^segment(\d+)_\d+$/; // a journey segment carries its journey's note
 
@@ -528,10 +517,10 @@ class EntityLookup {
       layers: ["biomes"],
       collection: { field: "biomes", indexed: true },
       name: id => {
-        const biome = this.byId(pack.biomes, id);
+        const biome = this.byId(this.list("biomes"), id);
         return biome ? resolveEntityDisplayName(biome, this.getSourceFields({ type: "biome", id })).text : "";
       },
-      refs: () => this.refsOf("biome", pack.biomes),
+      refs: () => this.refsOf("biome", this.list("biomes")),
       highlight: id => `#biome${id}`,
       cells: () => pack.cells.biome
     },
@@ -582,7 +571,7 @@ class EntityLookup {
         return ice ? `${ice.type === "glacier" ? "Glacier" : "Iceberg"} ${id}` : "";
       },
       refs: () => this.refsOf("ice", pack.ice), // ice 0 is real
-      highlight: id => `#ice [data-id="${id}"]`,
+      highlight: id => `[data-layer=ice] [data-id="${id}"]`,
       points: ref => {
         const ice = this.byId(pack.ice, ref.id);
         const [dx, dy] = ice?.offset ?? [0, 0];
@@ -688,9 +677,10 @@ class EntityLookup {
     return isEntityType(type) ? this.types[type].collection?.references?.[field] : undefined;
   }
 
-  /** A `pack` list by its field, of the live map or another one such as a proposal's draft */
+  /** A list of entities by its field: of the live map or another one such as a proposal's draft, or a definition set */
   list(field: string, map = pack): MapEntity[] | undefined {
     if (field === "goods") return options.map.goods;
+    if (field === "biomes") return options.map.biomes;
     return (map as unknown as Record<string, MapEntity[] | undefined>)[field];
   }
 
@@ -898,32 +888,6 @@ class EntityLookup {
     for (const [pattern, type] of ELEMENT_PATTERNS) {
       const match = pattern.exec(elementId);
       if (match) return { type, id: +match[1] };
-    }
-    return undefined;
-  }
-
-  resolveTarget(target: Element | null): EntityRef | undefined {
-    for (
-      let element = target;
-      element && element.id !== "viewbox" && element.id !== "map";
-      element = element.parentElement
-    ) {
-      const labelType = element.getAttribute("data-label-type");
-      const type = labelType === "added" ? "addedLabel" : labelType;
-      const id = element.getAttribute("data-id");
-      if (type && id !== null && (ENTITY_TYPES as readonly string[]).includes(type)) {
-        const ref = this.parseKey(`${type}:${id}`);
-        if (ref) return ref;
-      }
-      for (const [layer, attribute, type] of DATA_TARGETS) {
-        const value = element.getAttribute(attribute);
-        const ref = value !== null && element.closest(layer) ? this.parseKey(`${type}:${value}`) : undefined;
-        if (ref) return ref;
-      }
-      const ruler = element.parentElement?.id === "ruler" ? element.parentElement : null; // measurers are drawn in order
-      if (ruler) return { type: "measurer", id: Array.from(ruler.children).indexOf(element) };
-      const ref = this.resolveElement(element.id);
-      if (ref) return ref;
     }
     return undefined;
   }

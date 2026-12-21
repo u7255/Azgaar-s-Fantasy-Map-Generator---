@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Routes } from "@/model/economy/routes-generator";
+import { Pack } from "@/model/graph/pack-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "./burgs-generator";
 import { Burgs } from "./burgs-generator";
 
@@ -376,8 +378,8 @@ describe("BurgsModule.assignPorts — river-bank shift", () => {
     expect(burg.x === 5 && burg.y === 5).toBe(false);
   });
 
-  it("keeps the burg on its cell centre when the shift would cross into a neighbor", () => {
-    // cell 3 is 0.4 away from cell 2, closer than the 0.6 shift: the shifted burg would lie in cell 3
+  it("keeps the burg in its cell when the bank lies past a neighbor", () => {
+    // cell 3 is 0.4 away from cell 2, closer than the bank: the burg stops at the cell edge
     globalThis.pack = {
       burgs: [0 as any, { i: 1, cell: 2, x: 10, y: 10, capital: 0 }],
       cells: {
@@ -398,13 +400,14 @@ describe("BurgsModule.assignPorts — river-bank shift", () => {
       },
       features: [null],
       vertices: { c: [], p: [] },
-      rivers: [{ i: 10, cells: [1, 2] }]
+      rivers: [{ i: 10, cells: [1, 2], widthFactor: 5, sourceWidth: 0 }]
     } as any;
 
     Burgs.assignPorts();
 
     const burg = globalThis.pack.burgs[1];
-    expect([burg.x, burg.y]).toEqual([10, 10]);
+    expect(Pack.findCell(burg.x, burg.y)).toBe(2);
+    expect([burg.x, burg.y]).not.toEqual([10, 10]);
   });
 });
 
@@ -546,6 +549,7 @@ describe("BurgsModule.getPreview — Watabou river and coast", () => {
     });
     Object.assign(Routes, { isCrossroad: () => false, getConnectivityRate: () => 0 });
     vi.stubGlobal("grid", { cells: { temp: [20] } });
+    vi.spyOn(Koppen, "getClass").mockReturnValue("Cfb");
     // River 5 passes coastal cell 1 and meets the sea at cell 2; cell 4 is a riverless coast.
     vi.stubGlobal("pack", {
       cells: {

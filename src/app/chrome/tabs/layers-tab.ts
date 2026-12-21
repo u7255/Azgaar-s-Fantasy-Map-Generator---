@@ -15,9 +15,14 @@ export const LAYER_PRESETS: Record<string, string> = {
   cultural: t("Cultural map"),
   religions: t("Religions map"),
   provinces: t("Provinces map"),
-  biomes: t("Biomes map"),
   heightmap: t("Heightmap"),
   physical: t("Physical map"),
+  koppen: `${t("Climate")}: ${t("Köppen classes")}`,
+  biomes: `${t("Climate")}: ${t("Biomes")}`,
+  temperature: `${t("Climate")}: ${t("Temperature")}`,
+  precipitation: `${t("Climate")}: ${t("Precipitation")}`,
+  winds: `${t("Climate")}: ${t("Winds")}`,
+  currents: `${t("Climate")}: ${t("Currents")}`,
   poi: t("Places of interest"),
   goods: t("Goods and production"),
   trade: t("Trade map"),
@@ -78,7 +83,7 @@ function render(): void {
       if (!button) return [];
 
       const item = document.createElement("button");
-      item.dataset.layer = layer.id;
+      item.dataset.layerId = layer.id; // not data-layer: the map's [data-layer] rules would hit the button
       item.dataset.tip = sentences(
         t("Toggle {{- layer}}", { layer: button.label }),
         t("Ctrl + click to edit layer style")
@@ -92,7 +97,7 @@ function render(): void {
 }
 
 ensureEl("mapLayers").addEventListener("click", event => {
-  const id = (event.target as HTMLElement).closest("button")?.dataset.layer;
+  const id = (event.target as HTMLElement).closest("button")?.dataset.layerId;
   if (!id || !Layers.has(id)) return;
 
   if (isCtrlClick(event) && !options.map.viewOnly) return void Controllers.StyleEditor.open(id);

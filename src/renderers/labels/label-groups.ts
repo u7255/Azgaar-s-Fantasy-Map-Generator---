@@ -1,12 +1,13 @@
 import type { LabelGroup, LabelType } from "@/model/annotations/labels-generator";
 import { getConfiguredMapFontFamily } from "@/model/localization/map-fonts";
+import { Layers } from "@/renderers/layers";
 import type { StylesData } from "@/types/styles";
 import { log } from "@/utils/logger";
 
 type LabelGroupStyle = StylesData["labels"]["groups"][string];
 
 export function renderLabelGroups(root: ParentNode = document): void {
-  const labels = root.querySelector<SVGGElement>("#labels");
+  const labels = Layers.get("labels").find(root);
   if (!labels) throw new Error("Labels container not found");
 
   labels.replaceChildren();

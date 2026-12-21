@@ -10,11 +10,14 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { addControlCells, addControlPoints } from "@/ui/map/control-points";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
+import { errorText } from "@/utils/string-utils";
 
 let selectedRiver: Selection<SVGElement, unknown, HTMLElement, unknown>;
 
@@ -32,17 +35,17 @@ function open(id: string): void {
   setEditedRiver(Number(id.slice(5))); // keep the river rendered while it is edited
   selectedRiver = select<SVGElement, unknown>(`#${id}`).on("click", addControlPoint);
 
-  tip(
+  StatusLine.pin(
+    "riverEditor",
     sentences(
       t("Drag control points to change the river course"),
       t("Click on point to remove it"),
       t("Click on river to add additional control point"),
       t("For major changes please create a new river instead")
-    ),
-    true
+    )
   );
-  select("#debug").append("g").attr("id", "controlCells");
-  select("#debug").append("g").attr("id", "controlPoints");
+  addControlCells();
+  addControlPoints();
 
   renderDialog();
   ensureEl("riverEditor").dataset.entity = `river:${Number(id.slice(5))}`;
@@ -65,6 +68,13 @@ function renderDialog(): void {
   Dialog.destroy("riverEditor");
 
   const html = /* html */ `<div id="riverEditor" class="dialog">
+    <style>
+      #riverBody > div { padding: 0.1em; }
+      #riverBody div.label,
+      #riverBody input,
+      #riverBody select { display: inline-block; width: 7em; }
+      #riverBody div.label { line-height: 1.65em; }
+    </style>
     <div id="riverBody" style="padding-bottom: 0.3em">
       <div>
         <div class="label">${t("Name")}:</div>
@@ -247,20 +257,10 @@ function drawCells(cells: number[]): void {
 type PointDrag = D3DragEvent<SVGCircleElement, Point, Point>;
 
 function dragControlPoint(event: PointDrag): void {
-  const { r, fl } = pack.cells;
   const river = getRiver();
-
-  const { x: x0, y: y0 } = event;
-  const initCell = Pack.findCell(x0, y0);
-
-  let movedToCell: number | null = null;
 
   event.on("drag", function (this: SVGCircleElement, dragEvent: PointDrag) {
     const { x, y } = dragEvent;
-    const currentCell = Pack.findCell(x, y);
-
-    movedToCell = initCell !== currentCell ? currentCell! : null;
-
     this.setAttribute("cx", String(x));
     this.setAttribute("cy", String(y));
     select<SVGCircleElement, Point>(this).datum([rn(x, 1), rn(y, 1)]);
@@ -268,22 +268,20 @@ function dragControlPoint(event: PointDrag): void {
     drawCells(river.cells);
   });
 
-  event.on("end", () => {
-    if (movedToCell && !r[movedToCell]) {
-      // swap river data
-      r[initCell!] = 0;
-      r[movedToCell] = river.i;
-      const sourceFlux = fl[initCell!];
-      fl[initCell!] = fl[movedToCell];
-      fl[movedToCell] = sourceFlux;
-      redrawRiver();
-    }
-  });
+  event.on("end", settleCourse);
+}
+
+/** the course is settled: the cells follow it, the width follows their flux */
+function settleCourse(): void {
+  redrawRiver();
+  const river = getRiver();
+  Rivers.syncCells(river);
+  redrawRiverShape(river);
 }
 
 function redrawRiver(): void {
   const river = getRiver();
-  river.points = select("#controlPoints").selectAll("*").data() as Point[];
+  river.points = select("#controlPoints").selectAll("circle").data() as Point[];
   river.cells = river.points.map(([x, y]) => Pack.findCell(x, y)!);
 
   redrawRiverShape(river);
@@ -298,18 +296,18 @@ function addControlPoint(this: SVGElement, event: MouseEvent): void {
   const point: Point = [rn(x, 1), rn(y, 1)];
 
   const river = getRiver();
-  if (!river.points) river.points = select("#controlPoints").selectAll("*").data() as Point[];
+  if (!river.points) river.points = select("#controlPoints").selectAll("circle").data() as Point[];
 
   const index = getSegmentId(river.points, point, 2);
   river.points.splice(index, 0, point);
   drawControlPoints(river.points);
-  redrawRiver();
+  settleCourse();
 }
 
 function removeControlPoint(this: SVGCircleElement): void {
-  if (getRiver().cells.length <= 2) return void tip(t("A path needs at least two points."), false, "error");
+  if (getRiver().cells.length <= 2) return void toast(t("A path needs at least two points."), "error");
   this.remove();
-  redrawRiver();
+  settleCourse();
 
   const { cells } = getRiver();
   drawCells(cells);
@@ -350,7 +348,7 @@ function changeParent(this: HTMLInputElement): void {
   try {
     Rivers.setParent(r.i, +this.value);
   } catch (error) {
-    tip((error as Error).message, false, "error");
+    toast(errorText(error), "error");
     this.value = String(r.parent || r.i);
     return;
   }
@@ -373,7 +371,7 @@ function changeWidthFactor(this: HTMLInputElement): void {
 }
 
 function showRiverElevationProfile(): void {
-  const points = (select("#controlPoints").selectAll("*").data() as Point[]).map(([x, y]) => Pack.findCell(x, y)!);
+  const points = (select("#controlPoints").selectAll("circle").data() as Point[]).map(([x, y]) => Pack.findCell(x, y)!);
   const river = getRiver();
   const riverLen = rn(river.length * options.map.units.distance.scale);
   void Controllers.ElevationProfile.open(points, riverLen, true);
@@ -404,7 +402,7 @@ function closeRiverEditor(): void {
 
   selectedRiver.on("click", null);
   setEditedRiver(null);
-  clearMainTip();
+  StatusLine.unpin("riverEditor");
 
   if (isCellsLayerForced) Layers.hide("cells");
   isCellsLayerForced = false;

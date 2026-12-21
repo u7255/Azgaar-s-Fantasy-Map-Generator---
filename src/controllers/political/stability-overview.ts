@@ -5,7 +5,7 @@ import { STABILITY_PARTS, Stability, type StabilityPart } from "@/model/politica
 import { Dialog } from "@/ui/dialog/dialog";
 import { ECONOMY_COLORS, EconomyTerms, tone } from "@/ui/economy-view";
 import { currentEntityName } from "@/ui/entity-name";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -34,7 +34,7 @@ function open(stateId: number): void {
   const state = pack.states[stateId];
   if (!stateId || !state || state.removed) return;
   if (!Stability.get(stateId)) {
-    tip(EconomyTerms.noData(), true, "error", 5000);
+    toast(EconomyTerms.noData(), "error");
     return;
   }
 

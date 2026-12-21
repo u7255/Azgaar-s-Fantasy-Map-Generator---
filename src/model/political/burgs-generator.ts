@@ -1,11 +1,14 @@
-import { quadtree } from "d3";
+import { bisectLeft, quadtree } from "d3";
 import { CULTURE_TYPES, type CultureType, DEFAULT_CULTURE_TYPE } from "@/data/culture-types";
+import { KOPPEN_CODES, SUBARCTIC_CODES } from "@/data/koppen";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
 import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
 import { AUTO_BURG_LIMIT } from "@/model/options/options-schema";
+import { Biomes } from "@/model/physical/biomes-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { NON_NAVIGABLE_LAKE_SUBTYPES } from "@/model/physical/features-generator";
 import type { River } from "@/model/physical/river-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -70,6 +73,8 @@ export interface Burg {
   tags?: string[];
 }
 
+const BURG_STYLES = ["atlas", "illustrated", "watabou"] as const;
+
 // A burg that could become a port on a given water body.
 type PortCandidate = {
   burg: Burg;
@@ -77,15 +82,16 @@ type PortCandidate = {
   portFeatureId: number; // the water/drain feature the port trades on
   landFeature: number; // the landmass the burg sits on
   preferred: boolean; // safe harbour, capital harbour, or river port — promoted unconditionally
+  frozen?: boolean; // icebound coast: a port only where its landmass would have none
 };
 
 class BurgModule {
-  /** the burg icons (styled subdirectories included) and the port anchors, drawn around the anchor at
+  /** one icon set per burg style (a subdirectory of `burgs/`) and the port anchors, drawn around the anchor at
    * 10 user units per em, so a `size` of 1 draws the plain circle 1em wide */
   readonly iconSets = [
-    { id: "burgs", group: "Settlements", em: 10, paint: BURG_PAINT },
-    { id: "ports", group: "Settlements", em: 10, paint: BURG_PAINT }
-  ] as const satisfies readonly IconSet[];
+    ...BURG_STYLES.map(style => ({ id: `burgs-${style}` as const, group: "Settlements", em: 10, paint: BURG_PAINT })),
+    { id: "ports" as const, group: "Settlements", em: 10, paint: BURG_PAINT }
+  ] satisfies readonly IconSet[];
 
   generate() {
     const { cells } = pack;
@@ -119,8 +125,8 @@ class BurgModule {
           burgsQuadtree.add([x, y]);
         }
 
-        // reset if all cells were checked
-        if (i === sorted.length - 1) {
+        // reset if all cells were checked and capitals are still missing
+        if (i === sorted.length - 1 && burgs.length <= capitalsNumber) {
           log.warn("Cannot place capitals with current spacing. Trying again with reduced spacing");
           burgsQuadtree = quadtree();
           i = -1;
@@ -142,8 +148,7 @@ class BurgModule {
     };
 
     const generateTowns = () => {
-      const randomize = (score: number) => score * gauss(1, 3, 0, 20, 3);
-      const score = new Int16Array(cells.s.map(randomize));
+      const score = new Int16Array(cells.s.map(townScore));
       const sorted = populatedCells.sort((a, b) => score[b] - score[a]);
 
       const burgsNumber = getTownsNumber();
@@ -174,6 +179,7 @@ class BurgModule {
           });
           added++;
           cells.burg[cell] = burgId;
+          burgsQuadtree.add([x, y]);
         }
 
         spacing *= 0.5;
@@ -199,7 +205,10 @@ class BurgModule {
     }
 
     function getTownsNumber() {
-      if (isAutoBurgLimit()) return rn(populatedCells.length / 5 / (grid.points.length / 10000) ** 0.8);
+      if (isAutoBurgLimit()) {
+        const number = rn(populatedCells.length / 5 / (grid.points.length / 10000) ** 0.8);
+        return Math.min(number, Math.floor(populatedCells.length / 2)); // sparse graphs would put a burg in every cell
+      }
       return Math.min(options.generation.burgs.limit, populatedCells.length);
     }
   }
@@ -209,8 +218,7 @@ class BurgModule {
 
     if (port) return "Naval";
 
-    const haven = cells.haven[cellId];
-    if (haven !== undefined && features[cells.f[haven]].type === "lake") return "Lake";
+    if (cells.t[cellId] === 1 && features[cells.f[cells.haven[cellId]]].type === "lake") return "Lake"; // only coastal cells have a haven
 
     if (cells.h[cellId] > 60) return "Highland";
 
@@ -219,8 +227,8 @@ class BurgModule {
     const biome = cells.biome[cellId];
     const population = cells.pop[cellId];
     if (!cells.burg[cellId] || population <= 5) {
-      if (population < 5 && [1, 2, 3, 4].includes(biome)) return "Nomadic";
-      if (biome > 4 && biome < 10) return "Hunting";
+      if (population < 5 && Biomes.is(biome, "nomadic")) return "Nomadic";
+      if (Biomes.is(biome, "forest")) return "Hunting";
     }
 
     return DEFAULT_CULTURE_TYPE;
@@ -275,14 +283,14 @@ class BurgModule {
         const feature = pack.features[featureId];
         if (!feature || feature.cells <= 1) continue; // no navigable water body
         if (NON_NAVIGABLE_LAKE_SUBTYPES.has(feature.subtype)) continue;
-        if (temp[cells.g[burg.cell]] <= 0) continue; // frozen
+        const frozen = temp[cells.g[burg.cell]] <= 0;
 
         const portFeatureId =
           feature.type === "lake" && feature.outlet
             ? (Rivers.resolveLakeDrainFeature(featureId) ?? featureId)
             : featureId;
-        const preferred = (harbor && Boolean(burg.capital)) || harbor === 1; // safe harbour or capital
-        addCandidate({ burg, haven, portFeatureId, landFeature, preferred });
+        const preferred = !frozen && ((harbor && Boolean(burg.capital)) || harbor === 1); // safe harbour or capital
+        addCandidate({ burg, haven, portFeatureId, landFeature, preferred, frozen });
       } else {
         // river port candidate
         if (!Rivers.isNavigable(burg.cell)) continue;
@@ -298,7 +306,9 @@ class BurgModule {
   private selectPorts(candidates: PortCandidate[]): PortCandidate[] {
     const { cells } = pack;
     const rank = (candidate: PortCandidate) =>
-      (candidate.burg.capital ? -1000 : 0) + (candidate.haven !== null ? cells.harbor[candidate.burg.cell] : 0);
+      (candidate.frozen ? 2000 : 0) +
+      (candidate.burg.capital ? -1000 : 0) +
+      (candidate.haven !== null ? cells.harbor[candidate.burg.cell] : 0);
 
     const promoted = new Set<PortCandidate>();
     for (const c of candidates) if (c.preferred) promoted.add(c);
@@ -348,27 +358,43 @@ class BurgModule {
     return [rn(x0 + 0.95 * (xEdge - x0), 2), rn(y0 + 0.95 * (yEdge - y0), 2)];
   }
 
-  // Move a river burg off the river centerline onto a bank
+  // Move a river burg from the centreline onto the river-land edge, as far as its cell allows
   private shiftTowardsRiverBank(cellId: number, riversById: Map<number, River>): Point {
     const { cells } = pack;
     const [x, y] = cells.p[cellId];
-    const shift = Math.min(cells.fl[cellId] / 200, 0.6);
-
-    const tangent = this.getRiverTangent(cellId, riversById);
-    if (!tangent) {
+    const river = riversById.get(cells.r[cellId]);
+    const crossing = river && Rivers.getCrossing(river, cellId);
+    if (!crossing) {
       // No usable course (single-cell river, or cell missing from river path): nudge on axes
+      const shift = Math.min(cells.fl[cellId] / 200, 0.6);
       const xShifted = cellId % 2 ? x + shift : x - shift;
       const yShifted = cells.r[cellId] % 2 ? y + shift : y - shift;
       return this.withinCell(cellId, [rn(xShifted, 2), rn(yShifted, 2)]);
     }
 
-    // Perpendicular to the course
-    const [tx, ty] = tangent;
-    const length = Math.hypot(tx, ty);
+    const { point, flow, halfWidth } = crossing;
+    const length = Math.hypot(...flow);
+    const [nx, ny] = [-flow[1] / length, flow[0] / length];
+    const at = (d: number): Point => [rn(point[0] + nx * d, 2), rn(point[1] + ny * d, 2)];
+    const fits = (d: number) => Pack.findCell(...at(d)) === cellId;
+    if (!fits(0)) return [x, y]; // a moved anchor can lie outside the cell
+
     const side = cellId % 2 ? 1 : -1;
-    const xShifted = x + (-ty / length) * shift * side;
-    const yShifted = y + (tx / length) * shift * side;
-    return this.withinCell(cellId, [rn(xShifted, 2), rn(yShifted, 2)]);
+    if (fits(side * halfWidth)) return at(side * halfWidth);
+    if (fits(-side * halfWidth)) return at(-side * halfWidth);
+
+    // river wider than the cell: the cell edge closest to a bank
+    const reach = (d: number) => {
+      let [inside, outside] = [0, 1];
+      for (let i = 0; i < 10; i++) {
+        const mid = (inside + outside) / 2;
+        if (fits(d * mid)) inside = mid;
+        else outside = mid;
+      }
+      return d * inside;
+    };
+    const [near, far] = [reach(side * halfWidth), reach(-side * halfWidth)];
+    return at(Math.abs(far) > Math.abs(near) ? far : near);
   }
 
   // a shift past the edge of a tiny cell would put the burg in its neighbor: it stays at the centre then
@@ -377,27 +403,7 @@ class BurgModule {
     return Pack.findCell(...point) === cellId ? point : [x, y];
   }
 
-  // Local river course direction at a cell
-  private getRiverTangent(cellId: number, riversById: Map<number, River>): Point | null {
-    const { cells } = pack;
-    const river = riversById.get(cells.r[cellId]);
-    if (!river) return null;
-
-    const idx = river.cells.indexOf(cellId);
-    if (idx === -1) return null;
-
-    const prevCell = river.cells[idx - 1];
-    const nextCell = river.cells[idx + 1];
-    const from = prevCell !== undefined && prevCell >= 0 ? cells.p[prevCell] : cells.p[cellId];
-    const to = nextCell !== undefined && nextCell >= 0 ? cells.p[nextCell] : cells.p[cellId];
-
-    const tx = to[0] - from[0];
-    const ty = to[1] - from[1];
-    if (tx === 0 && ty === 0) return null;
-    return [tx, ty];
-  }
-
-  private definePopulation(burg: Burg) {
+  definePopulation(burg: Burg) {
     const cellId = burg.cell;
     let population = pack.cells.s[cellId] / 5;
     if (burg.capital) population *= 1.5;
@@ -491,7 +497,7 @@ class BurgModule {
         features: { port: false, plaza: true },
         order: 4,
         max: 0.8,
-        biomes: [1, 2, 3]
+        koppen: ["BWh", "BWk", "BSh"]
       },
       {
         name: "trading_post",
@@ -499,7 +505,7 @@ class BurgModule {
         order: 3,
         features: { plaza: true },
         max: 0.8,
-        biomes: [5, 6, 7, 8, 9, 10, 11, 12]
+        koppen: KOPPEN_CODES.filter(code => !code.startsWith("B"))
       },
       {
         name: "village",
@@ -576,8 +582,8 @@ class BurgModule {
         if (!isFit) continue;
       }
 
-      if (group.biomes) {
-        const isFit = group.biomes.includes(pack.cells.biome[burg.cell]);
+      if (group.koppen) {
+        const isFit = group.koppen.includes(Koppen.getClass(burg.cell));
         if (!isFit) continue;
       }
 
@@ -597,7 +603,7 @@ class BurgModule {
       }
 
       if (group.percentile) {
-        const index = populations.indexOf(burg.population as number);
+        const index = bisectLeft(populations, burg.population as number);
         const isFit = index >= Math.floor((populations.length * group.percentile) / 100);
         if (!isFit) continue;
       }
@@ -617,11 +623,7 @@ class BurgModule {
       this.defineFeatures(burg);
     });
 
-    const populations = pack.burgs
-      .filter(b => b.i && !b.removed)
-      .map(b => b.population as number)
-      .sort((a: number, b: number) => a - b); // ascending
-
+    const populations = this.getSortedPopulations();
     pack.burgs.forEach(burg => {
       if (!burg.i || burg.removed) return;
       this.defineGroup(burg, populations);
@@ -657,8 +659,7 @@ class BurgModule {
       return rn(2 - normalize(deg, 0, 180), 2);
     })();
 
-    const arableBiomes = cells.r[cell] ? [1, 2, 3, 4, 5, 6, 7, 8] : [5, 6, 7, 8];
-    const farms = +arableBiomes.includes(cells.biome[cell]);
+    const farms = +this.isArable(cell);
 
     const citadel = Number(burg.citadel ?? 0);
     const urban_castle = Number(citadel && each(2)(i as number));
@@ -696,6 +697,12 @@ class BurgModule {
     return { link, preview: `${link}&preview=1` };
   }
 
+  /** Farmed land: not too cold, and not too dry unless a river waters it */
+  private isArable(cell: number): boolean {
+    if (Koppen.is(cell, "E", ...SUBARCTIC_CODES)) return false;
+    return Boolean(pack.cells.r[cell]) || !Koppen.is(cell, "B");
+  }
+
   private createWatabouVillageLinks(burg: Burg) {
     const { cells, features } = pack;
     const { i, population, cell } = burg;
@@ -714,9 +721,7 @@ class BurgModule {
     const connectivityRate = Routes.getConnectivityRate(cell);
     tags.push(connectivityRate > 1 ? "highway" : connectivityRate === 1 ? "dead end" : "isolated");
 
-    const biome = cells.biome[cell];
-    const arableBiomes = cells.r[cell] ? [1, 2, 3, 4, 5, 6, 7, 8] : [5, 6, 7, 8];
-    if (!arableBiomes.includes(biome)) tags.push("uncultivated");
+    if (!this.isArable(cell)) tags.push("uncultivated");
     else if (each(6)(cell)) tags.push("farmland");
 
     const temp = grid.cells.temp[cells.g[cell]];
@@ -739,8 +744,8 @@ class BurgModule {
     const height = rn(width / 2.05);
 
     const style = (() => {
-      if ([1, 2].includes(biome)) return "sand";
-      if (temp <= 5 || [9, 10, 11].includes(biome)) return "snow";
+      if (Koppen.is(cell, "BW")) return "sand";
+      if (temp <= 5) return "snow";
       return "default";
     })();
 
@@ -824,11 +829,7 @@ class BurgModule {
     this.defineEmblem(burg);
     this.defineFeatures(burg);
 
-    const populations = pack.burgs
-      .filter(b => b.i && !b.removed)
-      .map(b => b.population as number)
-      .sort((a: number, b: number) => a - b); // ascending
-    this.defineGroup(burg, populations);
+    this.defineGroup(burg, this.getSortedPopulations());
     Object.assign(burg, Toponyms.burg(burg));
 
     pack.burgs.push(burg);
@@ -882,7 +883,7 @@ class BurgModule {
 
     for (const market of pack.markets ?? []) market.centerBurgId = newIds.get(market.centerBurgId) ?? 0;
 
-    const score = new Int16Array(cells.s.map(value => value * Math.random()));
+    const score = new Int16Array(cells.s.map(townScore));
     const sorted = cells.i.filter(i => score[i] > 0 && cells.culture[i]).sort((a, b) => score[b] - score[a]);
     const statesCount = states.filter(state => state.i && !state.removed).length;
     const burgsCount =
@@ -960,9 +961,7 @@ class BurgModule {
     if (group) {
       burg.group = group;
     } else {
-      const validBurgs = pack.burgs.filter(b => b.i && !b.removed);
-      const populations = validBurgs.map(b => b.population as number).sort((a, b) => a - b);
-      this.defineGroup(burg, populations);
+      this.defineGroup(burg, this.getSortedPopulations());
     }
   }
 
@@ -1116,7 +1115,7 @@ class BurgModule {
     const centered = pack.markets?.find(market => market.centerBurgId === burgId);
     if (centered) cells.market[cell] = centered.i;
     if (burg.port) burg.port = this.getPortWater(cell); // a port moved inland stops being one
-    if (!Routes.isConnected(cell)) Routes.connect(cell); // off the network it cannot trade
+    Routes.connect(cell); // off the network it cannot trade
     if (burg.label) Object.assign(burg.label, { dx: 0, dy: 0, pathPoints: undefined }); // a custom path no longer fits
   }
 
@@ -1144,6 +1143,14 @@ class BurgModule {
     burg.link = url.trim();
   }
 
+  /** populations of the living burgs, ascending: what group percentiles are counted against */
+  private getSortedPopulations(): number[] {
+    return pack.burgs
+      .filter(b => b.i && !b.removed)
+      .map(b => b.population as number)
+      .sort((a, b) => a - b);
+  }
+
   private living(burgId: number): Burg {
     const burg = pack.burgs[burgId];
     if (!burg || burg.removed) throw new Error(`Burg ${burgId} does not exist`);
@@ -1168,5 +1175,8 @@ class BurgModule {
 }
 
 export const Burgs = new BurgModule();
+
+/** a cell's suitability with some noise, good sites staying ahead */
+const townScore = (suitability: number) => suitability * gauss(1, 0.35, 0.3, 2, 3);
 
 export type BurgIconSetId = (typeof Burgs.iconSets)[number]["id"];

@@ -397,7 +397,7 @@ class ToponymsGenerator {
   ): Coined {
     const base = NameBases.resolve(baseId ?? pack.cultures[cultureId].base);
     const meaning = capital.meaning && Meanings.coinedIn(capital.meaning, base);
-    const people = this.getPeopleRoot(cultureId);
+    const people = this.getPeopleRoot(cultureId, base);
     const root = () => this.getCapitalRoot(meaning) ?? (people && P(OWN_PEOPLE) ? people : this.getLandRoot(base));
     const water = meaning?.pattern === "generic-of" ? meaning.tokens[1] : undefined;
     return this.coinLand(base, taken, this.getSite(capital), root, { size, water, after: meaning?.after });
@@ -529,11 +529,13 @@ class ToponymsGenerator {
     return new Set([...this.stateNames(), ...provinces.filter(p => p.i && !p.removed).map(({ name }) => name)]);
   }
 
-  /** A colony's meaning after the land it was settled from, as in New Oswinfall, and its name in a culture's base.
-   * Nothing when the name is too long to keep "new" */
-  colonyOf(root: string, cultureId: number, after?: PlaceRef): Coined | undefined {
+  /** A colony's meaning after the land it was settled from, as in New Oswinfall, and its name in a culture's base;
+   * a land named in another culture's tongue is adapted. Nothing when the name is too long to keep "new" */
+  colonyOf(root: string, cultureId: number, after?: PlaceRef, rootCulture = cultureId): Coined | undefined {
     const baseId = pack.cultures[cultureId].base;
-    const meaning = withAfter({ pattern: "relative", tokens: ["new", `~${root}`], origin: baseId }, after);
+    const base = NameBases.find(baseId);
+    const token = base ? this.borrow(root, rootCulture, base) : (`~${root}` as const);
+    const meaning = withAfter({ pattern: "relative", tokens: ["new", token], origin: baseId }, after);
     const { name, whole } = Meanings.compose(meaning, baseId);
     return whole ? { name, meaning } : undefined;
   }
@@ -689,10 +691,10 @@ class ToponymsGenerator {
   }
 
   // a state's own people, where no other state is named after them: Shwazen, or Portuz of Portuzian
-  private getPeopleRoot(cultureId: number): Token | undefined {
+  private getPeopleRoot(cultureId: number, base: NameBase): Token | undefined {
     const name = cultureId ? pack.cultures[cultureId].name : "";
     if (!/^\p{L}{3,}$/u.test(name)) return undefined;
-    const root: Token = `~${name.replace(ADJECTIVE, "")}`;
+    const root = Meanings.rootIn(name.replace(ADJECTIVE, ""), base); // as the base says it: Efratic is Evratik
     return pack.states.some(({ meaning, removed }) => !removed && meaning?.tokens[0] === root) ? undefined : root;
   }
 

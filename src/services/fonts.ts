@@ -4,11 +4,11 @@ import {
   getConfiguredMapFontFace
 } from "@/model/localization/map-fonts";
 import type { StylesData } from "@/types/styles";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { log } from "@/utils/logger";
 
-export type FontDefinition = {
+type FontDefinition = {
   family: string;
   src?: string;
   unicodeRange?: string;
@@ -404,10 +404,10 @@ function collectStyleFonts(node: unknown, families: Set<string>): void {
 export async function addGoogleFont(family: string): Promise<string | undefined> {
   const fontRanges = await fetchGoogleFont(family);
   if (!fontRanges) {
-    tip(t("Cannot fetch Google font for this value"), true, "error", 4000);
+    toast(t("Cannot fetch Google font for this value"), "error");
     return undefined;
   }
-  tip(t("Google font {{family}} is loading...", { family }), true, "warn", 4000);
+  toast(t("Google font {{family}} is loading...", { family }), "warn");
 
   const faces = fontRanges.map(
     ({ src, unicodeRange }) => new FontFace(family, src!, { unicodeRange, display: "block" })
@@ -415,12 +415,12 @@ export async function addGoogleFont(family: string): Promise<string | undefined>
   try {
     for (const fontFace of await Promise.all(faces.map(face => face.load()))) document.fonts.add(fontFace);
   } catch (error) {
-    tip(t("Failed to load Google font {{family}}", { family }), true, "error", 4000);
+    toast(t("Failed to load Google font {{family}}", { family }), "error");
     log.error(error);
     return undefined;
   }
   fonts.push(...fontRanges);
-  tip(t("Font {{family}} is added to the list", { family }), true, "success", 4000);
+  toast(t("Font {{family}} is added to the list", { family }), "success");
   return family;
 }
 
@@ -428,7 +428,7 @@ export async function addGoogleFont(family: string): Promise<string | undefined>
 export function addLocalFont(family: string): string {
   fonts.push({ family });
   document.fonts.add(new FontFace(family, `local(${family})`, { display: "block" }));
-  tip(t("Font {{family}} is added to the list", { family }), true, "success", 4000);
+  toast(t("Font {{family}} is added to the list", { family }), "success");
   return family;
 }
 
@@ -437,6 +437,6 @@ export function addWebFont(family: string, url: string): string {
   const src = `url('${url}')`;
   fonts.push({ family, src });
   document.fonts.add(new FontFace(family, src, { display: "block" }));
-  tip(t("Font {{family}} is added to the list", { family }), true, "success", 4000);
+  toast(t("Font {{family}} is added to the list", { family }), "success");
   return family;
 }

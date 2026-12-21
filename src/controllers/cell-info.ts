@@ -16,6 +16,7 @@ import {
   getFriendlyPrecipitation,
   getHeight
 } from "@/model/units";
+import { ClimateDisplay } from "@/renderers/climate-display";
 import { Dialog } from "@/ui/dialog/dialog";
 import { currentEntityName } from "@/ui/entity-name";
 import { debounce, getLatitude, getLongitude } from "@/utils/common-utils";
@@ -42,7 +43,7 @@ function cleanup(): void {
 }
 
 function renderDialog(): void {
-  const HTML = /* html */ `<div id="cellInfo" class="dialog stable">
+  const HTML = /* html */ `<div id="cellInfo" class="dialog stable" style="user-select: text">
     <p><b>${t("Cell")}:</b> <span id="infoCell"></span> <b>X:</b> <span id="infoX"></span> <b>Y:</b> <span id="infoY"></span></p>
     <p><b>${t("Latitude")}:</b> <span id="infoLat"></span></p>
     <p><b>${t("Longitude")}:</b> <span id="infoLon"></span></p>
@@ -55,6 +56,7 @@ function renderDialog(): void {
     <p><b>${t("Elevation")}:</b> <span id="infoElevation">0</span></p>
     <p><b>${t("Depth")}:</b> <span id="infoDepth">0</span></p>
     <p><b>${t("Temperature")}:</b> <span id="infoTemp">0</span></p>
+    <p><b>${t("Wind")}:</b> <span id="infoWind"></span></p>
     <p><b>${t("Biome")}:</b> <span id="infoBiome">n/a</span></p>
     <p><b>${t("State")}:</b> <span id="infoState">n/a</span></p>
     <p><b>${t("Province")}:</b> <span id="infoProvince">n/a</span></p>
@@ -102,6 +104,7 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoElevation", getElevation(feature, cells.h[cellId]));
   set("infoDepth", getDepth(feature, point));
   set("infoTemp", convertTemperature(grid.cells.temp[gridCellId]));
+  set("infoWind", ClimateDisplay.getWind(...point, null));
   set("infoPrec", cells.h[cellId] >= 20 ? getFriendlyPrecipitation(cellId, pack, grid) : "n/a");
   set("infoRiver", cells.h[cellId] >= 20 && cells.r[cellId] ? getRiverInfo(cells.r[cellId]) : "no");
   set("infoState", getStateInfo(cellId));
@@ -111,7 +114,10 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoPopulation", getFriendlyPopulation(cellId));
   set("infoBurg", getNamedInfo({ type: "burg", id: cells.burg[cellId] }));
   set("infoFeature", featureId ? `${feature.subtype || feature.type} (${featureId})` : "n/a");
-  set("infoBiome", currentEntityName({ type: "biome", id: cells.biome[cellId] }));
+  set(
+    "infoBiome",
+    currentEntityName({ type: "biome", id: cells.biome[cellId] }, options.map.biomes[cells.biome[cellId]]?.name)
+  );
   const good = Goods.get(cells.good[cellId]);
   set("infoGood", good ? `${currentEntityName({ type: "good", id: good.i })} (${good.i})` : "no");
   set("infoMarket", getMarketInfo(cells.market?.[cellId]));

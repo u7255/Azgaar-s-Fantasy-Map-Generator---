@@ -148,9 +148,7 @@ class MapIntegrityModule {
           fail("route-links", from);
       }
     }
-    // the cache is private: read it as a diagnostic, never write it
-    const cached = (Routes as unknown as { connections?: Map<string, boolean> }).connections;
-    for (const key of cached?.keys() ?? []) if (!routePairs.has(key)) fail("route-cache", key);
+    for (const key of Routes.listConnections()) if (!routePairs.has(key)) fail("route-cache", key);
 
     for (const journey of pack.journeys ?? []) {
       for (const segment of journey.segments) {
@@ -221,8 +219,10 @@ class MapIntegrityModule {
     }
 
     for (const key of CELL_ARRAYS) if (cells[key]?.length !== n) fail("cell-arrays", key);
+    const isLandBiome = options.map.biomes.map(biome => !biome.types?.includes("water"));
     for (let cell = 0; cell < n; cell++) {
-      if (!Number.isFinite(cells.pop?.[cell]) || (land(cell) && !cells.biome?.[cell])) fail("cell-values", cell);
+      if (!Number.isFinite(cells.pop?.[cell]) || (land(cell) && !isLandBiome[cells.biome?.[cell]]))
+        fail("cell-values", cell);
     }
     for (const feature of features) {
       if (!feature) continue;

@@ -1,4 +1,5 @@
 import { mean } from "d3";
+import { SUBARCTIC_CODES } from "@/data/koppen";
 import {
   BRIDGE_ADJECTIVES,
   BRIGAND_ANIMALS,
@@ -9,6 +10,7 @@ import {
   DANCE_GUESTS,
   DANCE_TYPES,
   ENCOUNTER_KINDS,
+  getMigratingAnimals,
   HILL_MONSTER_ADJECTIVES,
   HILL_MONSTER_HABITS,
   HILL_MONSTER_SPECIES,
@@ -26,7 +28,6 @@ import {
   JOUST_VIRTUES,
   LIBRARY_TYPES,
   MARKER_PINS,
-  MIGRATING_ANIMALS,
   MIRAGE_ADJECTIVES,
   NECROPOLIS_LEGENDS,
   NECROPOLIS_TYPES,
@@ -37,7 +38,8 @@ import {
   STATUE_SCRIPTS,
   STATUE_VARIANTS,
   WATER_SOURCE_TYPES,
-  WATERFALL_DESCRIPTIONS
+  WATERFALL_DESCRIPTIONS,
+  WETLAND_ANIMALS
 } from "@/data/markers";
 import { DEAL_KINDS, Deals } from "@/model/economy/deals";
 import { Goods } from "@/model/economy/goods-generator";
@@ -46,6 +48,8 @@ import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Icons } from "@/model/icons";
 import { type LocalizedNames, refreshEntityLocalizedNames } from "@/model/localization/localized-names";
+import { Biomes } from "@/model/physical/biomes-generator";
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Names } from "@/model/society/names/names-generator";
 import { Dates } from "@/model/story/dates";
@@ -110,6 +114,27 @@ type MarkerConfig = {
   weight?: (cell: number) => number;
   add: (marker: Marker, cell: number) => void;
 };
+
+// candidates are land cells picked by terrain or people alone, so their count grows with the cells density
+const AREA_MARKERS = new Set([
+  "volcanoes",
+  "hot-springs",
+  "battlefields",
+  "dungeons",
+  "hill-monsters",
+  "sacred-forests",
+  "sacred-pineries",
+  "sacred-palm-groves",
+  "statues",
+  "ruins",
+  "migration",
+  "mirage",
+  "caves",
+  "rifts",
+  "disturbed-burials",
+  "necropolises",
+  "encounters"
+]);
 
 type MarkerBase = Pick<MarkerConfig, "icon" | "type" | "dx" | "dy" | "px" | "size" | "pin" | "fill" | "stroke">;
 
@@ -176,10 +201,12 @@ class MarkersModule {
   generate() {
     this.resetConfig();
     pack.markers = [];
+    this.occupied = [];
     this.generateTypes();
   }
 
   regenerate() {
+    this.occupied = [];
     pack.markers = pack.markers.filter(({ lock, cell }) => {
       if (!lock) return false;
       this.occupied[cell] = true;
@@ -727,7 +754,8 @@ class MarkersModule {
 
         const candidates = Array.from(list(pack));
         const weights = weight && candidates.map(weight);
-        let quantity = this.getQuantity(candidates, min, each, multiplier);
+        const density = AREA_MARKERS.has(type) ? options.map.graph.points / 10000 : 1;
+        let quantity = this.getQuantity(candidates, min, each * density, multiplier);
         // uncomment for debugging:
         // console.info(`${icon} ${type}: each ${each} of ${candidates.length}, min ${min} candidates. Got ${quantity}`);
 
@@ -1194,7 +1222,13 @@ class MarkersModule {
   // Sacred forests spawn on temperate forests
   private listSacredForests({ cells }: PackedGraph) {
     return cells.i.filter(
-      i => !this.occupied[i] && cells.culture[i] && cells.religion[i] && [6, 8].includes(cells.biome[i])
+      i =>
+        !this.occupied[i] &&
+        cells.culture[i] &&
+        cells.religion[i] &&
+        Biomes.is(cells.biome[i], "forest") &&
+        Koppen.is(i, "C", "D") &&
+        !Koppen.is(i, ...SUBARCTIC_CODES)
     );
   }
 
@@ -1211,7 +1245,14 @@ class MarkersModule {
 
   // Sacred pineries spawn on boreal forests
   private listSacredPineries({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.culture[i] && cells.religion[i] && cells.biome[i] === 9);
+    return cells.i.filter(
+      i =>
+        !this.occupied[i] &&
+        cells.culture[i] &&
+        cells.religion[i] &&
+        Biomes.is(cells.biome[i], "forest") &&
+        Koppen.is(i, ...SUBARCTIC_CODES)
+    );
   }
 
   private addSacredPinery(marker: Marker, cell: number) {
@@ -1232,8 +1273,8 @@ class MarkersModule {
         !this.occupied[i] &&
         cells.culture[i] &&
         cells.religion[i] &&
-        cells.biome[i] === 1 &&
         cells.pop[i] > 1 &&
+        Koppen.is(i, "BWh") &&
         Routes.isConnected(i)
     );
   }
@@ -1267,10 +1308,10 @@ class MarkersModule {
 
     const locality = ((height: number, biome: number) => {
       if (height >= 70) return "highlander";
-      if ([1, 2].includes(biome)) return "desert";
-      if ([3, 4].includes(biome)) return "mounted";
-      if ([5, 6, 7, 8, 9].includes(biome)) return "forest";
-      if (biome === 12) return "swamp";
+      if (Biomes.is(biome, "desert")) return "desert";
+      if (Biomes.is(biome, "nomadic")) return "mounted";
+      if (Biomes.is(biome, "forest")) return "forest";
+      if (Biomes.is(biome, "wetland")) return "swamp";
       return "angry";
     })(height, biome);
 
@@ -1287,10 +1328,10 @@ class MarkersModule {
 
   /** Pirates prey on the sea routes between busy markets: the busiest route through the cell */
   private weighPirates(cell: number) {
-    const { cells, routes } = pack;
+    const { cells } = pack;
     let best = 0;
     for (const routeId of new Set(Object.values(cells.routes[cell] ?? {}))) {
-      const points = routes.find(route => route.i === routeId)?.points;
+      const points = Routes.byId(routeId)?.points;
       if (!points?.length) continue;
       best = Math.max(best, this.getMarketTrade(points[0][2]) + this.getMarketTrade(last(points)[2]));
     }
@@ -1422,13 +1463,13 @@ class MarkersModule {
 
   /** The neighbor state a road leads to from the cell that it trades with under the most tariffs */
   private getCustomsBorder(cell: number): { state: number; tariffs: number } | undefined {
-    const { cells, routes } = pack;
+    const { cells } = pack;
     const own = cells.state[cell];
     let border: { state: number; tariffs: number } | undefined;
     for (const [neighbor, routeId] of Object.entries(cells.routes[cell] ?? {})) {
       const state = cells.state[+neighbor];
       if (!own || !state || state === own) continue;
-      if (routes.find(route => route.i === routeId)?.group !== "roads") continue;
+      if (Routes.byId(routeId)?.group !== "roads") continue;
       const tariffs = this.trade.tariffs.get(this.getStatePair(own, state)) || 0;
       if (tariffs > (border?.tariffs ?? 0)) border = { state, tariffs };
     }
@@ -1512,14 +1553,18 @@ class MarkersModule {
     marker.note = legend;
   }
 
+  /** the animals of the cell's climate, or of its wetland */
+  private getMigrants(cell: number): string[] | undefined {
+    if (Biomes.is(pack.cells.biome[cell], "wetland")) return WETLAND_ANIMALS;
+    return getMigratingAnimals(Koppen.getClass(cell));
+  }
+
   private listMigrations({ cells }: PackedGraph) {
-    return cells.i.filter(
-      i => !this.occupied[i] && cells.h[i] >= 20 && cells.pop[i] <= 2 && MIGRATING_ANIMALS[cells.biome[i]]
-    );
+    return cells.i.filter(i => !this.occupied[i] && cells.h[i] >= 20 && cells.pop[i] <= 2 && this.getMigrants(i));
   }
 
   private addMigration(marker: Marker, cell: number) {
-    const animalChoice = ra(MIGRATING_ANIMALS[pack.cells.biome[cell]] ?? ["Birds"]);
+    const animalChoice = ra(this.getMigrants(cell) ?? ["Birds"]);
 
     const name = `${animalChoice} migration`;
     const legend = `A huge group of ${animalChoice.toLowerCase()} are migrating, whether part of their annual routine, or something more extraordinary.`;
@@ -1545,7 +1590,7 @@ class MarkersModule {
   }
 
   private listMirage({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.biome[i] === 1);
+    return cells.i.filter(i => !this.occupied[i] && cells.h[i] >= 20 && Koppen.is(i, "BWh"));
   }
 
   private addMirage(marker: Marker, _cell: number) {
@@ -1565,7 +1610,7 @@ class MarkersModule {
 
     let formation = rw(CAVE_FORMATIONS);
     const toponym = Names.getCulture(cells.culture[cell]);
-    if (cells.biome[cell] === 11) {
+    if (Koppen.is(cell, "EF")) {
       formation = `Glacial ${formation}`;
     }
     const name = `${toponym} ${formation}`;
@@ -1577,7 +1622,7 @@ class MarkersModule {
   private listPortals({ burgs }: PackedGraph) {
     return burgs
       .slice(1, Math.ceil(burgs.length / 10) + 1)
-      .filter(({ cell }) => !this.occupied[cell])
+      .filter(({ cell, removed }) => !removed && !this.occupied[cell])
       .map(burg => burg.cell);
   }
 
@@ -1594,7 +1639,9 @@ class MarkersModule {
   }
 
   private listRifts({ cells }: PackedGraph) {
-    return cells.i.filter(i => !this.occupied[i] && cells.pop[i] <= 3 && pack.biomes[cells.biome[i]].habitability);
+    return cells.i.filter(
+      i => !this.occupied[i] && cells.pop[i] <= 3 && options.map.biomes[cells.biome[i]].habitability
+    );
   }
 
   private addRift(marker: Marker, _cell: number) {
@@ -1649,7 +1696,7 @@ class MarkersModule {
 
     const { cells } = pack;
     const cultureName = Names.getCulture(cells.culture[cell]);
-    const biomeName = (pack.biomes[cells.biome[cell]]?.name || "wilderness").toLowerCase();
+    const biomeName = (options.map.biomes[cells.biome[cell]]?.name || "wilderness").toLowerCase();
 
     const { subject, verb } = ra(ENCOUNTER_KINDS);
 

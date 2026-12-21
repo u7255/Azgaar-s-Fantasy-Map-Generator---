@@ -5,7 +5,9 @@ const mocks = vi.hoisted(() => ({
   openEditor: vi.fn((_element: Element) => true),
   reveal: vi.fn()
 }));
-vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => true } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, isOn: () => true }
+}));
 vi.mock("@/ui/map/reveal", () => ({ openEntity: () => undefined, revealEntity: mocks.reveal }));
 vi.mock("@/ui/map/viewbox-events", () => ({ openEditor: mocks.openEditor }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
@@ -28,8 +30,8 @@ beforeEach(() => {
   ContextMenu.close();
   vi.clearAllMocks();
   document.body.innerHTML = /* html */ `<svg id="map"><g id="viewbox">
-    <g id="labels"><text id="stateLabel1"></text></g>
-    <g id="burgIcons"><g data-id="1"><use id="burgIcon"></use></g><use id="burg1"></use></g>
+    <g id="labels" data-layer="labels"><text id="stateLabel1"></text></g>
+    <g id="burgIcons" data-layer="burgIcons"><g data-id="1"><use id="burgIcon"></use></g><use id="burg1"></use></g>
   </g></svg>`;
   Object.assign(Pack, { findCell: () => 1 });
   globalThis.pack = {
@@ -53,7 +55,6 @@ beforeEach(() => {
       { i: 0, name: "Neutrals" },
       { i: 1, name: "Ardenia" }
     ],
-    biomes: [{ i: 0, name: "Marine" }],
     provinces: [],
     cultures: [],
     religions: [],
@@ -63,6 +64,7 @@ beforeEach(() => {
     markers: [],
     zones: []
   } as unknown as typeof pack;
+  options.map.biomes = [{ i: 0, name: "Marine" }] as typeof options.map.biomes;
 });
 
 describe("context menu", () => {
@@ -78,7 +80,7 @@ describe("context menu", () => {
     pack.burgs[1].localizedNames = {
       zh: createLocalizedName({ text: "谷镇", sourceName: "Vaeltown" })
     };
-    pack.biomes[0].localizedNames = {
+    options.map.biomes[0].localizedNames = {
       zh: createLocalizedName({ text: "海洋", sourceName: "Marine" })
     };
     rightClick("stateLabel1", "burgIcon");

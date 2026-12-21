@@ -4,12 +4,16 @@ import { offerNamesIn } from "@/controllers/society/named-places";
 import { Markets } from "@/model/economy/markets-generator";
 import { Prosperity } from "@/model/economy/prosperity";
 import { MapEntities } from "@/model/map-entities";
+import { Climate } from "@/model/physical/climate/climate";
+import { Koppen } from "@/model/physical/climate/koppen";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Meanings } from "@/model/society/names/meanings";
 import { Toponyms } from "@/model/society/names/toponyms-generator";
+import { Dates } from "@/model/story/dates";
+import { Lore } from "@/model/story/lore";
 import { Tags } from "@/model/tags";
-import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/units";
+import { convertTemperature, getHeight } from "@/model/units";
 import { removeEmblem } from "@/renderers/draw-emblems";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
@@ -21,7 +25,8 @@ import { EconomyTerms, prosperityTip, renderProsperity } from "@/ui/economy-view
 import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
-import { clearMainTip, tip } from "@/ui/tooltips";
+import { StatusLine } from "@/ui/status-line";
+import { toast } from "@/ui/toasts";
 import { openURL } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
@@ -29,7 +34,7 @@ import { rn } from "@/utils/number-utils";
 import { MAX_ZOOM, PAN_ZOOM_IDENTITY, type PanZoom, panBy, zoomAt } from "@/utils/pan-zoom-utils";
 import { errorText } from "@/utils/string-utils";
 
-let selected: Selection<SVGElement, unknown, HTMLElement, unknown> | null = null;
+let selected: Selection<SVGElement, unknown, null, undefined> | null = null;
 let selectedId: number | null = null;
 let previewTransform: PanZoom = { ...PAN_ZOOM_IDENTITY };
 let previewMaxZoom = MAX_ZOOM;
@@ -43,8 +48,8 @@ function open(id: number | string): void {
   Layers.show("burgIcons", "labels");
 
   selectedId = +id;
-  selected = select<SVGElement, unknown>("#labels").select<SVGElement>(`[data-label-type='burg'][data-id='${id}']`);
-  if (!selected.size()) selected = select<SVGElement, unknown>("#burgIcons").select<SVGElement>(`[data-id='${id}']`);
+  selected = select(Layers.get("labels").find()).select<SVGElement>(`[data-label-type='burg'][data-id='${id}']`);
+  if (!selected.size()) selected = select(Layers.get("burgIcons").find()).select<SVGElement>(`[data-id='${id}']`);
 
   renderDialog();
   ensureEl("burgEditor").dataset.entity = `burg:${selectedId}`;
@@ -53,6 +58,7 @@ function open(id: number | string): void {
   Dialog.open("burgEditor", {
     title: t("Edit Burg"),
     onClose: closeBurgEditor,
+    onRefresh: showClimate, // the temperature follows the current date
     position: { my: "left top", at: "left+10 top+10", of: "svg" }
   });
   updateBurgValues(); // after opening: moving a loading iframe into the window would restart its navigation
@@ -61,29 +67,38 @@ function open(id: number | string): void {
 function renderDialog(): void {
   Dialog.destroy("burgEditor");
   const editorHtml = /* html */ `<div id="burgEditor" class="dialog" data-burg-id="${getSelectedId()}">
+      <style>
+        #burgBody > div > div { padding: 0.1em; }
+        #burgBody div.label { display: inline-block; width: 6.5em; }
+        #burgBody select,
+        #burgBody input { width: 9em; }
+        #burgEditor .burgFeature { padding: 1px; }
+        #burgPreviewObject > iframe { position: absolute; border: none; pointer-events: none; transform-origin: 0 0; }
+        #burgEditor .burgFeature.inactive { color: #ddd }
+        #burgEditor .burgFeature.inactive:hover { color: #abaaaa }
+      </style>
       <div id="burgBody" style="padding-bottom: 0.3em">
-        <div style="display: flex; align-items: center">
-          <svg data-tip="${sentences(t("Burg emblem"), t("Click to edit"))}" class="pointer" viewBox="0 0 200 200" width="13em" height="13em">
-            <use id="burgEmblem"></use>
-          </svg>
-          <div style="display: grid; grid-auto-rows: minmax(2em, auto)">
-            <div id="burgProvinceAndState" style="font-weight: bold; max-width: 16em"></div>
-            <div>
-              <div class="label">${t("Name")}:</div>
-              <div id="burgNameBlock">
-                <span id="burgName"></span>
-                ${nameEditButton("burgNameEdit")}
-                <div id="burgMeaning" data-tip="${t("Meaning")}"></div>
-              </div>
+        <div style="display: flex; align-items: center; gap: 1em">
+          <div style="flex-shrink: 0; width: 12em">
+            <div id="burgProvinceAndState" style="font-weight: bold; text-align: center; margin-bottom: 0.5em"></div>
+            <svg data-tip="${sentences(t("Burg emblem"), t("Click to edit"))}" class="pointer" viewBox="0 0 200 200" width="13em" height="13em">
+              <use id="burgEmblem"></use>
+            </svg>
+          </div>
+          <div style="display: grid; grid-template-columns: 100%; grid-auto-rows: minmax(1.6em, auto); width: 19em">
+            <div style="display: flex; white-space: nowrap">
+              <span id="burgName" style="margin-right: 0.3em; font-weight: bold"></span>
+              <span id="burgMeaning" style="color: #666; margin-right: 0.3em; overflow: hidden; text-overflow: ellipsis"></span>
+              ${nameEditButton("burgNameEdit")}
             </div>
             <div data-tip="${t("Select burg group. Groups defines burg icon, label size and style")}">
               <div class="label">${t("Group")}:</div>
-              <select id="burgGroup" style="width: 9em"></select>
+              <select id="burgGroup"></select>
               <span id="burgGroupConfigure" data-tip="${t("Configure burg groups")}" class="icon-cog pointer"></span>
             </div>
             <div data-tip="${t("Select burg type. Type slightly affects emblem generation")}">
               <div class="label">${t("Type")}:</div>
-              <select id="burgType" style="width: 9em">
+              <select id="burgType">
                 <option value="Generic">${t("Generic")}</option>
                 <option value="River">${t("River")}</option>
                 <option value="Lake">${t("Lake")}</option>
@@ -95,25 +110,21 @@ function renderDialog(): void {
             </div>
             <div data-tip="${t("Select dominant culture")}">
               <div class="label">${t("Culture")}:</div>
-              <select id="burgCulture" style="width: 9em"></select>
+              <select id="burgCulture"></select>
             </div>
             <div data-tip="${t("Set burg population")}">
               <div class="label">${t("Population")}:</div>
-              <input id="burgPopulation" type="number" min="0" step="1" style="width: 9em" />
+              <input id="burgPopulation" type="number" min="0" step="1" />
             </div>
-            <div data-tip="${t("Burg average yearly temperature")}" style="display: flex; justify-content: space-between">
-              <div>
-                <div class="label">${t("Temperature")}:</div>
-                <span id="burgTemperature"></span>
-              </div>
-              <div style="display: flex; gap: 0.5em">
-                <i class="icon-info-circled" id="burgTemperatureLikeIn"></i>
-                <i
-                  id="burgTemperatureGraph"
-                  data-tip="${t("Show temperature graph for the burg")}"
-                  class="icon-chart-area pointer"
-                ></i>
-              </div>
+            <div style="white-space: nowrap">
+              <div class="label">${t("Climate")}:</div>
+              <span id="burgClimate"></span>
+              <span
+                id="burgTemperatureGraph"
+                data-tip="${t("Show temperature graph for the burg")}"
+                class="icon-temperature-high pointer"
+                style="margin-left: 0.2em"
+              ></span>
             </div>
             <div data-tip="${t("Burg height above mean sea level")}">
               <div class="label">${t("Elevation")}:</div>
@@ -125,46 +136,46 @@ function renderDialog(): void {
                 id="burgCapital"
                 data-tip="${sentences(t("Shows whether the burg is a state capital"), t("Click to toggle"))}"
                 data-feature="capital"
-                class="burgFeature icon-star"
+                class="burgFeature icon-star pointer"
               ></span>
               <span
                 id="burgPort"
                 data-tip="${sentences(t("Shows whether the burg is a port"), t("Click to toggle"))}"
                 data-feature="port"
-                class="burgFeature icon-anchor"
+                class="burgFeature icon-anchor pointer"
               ></span>
               <span
                 id="burgCitadel"
                 data-tip="${sentences(t("Shows whether the burg has a citadel (castle)"), t("Click to toggle"))}"
                 data-feature="citadel"
-                class="burgFeature icon-chess-rook"
+                class="burgFeature icon-chess-rook pointer"
                 style="font-size: 1.1em"
               ></span>
               <span
                 id="burgWalls"
                 data-tip="${sentences(t("Shows whether the burg is walled"), t("Click to toggle"))}"
                 data-feature="walls"
-                class="burgFeature icon-fort-awesome"
+                class="burgFeature icon-fort-awesome pointer"
               ></span>
               <span
                 id="burgPlaza"
                 data-tip="${sentences(t("Shows whether the burg is a trade center (market center)"), t("Click to toggle"))}"
                 data-feature="plaza"
-                class="burgFeature icon-store"
+                class="burgFeature icon-store pointer"
                 style="font-size: 1em"
               ></span>
               <span
                 id="burgTemple"
                 data-tip="${sentences(t("Shows whether the burg is a religious center"), t("Click to toggle"))}"
                 data-feature="temple"
-                class="burgFeature icon-chess-bishop"
+                class="burgFeature icon-chess-bishop pointer"
                 style="font-size: 1.1em; margin-left: 3px"
               ></span>
               <span
                 id="burgShanty"
                 data-tip="${sentences(t("Shows whether the burg has a shanty town"), t("Click to toggle"))}"
                 data-feature="shanty"
-                class="burgFeature icon-campground"
+                class="burgFeature icon-campground pointer"
                 style="font-size: 1em"
               ></span>
             </div>
@@ -188,7 +199,6 @@ function renderDialog(): void {
                 placeholder="${t("Tags")}"
                 autocorrect="off"
                 spellcheck="false"
-                style="width: 9em"
               />
             </div>
           </div>
@@ -328,11 +338,7 @@ function updateBurgValues(): void {
       )
   );
 
-  const temperature = grid.cells.temp[pack.cells.g[b.cell]];
-  ensureEl("burgTemperature").innerHTML = convertTemperature(temperature);
-  ensureEl("burgTemperatureLikeIn").dataset.tip = t("Average yearly temperature is like in {{place}}", {
-    place: getTemperatureLikeness(temperature)
-  });
+  showClimate();
   ensureEl("burgElevation").innerHTML = getHeight(pack.cells.h[b.cell]);
 
   ensureEl("burgCapital").classList.toggle("inactive", !b.capital);
@@ -358,11 +364,15 @@ function updateBurgValues(): void {
   updateBurgPreview(b);
 }
 
-/** Show the burg's name and under it what the name says; a proper name says nothing but a gloss of the user's */
+/** Show the burg's name and after it what the name says; a proper name says nothing but a gloss of the user's */
 function showName(burg: Burg): void {
   ensureEl("burgName").textContent = currentEntityName({ type: "burg", id: burg.i }, burg.name);
   const says = burg.meaning && (burg.meaning.pattern !== "proper" || burg.meaning.gloss);
-  ensureEl("burgMeaning").textContent = says ? Meanings.gloss(burg.meaning!) : "";
+  const gloss = says ? Meanings.gloss(burg.meaning!) : "";
+  const meaning = ensureEl("burgMeaning");
+  meaning.hidden = !gloss;
+  meaning.textContent = `(${gloss})`;
+  meaning.dataset.tip = t("Meaning");
 }
 
 function editName(): void {
@@ -471,7 +481,7 @@ function togglePort(burgId: number): void {
 
 function toggleCapital(burgId: number): void {
   if (pack.burgs[burgId].capital) {
-    tip(t("To change capital please assign a capital status to another burg of this state"), false, "error");
+    toast(t("To change capital please assign a capital status to another burg of this state"), "error");
     return;
   }
   if (tryEdit(() => Burgs.setCapital(burgId))) Layers.draw("burgIcons", "labels");
@@ -483,7 +493,7 @@ function tryEdit(edit: () => void): boolean {
     edit();
     return true;
   } catch (error) {
-    tip(errorText(error), false, "error");
+    toast(errorText(error), "error");
     return false;
   }
 }
@@ -556,7 +566,6 @@ function applyPreviewTransform(): void {
   const frame = container.querySelector<HTMLIFrameElement>("iframe");
   if (!frame) return;
   const { k, x, y } = previewTransform;
-  frame.style.transformOrigin = "0 0";
   frame.style.transform = `translate(${x}px, ${y}px) scale(${k / previewCommittedK})`;
   frame.style.left = "0";
   frame.style.top = "0";
@@ -663,9 +672,6 @@ function updateBurgPreview(burg: Burg): void {
   const container = ensureEl("burgPreviewObject");
   container.innerHTML = "";
   const frame = document.createElement("iframe");
-  frame.style.position = "absolute";
-  frame.style.border = "none";
-  frame.style.pointerEvents = "none";
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
   frame.src = preview;
   container.insertBefore(frame, null);
@@ -704,7 +710,7 @@ function setCustomPreview(): void {
       try {
         Burgs.setLink(id, String(link ?? ""));
       } catch (error) {
-        tip((error as Error).message, false, "error");
+        toast(errorText(error), "error");
       }
       updateBurgPreview(burg);
     }
@@ -729,13 +735,13 @@ function toggleRelocateBurg(): void {
   ensureEl("burgRelocate").classList.toggle("pressed");
   if (ensureEl("burgRelocate").classList.contains("pressed")) {
     select<SVGGElement, unknown>("#viewbox").style("cursor", "crosshair").on("click", relocateBurgOnClick);
-    tip(t("Click on map to relocate burg. Hold Shift for continuous move"), true);
+    StatusLine.pin("burgRelocate", t("Click on map to relocate burg. Hold Shift for continuous move"));
     if (!Layers.isOn("cells")) {
       Layers.show("cells");
       isCellsLayerForced = true;
     }
   } else {
-    clearMainTip();
+    StatusLine.unpin("burgRelocate");
     applyDefaultViewboxEvents();
     if (isCellsLayerForced) {
       Layers.hide("cells");
@@ -753,6 +759,22 @@ function relocateBurgOnClick(this: SVGGElement, event: MouseEvent): void {
 
 function editBurgLegend(): void {
   void Controllers.NotesEditor.open({ type: "burg", id: getSelectedId() });
+}
+
+/** the Köppen class of the burg and its temperature on the current date */
+function showClimate(): void {
+  const burg = pack.burgs[getSelectedId()];
+  if (!burg || burg.removed) return; // regenerated away
+  const { cell } = burg;
+  const climate = Koppen.getClass(cell);
+  const temperature = Climate.getDay(Lore.getDay()).temp[pack.cells.g[cell]];
+  const { month, day } = options.map.lore.calendar;
+  const shown = ensureEl("burgClimate");
+  shown.textContent = `${Koppen.getShortName(climate)}, ${convertTemperature(temperature)}`;
+  shown.parentElement!.dataset.tip = sentences(
+    Koppen.getLabel(climate),
+    `${t("Temperature")}, ${day} ${Dates.monthName(month)}`
+  );
 }
 
 function showTemperatureGraph(): void {

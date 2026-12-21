@@ -123,7 +123,7 @@ export interface Module {
 
 // explicit inputs → data out. Deterministic, no DOM, trivially unit-tested
 function generate(seed: string): Module[] {
-  Math.random = Alea(seed); // seed once; same seed - same world
+  const random = Alea(`${seed}:modules`); // own stream; same inputs - same result
   return [];
 }
 
@@ -153,12 +153,13 @@ constant read through it at module top level can be caught mid-way through a cir
 ```ts
 // src/renderers/draw-module.ts
 // a pure projection of state → markup. Same state ⇒ same output; reads only
-export function drawModule(): void {
-  ensureEl("moduleLayer").innerHTML = buildModule(pack);
+export function drawModule(layer: Layer): void {
+  layer.getEl().innerHTML = buildModule(pack);
 }
 ```
 
-The layer itself is declared in the registry in `renderers/layers.ts`, which calls the draw function.
+The layer itself is declared in the registry in `renderers/layers.ts`, which calls the draw function with
+it. See [Map Layers](./architecture.md#map-layers) for how renderers reach their layer group.
 
 ### Controller
 

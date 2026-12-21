@@ -1,13 +1,12 @@
+import type { Layer } from "@/renderers/layer";
 import { log } from "@/utils/logger";
-import { ensureEl } from "@/utils/node-utils";
 import { getIsolines } from "@/utils/path-utils";
 import { buildFillPaths } from "./isoline-fills";
 
-export function drawBiomes(): void {
+export function drawBiomes(layer: Layer): void {
   log.time("drawBiomes");
-
-  const isolines = getIsolines(pack, cellId => pack.cells.biome[cellId], { fill: true, waterGap: true });
-  ensureEl("biomes").innerHTML = buildFillPaths("biome", isolines, index => pack.biomes[index].color);
-
+  const names = options.map.biomes.map(({ i, types }) => (types?.includes("water") ? null : String(i))); // the water's are not drawn
+  const isolines = getIsolines(pack, cellId => names[pack.cells.biome[cellId]] ?? null, { fill: true, waterGap: true });
+  layer.getEl().innerHTML = buildFillPaths("biome", isolines, index => options.map.biomes[index].color);
   log.timeEnd("drawBiomes");
 }

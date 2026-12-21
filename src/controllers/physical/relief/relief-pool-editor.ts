@@ -12,7 +12,7 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { currentEntityName } from "@/ui/entity-name";
 
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -57,7 +57,7 @@ const STYLE = /* css */ `
   #${DIALOG} .any { flex: 1; }
 `;
 
-export type ReliefPoolEditorOptions = ({ biome: number } | { rule: ReliefRule }) & {
+type ReliefPoolEditorOptions = ({ biome: number } | { rule: ReliefRule }) & {
   onApply?: () => void; // after the pool and density are written
 };
 
@@ -86,7 +86,7 @@ const clonePool = (pool: ReliefPool): ReliefPool => structuredClone(pool);
 function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
   if ("rule" in request) {
     const { rule } = request;
-    const only = rule.biomes?.length === 1 ? pack.biomes[rule.biomes[0]] : undefined;
+    const only = rule.biomes?.length === 1 ? options.map.biomes[rule.biomes[0]] : undefined;
     const preset = Relief.getDefaultRules().find(({ name }) => name === rule.name);
     return {
       title: t("Relief rule: {{- rule}}", { rule: rule.name }),
@@ -103,7 +103,7 @@ function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
       exists: () => options.map.relief.rules.includes(rule)
     };
   }
-  const biome = pack.biomes[request.biome];
+  const biome = options.map.biomes[request.biome];
   const biomeName = currentEntityName({ type: "biome", id: biome.i }, biome.name);
   return {
     title: t("Relief pool: {{- biome}}", { biome: biomeName }),
@@ -116,7 +116,7 @@ function targetOf(request: ReliefPoolEditorOptions): PoolTarget {
       return { icons: preset?.icons ?? {}, density: preset?.iconsDensity ?? 0 };
     },
     covers: cell => Relief.isPoolCell(cell, request.biome),
-    exists: () => pack.biomes[request.biome] === biome && !biome.removed
+    exists: () => options.map.biomes[request.biome] === biome && !biome.removed
   };
 }
 
@@ -285,8 +285,7 @@ function open(request: ReliefPoolEditorOptions): void {
     request.onApply?.();
   };
   const close = () => Dialog.close(DIALOG);
-  const gone = () =>
-    tip(t("{{target}} no longer exists: nothing is applied", { target: target.title }), false, "error");
+  const gone = () => toast(t("{{target}} no longer exists: nothing is applied", { target: target.title }), "error");
 
   Dialog.open(DIALOG, {
     title: target.title,

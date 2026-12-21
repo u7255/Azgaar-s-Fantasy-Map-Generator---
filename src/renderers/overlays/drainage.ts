@@ -1,12 +1,12 @@
 // Water drainage over a raw heightmap: flow arrows, the depressions that get filled and the lakes to be
 
 import { Grid } from "@/model/graph/grid-generator";
-import { Precipitation } from "@/model/physical/precipitation-generator";
+import { Climate } from "@/model/physical/climate/climate";
 import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
-import { Temperature } from "@/model/physical/temperature-generator";
+import { Layers } from "@/renderers/layers";
 import { FlatQueue } from "@/utils/flat-queue";
 import { SEA_LEVEL } from "@/utils/height-utils";
-import { createEl, ensureEl, findEl } from "@/utils/node-utils";
+import { createEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
 
 // arrow style per flux class: two below the river threshold in faint gray, three rivers in solid blue. Widths are at the reference spacing
@@ -76,7 +76,7 @@ export function drawDrainage(lakesForm: boolean): void {
     const existing = findEl<SVGGElement>("drainage");
     if (existing) return existing;
     const group = createEl<SVGGElement>("g", "drainage", { "pointer-events": "none" });
-    ensureEl("debug").append(group);
+    Layers.get("debug").find()?.append(group);
     return group;
   };
 
@@ -93,7 +93,7 @@ export function drawDrainage(lakesForm: boolean): void {
 }
 
 // precipitation the edited heightmap will get; the grid stays untouched
-const computePrecipitation = (h: Uint8Array): Uint8Array => Precipitation.compute(h, Temperature.compute(h));
+const computePrecipitation = (h: Uint8Array): Uint8Array => Climate.compute(h, true).prec;
 
 /** Remove the drainage overlay */
 export function removeDrainage(): void {

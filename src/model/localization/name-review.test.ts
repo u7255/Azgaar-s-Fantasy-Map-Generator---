@@ -65,14 +65,14 @@ beforeEach(() => {
     addedLabels: [entity.addedLabel],
     cells: { i: [0], p: [[0, 0]] },
     cultures: [{ i: 0 }, entity.culture],
-    religions: [{ i: 0 }, entity.religion],
-    biomes: [entity.biome]
+    religions: [{ i: 0 }, entity.religion]
   } as unknown as typeof pack;
+  options.map.biomes = [entity.biome] as never;
   options.map.goods = [entity.good] as never;
   options.map.lore = {
     name: "Valcaia",
     description: "",
-    calendar: { year: 1, era: "Era", eraShort: "E" }
+    calendar: { year: 1, month: 7, day: 15, era: "Era", eraShort: "E" }
   };
   options.map.seed = "633769215";
   options.map.localization.displayMode = "zh";

@@ -23,9 +23,10 @@ import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
 import { currentEntityName } from "@/ui/entity-name";
+import { Tooltip } from "@/ui/hover-tooltip";
 
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { downloadFile } from "@/utils/file-utils";
 import { t } from "@/utils/i18n";
@@ -43,7 +44,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
   const firstCell = cells[0];
   const lastCell = cells.at(-1);
   if (firstCell === undefined || lastCell === undefined) {
-    tip(t("Elevation profile: no data"), true, "error");
+    toast(t("Elevation profile: no data"), "error");
     return;
   }
 
@@ -293,7 +294,7 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         (pack.cultures[pack.cells.culture[cell]] as { name: string }).name
       );
       const dataTip = [
-        currentEntityName({ type: "biome", id: biome }, pack.biomes[biome].name),
+        currentEntityName({ type: "biome", id: biome }, options.map.biomes[biome]?.name),
         provinceName,
         stateName,
         religionName,
@@ -310,8 +311,8 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         .attr("y", yOffset + chartHeight)
         .attr("width", tileWidth)
         .attr("height", biomesHeight)
-        .attr("fill", pack.biomes[biome].color)
-        .attr("stroke", pack.biomes[biome].color)
+        .attr("fill", options.map.biomes[biome].color)
+        .attr("stroke", options.map.biomes[biome].color)
         .attr("data-tip", dataTip);
     }
 
@@ -346,7 +347,6 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
     chart
       .append("g")
       .attr("id", "epxgrid")
-      .attr("class", "epgrid")
       .attr("stroke-dasharray", "4 1")
       .attr("transform", `translate(${xOffset},${chartHeight + yOffset})`)
       .call(gridStyle);
@@ -354,7 +354,6 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
     chart
       .append("g")
       .attr("id", "epygrid")
-      .attr("class", "epgrid")
       .attr("stroke-dasharray", "4 1")
       .attr("transform", `translate(${xOffset},${yOffset})`)
       .call(gridStyle);
@@ -474,21 +473,22 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         hDot.attr("cx", pt[0]).attr("cy", pt[1]);
         const dist = rn((idx / Math.max(1, cells.length - 1)) * routeLen);
         const burgId = chartData.burg[idx];
-        tip(
+        Tooltip.show(
           [
             `${dist} ${options.map.units.distance.unit} from start`,
             `Elevation: ${chartData.height[idx]} ${options.map.units.height.unit}`,
-            pack.biomes[chartData.biome[idx]].name,
+            options.map.biomes[chartData.biome[idx]].name,
             burgId ? ((pack.burgs[burgId] as Burg).name ?? null) : null
           ]
             .filter(Boolean)
-            .join(". ")
+            .join(". "),
+          event.currentTarget as Element
         );
       })
-      .on("mouseleave", () => {
+      .on("mouseleave", (event: MouseEvent) => {
         vLine.attr("x1", -200).attr("x2", -200);
         hDot.attr("cx", -200).attr("cy", -200);
-        tip("");
+        Tooltip.hide(event.currentTarget as Element);
       });
   }
 
@@ -548,8 +548,8 @@ function open(cells: number[], routeLen: number, isRiver: boolean): void {
         rn(pop * options.map.units.population.scale),
         burg?.name ?? "",
         burgPop,
-        pack.biomes[pack.cells.biome[cell]].name,
-        pack.biomes[pack.cells.biome[cell]].color,
+        options.map.biomes[pack.cells.biome[cell]].name,
+        options.map.biomes[pack.cells.biome[cell]].color,
         culture.name,
         culture.color,
         religion.name,

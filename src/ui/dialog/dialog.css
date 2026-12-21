@@ -1,6 +1,10 @@
 /* Dialog window chrome. Nothing outside this file styles these classes.
    Linked before index.css, so the app's own rules of equal weight still win */
 
+#dialogs {
+  background-color: var(--bg-dialogs);
+}
+
 .dialog-window {
   position: absolute;
   top: 0;
@@ -201,7 +205,7 @@
   align-items: center;
   gap: 0.4em;
   margin-top: 0.5em;
-  padding: 0.3em 0.6em 0.3em 0.4em;
+  padding: 0.3em 0.6em 0.3em 1em; /* the footer's controls line up with the content's padding */
   border-top: 1px solid #dddddd;
   color: #333333;
 }

@@ -29,7 +29,7 @@ import {
 } from "@/ui/economy-view";
 import { currentEntityName } from "@/ui/entity-name";
 import { zoomTo } from "@/ui/map/zoom";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -125,7 +125,7 @@ const columns: EditorColumn<MarketDealRow>[] = [
     width: "6em",
     sortBy: row => row.income
   },
-  { key: "actions", width: "1.4em", permanent: true, hidden: true }
+  { key: "actions", width: "1.4em", permanent: true }
 ];
 
 const marketDealsTable = initEditorTable<MarketDealRow>({
@@ -138,7 +138,7 @@ function open(marketId: number): void {
   void Icons.retry("goods");
   const market = Markets.get(marketId);
   if (!market) {
-    tip(sentences(t("Invalid market"), t("The selected market does not exist")), true, "error", 5000);
+    toast(sentences(t("Invalid market"), t("The selected market does not exist")), "error");
     return;
   }
 
@@ -149,7 +149,8 @@ function open(marketId: number): void {
   Dialog.open(dialogId, {
     title: t("{{- market}} Market Deals", { market: Markets.getName(market) }),
     position,
-    onClose: closeMarketDeals
+    onClose: closeMarketDeals,
+    onRefresh: marketDealsTable.refresh
   });
 }
 
@@ -197,7 +198,7 @@ function closeMarketDeals(): void {
 
 function getMarketDealRows(): MarketDealRow[] {
   if (!Markets.get(activeMarketId)) {
-    tip(sentences(t("Invalid market"), t("The selected market does not exist")), true, "error", 5000);
+    toast(sentences(t("Invalid market"), t("The selected market does not exist")), "error");
     return [];
   }
   const rows = getMarketDeals(pack.deals, activeMarketId).flatMap(deal => getMarketDealRow(deal) ?? []);

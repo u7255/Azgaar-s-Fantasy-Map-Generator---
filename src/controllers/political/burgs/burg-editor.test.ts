@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("@/renderers/layers", () => ({ Layers: { show: vi.fn(), draw: vi.fn() } }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn(), clearMainTip: vi.fn(), loadingTip: { start: vi.fn(), end: vi.fn() } }));
+vi.mock("@/renderers/layers", async () => ({
+  Layers: { ...(await import("@/renderers/layers.testing")).layerLookup, show: vi.fn() }
+}));
 vi.mock("@/ui/map/viewbox-events", () => ({ applyDefaultViewboxEvents: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: { NameEditor: { openPlace: vi.fn() } } }));
 vi.mock("@/renderers/draw-emblems", () => ({ removeEmblem: vi.fn() }));
@@ -14,6 +15,8 @@ vi.mock("@/ui/dialog/dialog-helpers", async importActual => {
 
 import { Controllers } from "@/controllers";
 import { Production } from "@/model/economy/production-generator";
+import { Climate } from "@/model/physical/climate/climate";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Burgs } from "@/model/political/burgs-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { BurgEditor } from "./burg-editor";
@@ -38,6 +41,8 @@ it("does not reparent a loaded preview when opening or closing the dialog", () =
   });
   Object.assign(Burgs, { getPreview: () => ({ link: preview, preview }) });
   Object.assign(Production, { getBurgProduction: () => ({}) });
+  vi.spyOn(Koppen, "getClass").mockReturnValue("Csa");
+  vi.spyOn(Climate, "getDay").mockReturnValue({ temp: Float32Array.of(20), prec: Float32Array.of(50) });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
   const reparentedPreviews: string[] = [];
@@ -77,6 +82,8 @@ it("opens the unified NameEditor to edit the Chinese display name", () => {
   });
   Object.assign(Burgs, { getPreview: () => ({ link: preview, preview }) });
   Object.assign(Production, { getBurgProduction: () => ({}) });
+  vi.spyOn(Koppen, "getClass").mockReturnValue("Csa");
+  vi.spyOn(Climate, "getDay").mockReturnValue({ temp: Float32Array.of(20), prec: Float32Array.of(50) });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
   BurgEditor.open(1);

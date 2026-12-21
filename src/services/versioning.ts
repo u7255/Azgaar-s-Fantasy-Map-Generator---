@@ -21,12 +21,13 @@ import { Pins } from "@/model/options/pins";
 import { Services } from "@/services";
 import { Dialog } from "@/ui/dialog/dialog";
 import { dialogState } from "@/ui/dialog/state";
-import { tip } from "@/ui/tooltips";
+import { toast } from "@/ui/toasts";
 import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
-export const VERSION = "1.160.0";
+export const VERSION = "1.163.0";
+export const PREVIOUS_VERSION = localStorage.getItem("version");
 
 export function parseMapVersion(version: string): string {
   let [major, minor, patch] = version.split(".");
@@ -52,7 +53,7 @@ export function isValidVersion(versionString: string | null | undefined): boolea
   return !Number.isNaN(Number(major)) && !Number.isNaN(Number(minor)) && !Number.isNaN(Number(patch));
 }
 
-export type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
+type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
 
 export function compareVersions(
   version1: string | null | undefined,
@@ -120,20 +121,22 @@ function announceVersion(): void {
   const loadingScreenVersion = findEl("versionText");
   if (loadingScreenVersion) loadingScreenVersion.textContent = `v${VERSION}`;
 
-  const storedVersion = localStorage.getItem("version");
-  if (!storedVersion || compareVersions(storedVersion, VERSION, { major: true, minor: true, patch: false }).isOlder) {
+  if (
+    !PREVIOUS_VERSION ||
+    compareVersions(PREVIOUS_VERSION, VERSION, { major: true, minor: true, patch: false }).isOlder
+  ) {
     const openWhenIdle = () => {
       if (options.app.mode) {
         setTimeout(openWhenIdle, 2000);
         return;
       }
       localStorage.setItem("version", VERSION); // stored once shown, so the window opens once
-      Services.ReleaseNotes.open({ afterUpdate: true });
+      Services.ReleaseNotes.open(PREVIOUS_VERSION ? { afterUpdate: true } : { welcome: true });
     };
     setTimeout(openWhenIdle, 6000);
-  } else if (compareVersions(storedVersion, VERSION).isOlder) {
+  } else if (compareVersions(PREVIOUS_VERSION, VERSION).isOlder) {
     localStorage.setItem("version", VERSION);
-    tip(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), true, "success", 6000);
+    toast(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), "success");
   }
 }
 

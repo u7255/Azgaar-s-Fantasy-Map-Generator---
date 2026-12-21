@@ -113,11 +113,11 @@ beforeEach(() => {
     addedLabels: [records.addedLabel],
     cultures: [{ i: 0 }, extendedEntityRecords().culture],
     religions: [{ i: 0 }, extendedEntityRecords().religion],
-    biomes: [{ i: 0 }, extendedEntityRecords().biome],
     markets: [extendedEntityRecords().market],
     cells: { p: [[0, 0]], i: [0], culture: [1] }
   } as unknown as typeof pack;
   pack.states[1].military = [extendedEntityRecords().regiment] as never;
+  options.map.biomes = [{ i: 0 }, extendedEntityRecords().biome] as never;
   options.map.goods = [extendedEntityRecords().good] as never;
   options.map.seed = "633769215";
   options.map.localization.displayMode = "zh";
@@ -187,7 +187,7 @@ describe("all named entity categories", () => {
   it.each([
     ["culture", { type: "culture", id: 1 }, () => pack.cultures[1]],
     ["religion", { type: "religion", id: 1 }, () => pack.religions[1]],
-    ["biome", { type: "biome", id: 1 }, () => pack.biomes[1]],
+    ["biome", { type: "biome", id: 1 }, () => options.map.biomes[1]],
     ["good", { type: "good", id: 1 }, () => options.map.goods[0]],
     ["market", { type: "market", id: 1 }, () => pack.markets[0]],
     ["regiment", { type: "regiment", id: 1, sub: 0 }, () => pack.states[1].military![0]]
@@ -408,8 +408,8 @@ const renameCases: RenameCase[] = [
   },
   {
     type: "biome",
-    entity: () => pack.biomes[1],
-    source: () => ({ name: pack.biomes[1].name }),
+    entity: () => options.map.biomes[1],
+    source: () => ({ name: options.map.biomes[1].name }),
     rename: () => Biomes.rename(1, "Boreal Forest"),
     renameToSame: () => Biomes.rename(1, "Taiga")
   },
