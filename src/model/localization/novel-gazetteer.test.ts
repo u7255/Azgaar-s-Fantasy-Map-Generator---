@@ -179,6 +179,7 @@ function fixture() {
     map: {
       lore,
       goods: [good],
+      biomes: [{ i: 0 }, biome],
       units: {
         population: { scale: 1, urbanization: { rate: 1, density: 10 } }
       },
@@ -200,7 +201,6 @@ function fixture() {
     addedLabels: [label],
     cultures: [{ i: 0 }, culture],
     religions: [{ i: 0 }, religion],
-    biomes: [{ i: 0 }, biome],
     cells: {
       i: [0, 1, 2],
       p: [

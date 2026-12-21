@@ -24,6 +24,7 @@ addStyle(
     pointer-events: none;
     text-shadow: 1px 1px 2px #1d0e0f;
     color: #ffffff;
+    font-family: var(--sans-serif);
     font-size: calc(var(--tooltip-size, 14px) + 0.5vw);
     white-space: pre-line;
     z-index: 99999;

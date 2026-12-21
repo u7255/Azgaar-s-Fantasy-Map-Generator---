@@ -71,6 +71,10 @@ const position = { my: "right top", at: "right-10 top+10", of: "svg" };
 
 let filterState: { search: string };
 let development: (number | undefined)[] = [];
+let stopStatesChartLocalization: VoidFunction | undefined;
+
+const stateDisplayName = (state: State): string =>
+  currentEntityName({ type: "state", id: state.i }, state.fullName || state.name);
 
 const columns: EditorColumn<State>[] = [
   { key: "color", width: "1.2em", permanent: true },
@@ -537,7 +541,7 @@ function renderStatesPage(view: TableView<State>): void {
       >
         <svg width="1em" height="1em" class="placeholder" data-col="color"></svg>
         <input data-tip="${sentences(t("Neutral lands name"), t("Click to change"))}" class="stateName name pointer italic" value="${
-          s.name
+          escapeHtml(currentEntityName({ type: "state", id: s.i }, s.name))
         }" readonly data-col="name" />
         <svg class="coaIcon placeholder" viewBox="0 0 200 200" data-col="emblem"></svg>
         <input class="stateForm placeholder" value="none" data-col="form" />
@@ -613,7 +617,7 @@ function renderStatesPage(view: TableView<State>): void {
       data-prosperity="${accounts?.prosperity ?? ""}"
       data-product="${accounts?.product ?? ""}"
       data-wealth="${accounts?.wealth ?? ""}"
-      data-culture=${pack.cultures[s.culture].name}
+      data-culture="${escapeHtml(currentEntityName({ type: "culture", id: s.culture }, pack.cultures[s.culture]?.name))}"
       data-type=${s.type}
       data-expansionism=${s.expansionism}
       data-tags="${Tags.format(s.tags)}"
@@ -849,6 +853,8 @@ function showStatesChart(): void {
     toast(t("No states to show"), "error");
     return;
   }
+  stopStatesChartLocalization?.();
+  stopStatesChartLocalization = undefined;
 
   const root = stratify<State>()
     .id(d => String(d.i))
@@ -904,24 +910,39 @@ function showStatesChart(): void {
     .attr("r", d => d.r);
 
   const exp = /(?=[A-Z][^A-Z])/g;
-  const lp = (n: string) => (max(n.split(exp).map(p => p.length)) ?? 0) + 1; // longest name part + 1
-
-  node
-    .append("text")
-    .attr("text-rendering", "optimizeSpeed")
-    .style("font-size", d => `${rn((d.r ** 0.97 * 4) / lp(d.data.name), 2)}px`)
-    .selectAll("tspan")
-    .data(d => d.data.name.split(exp))
-    .join("tspan")
-    .attr("x", 0)
-    .text(d => d)
-    .attr("dy", (_d, i, n) => `${i ? 1 : (n.length - 1) / -2}em`);
+  const nameParts = (state: State): string[] => {
+    const name = stateDisplayName(state);
+    if (/\p{Script=Han}/u.test(name)) {
+      const chars = Array.from(name);
+      return Array.from({ length: Math.ceil(chars.length / 2) }, (_, index) =>
+        chars.slice(index * 2, index * 2 + 2).join("")
+      );
+    }
+    return name.split(exp).filter(Boolean);
+  };
+  const longestPart = (state: State) => (max(nameParts(state).map(part => Array.from(part).length)) ?? 0) + 1;
+  const writeNames = (): void => {
+    node
+      .append("text")
+      .attr("text-rendering", "optimizeSpeed")
+      .style("font-size", d => `${rn((d.r ** 0.97 * 4) / longestPart(d.data), 2)}px`);
+    node.select<SVGTextElement>("text").each(function (d) {
+      select(this)
+        .selectAll<SVGTextElement, string>("tspan")
+        .data(nameParts(d.data))
+        .join("tspan")
+        .attr("x", 0)
+        .text(part => part)
+        .attr("dy", (_d, i, n) => `${i ? 1 : (n.length - 1) / -2}em`);
+    });
+  };
+  writeNames();
 
   function showInfo(ev: MouseEvent, d: HierarchyCircularNode<State>) {
     select(ev.target as SVGGElement)
       .select("circle")
       .classed("selected", true);
-    const state = d.data.fullName;
+    const state = stateDisplayName(d.data);
 
     const area = `${getArea(d.data.area!)} ${getAreaUnit()}`;
     const rural = rn(d.data.rural! * options.map.units.population.scale);
@@ -941,7 +962,7 @@ function showStatesChart(): void {
               ? t("Burgs number: {{burgs}}", { burgs: d.data.burgs })
               : `${t("Population")}: ${si(rural + urban)}`;
 
-    ensureEl("statesInfo").innerHTML = /* html */ `${state}. ${value}`;
+    ensureEl("statesInfo").innerHTML = /* html */ `${escapeHtml(state)}. ${value}`;
     stateHighlightOn(ev);
   }
 
@@ -980,16 +1001,47 @@ function showStatesChart(): void {
       .attr("r", d => d.r);
     node
       .select("text")
-      .transition()
-      .duration(1500)
-      .style("font-size", d => `${rn((d.r ** 0.97 * 4) / lp(d.data.name), 2)}px`);
+      .style("font-size", d => `${rn((d.r ** 0.97 * 4) / longestPart(d.data), 2)}px`);
+    node.select<SVGTextElement>("text").each(function (d) {
+      select(this)
+        .selectAll<SVGTextElement, string>("tspan")
+        .data(nameParts(d.data))
+        .join("tspan")
+        .attr("x", 0)
+        .text(part => part)
+        .attr("dy", (_d, i, n) => `${i ? 1 : (n.length - 1) / -2}em`);
+    });
   }
 
+  const refreshNames = () => {
+    node
+      .select("text")
+      .style("font-size", d => `${rn((d.r ** 0.97 * 4) / longestPart(d.data), 2)}px`);
+    node.select<SVGTextElement>("text").each(function (d) {
+      select(this)
+        .selectAll<SVGTextElement, string>("tspan")
+        .data(nameParts(d.data))
+        .join("tspan")
+        .attr("x", 0)
+        .text(part => part)
+        .attr("dy", (_d, i, n) => `${i ? 1 : (n.length - 1) / -2}em`);
+    });
+    const info = findEl("statesInfo");
+    if (info) info.innerHTML = "&#8205;";
+  };
+  window.addEventListener(LOCALIZATION_CHANGED_EVENT, refreshNames);
+  stopStatesChartLocalization = () => window.removeEventListener(LOCALIZATION_CHANGED_EVENT, refreshNames);
+
   Dialog.message({
+    id: "statesTreeDialog",
     message: chart,
     title: t("States bubble chart"),
     width: "fit-content",
     position: { my: "left bottom", at: "left+10 bottom-10", of: "svg" },
+    onClose: () => {
+      stopStatesChartLocalization?.();
+      stopStatesChartLocalization = undefined;
+    },
     buttons: []
   });
 }
@@ -1053,7 +1105,12 @@ function openPaintEditor(): void {
     onClose: open,
     items: pack.states
       .filter(state => !state.removed)
-      .map(state => ({ id: state.i, name: state.name, color: state.color || "#ffffff", lock: Boolean(state.lock) })),
+      .map(state => ({
+        id: state.i,
+        name: currentEntityName({ type: "state", id: state.i }, state.name),
+        color: state.color || "#ffffff",
+        lock: Boolean(state.lock)
+      })),
     dontOverrideControl: true,
     getValue: cell => pack.cells.state[cell],
     filterCell: (cell, currentState) => isLand(cell, pack) && cell !== pack.states[currentState].center,
@@ -1136,7 +1193,7 @@ function openStateMergeDialog(): void {
       s => /* html */ `
       <div data-id="${s.i}" style="cursor:default">
         <input type="radio" name="rulingState" value="${s.i}" />
-        ${checkbox(`selectState${s.i}`, `<fill-box fill="${s.color}" disabled></fill-box>${stateEmblem(s.i)}${s.fullName}`, `name="statesToMerge" value="${s.i}"`)}
+        ${checkbox(`selectState${s.i}`, `<fill-box fill="${s.color}" disabled></fill-box>${stateEmblem(s.i)}${escapeHtml(stateDisplayName(s))}`, `name="statesToMerge" value="${s.i}"`)}
       </div>
     `
     )
@@ -1211,12 +1268,12 @@ function openStateMergeDialog(): void {
 
 function confirmStatesMerge(statesToMerge: number[], rulingStateId: number, onConfirm?: () => void): void {
   const rulingState = pack.states[rulingStateId];
-  const ruler = `${stateEmblem(rulingState.i)}${rulingState.name}`;
+  const ruler = `${stateEmblem(rulingState.i)}${escapeHtml(stateDisplayName(rulingState))}`;
   Dialog.confirm({
     title: t("Merge states"),
     // prettier-ignore
     message: /* html */ `
-      <p>${t("The following states will be removed")}: ${statesToMerge.map(stateId => `${stateEmblem(stateId)}${(pack.states)[stateId].name}`).join(", ")}.</p>
+      <p>${t("The following states will be removed")}: ${statesToMerge.map(stateId => `${stateEmblem(stateId)}${escapeHtml(stateDisplayName(pack.states[stateId]))}`).join(", ")}.</p>
       <p>${t("Removed states data (burgs, provinces, regiments) will be assigned to {{- ruler}}.", { ruler })}</p>
       <label style="display: flex; align-items: center"><input id="mergeStatesAsProvinces" class="checkbox native" type="checkbox"> ${t("Keep each removed state as a province of {{- ruler}}, replacing its own provinces", { ruler })}</label>
       <p>${sentences(t("Are you sure you want to merge states?"), t("This action cannot be reverted"))}</p>`,
@@ -1245,7 +1302,7 @@ const statesAnnex = createAnnexMode({
   },
   ownerOf: cellId => pack.cells.state[cellId],
   colorOf: stateId => pack.states[stateId].color ?? "#999999",
-  nameOf: stateId => pack.states[stateId].name,
+  nameOf: stateId => stateDisplayName(pack.states[stateId]),
   commit: (rulingStateId, statesToMerge) => confirmStatesMerge(statesToMerge, rulingStateId)
 });
 

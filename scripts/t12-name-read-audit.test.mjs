@@ -47,7 +47,8 @@ test("keeps UI files with unified name helpers classified as integrated", () => 
   for (const path of [
     "src/controllers/physical/rivers/rivers-overview.ts",
     "src/controllers/political/burgs/burgs-overview.ts",
-    "src/controllers/political/states-editor.ts",
+    "src/controllers/political/states-overview.ts",
+    "src/controllers/political/state-editor.ts",
     "src/ui/map/map-tooltip.ts",
     "src/renderers/labels/label-data.ts"
   ]) {

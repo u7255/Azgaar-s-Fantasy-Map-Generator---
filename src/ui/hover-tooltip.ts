@@ -265,7 +265,10 @@ function getClippedText(element: HTMLElement): string {
   if (element.closest("[data-no-clipped-tip]")) return "";
   if (element.scrollWidth <= element.clientWidth || getComputedStyle(element).overflowX === "visible") return "";
   const text = element instanceof HTMLInputElement ? element.value : element.textContent;
-  return text?.trim() ?? "";
+  const trimmed = text?.trim() ?? "";
+  // Only a short leaf label is a clipped value. Panels and sections contain
+  // whole pages of text and must never become one oversized tooltip.
+  return element.children.length === 0 && trimmed.length <= 160 ? trimmed : "";
 }
 
 function getLockTip(target: HTMLElement | SVGElement): string {

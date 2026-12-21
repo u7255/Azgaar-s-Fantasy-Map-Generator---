@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/renderers/layers", () => ({ Layers: { show: vi.fn(), draw: vi.fn() } }));
 vi.mock("@/renderers/draw-routes", () => ({ getRouteBox: vi.fn() }));
 vi.mock("@/ui/map/highlight", () => ({ highlightArea: vi.fn() }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 
 import { createLocalizedName } from "@/model/localization/localized-names";

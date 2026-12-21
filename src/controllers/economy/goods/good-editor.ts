@@ -7,6 +7,7 @@ import { DEFAULT_CARRIAGE, DEFAULT_CLUSTERING, Goods } from "@/model/economy/goo
 import { Icons } from "@/model/icons";
 import { MapEntities } from "@/model/map-entities";
 import { Options } from "@/model/options/options-model";
+import { Koppen } from "@/model/physical/climate/koppen";
 import { Tags } from "@/model/tags";
 import { getDecima, getDistance, getMoneyUnit } from "@/model/units";
 import { goodIconLines } from "@/renderers/draw-goods";
@@ -700,7 +701,7 @@ function openDemandCoveragePopup(
   });
 }
 
-const getKoppenLabel = (code: KoppenClass) => `${code}: ${KOPPEN_CLASSES[code].name}`;
+const getKoppenLabel = (code: KoppenClass) => Koppen.getLabel(code);
 
 function openRuralProductionPopup(
   currentValues: Partial<Record<KoppenClass, number>>,

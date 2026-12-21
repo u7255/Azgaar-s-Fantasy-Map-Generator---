@@ -6,6 +6,7 @@ import { Biomes } from "@/model/physical/biomes-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { pickKoppen } from "@/ui/dialog/koppen-picker";
 import { type EditorColumn, getRowId, initColumnVisibility, renderEditorHeader } from "@/ui/dialog/table";
+import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -37,6 +38,14 @@ const STYLE = /* css */ `
 
 type Range = "height" | "temp" | "prec";
 
+function unclaimedBiomeSentence(): string {
+  const biome = options.map.biomes[Biomes.getUnclaimed(false)];
+  const name = biome ? currentEntityName({ type: "biome", id: biome.i }, biome.name) : "";
+  return t("Land takes the biome of the rule that asks the most of those it meets, the later one of equals; else {{- biome}}", {
+    biome: escapeHtml(name)
+  });
+}
+
 class BiomeRulesController {
   private draft: number | null = null; // the biome with an empty line for one more rule
 
@@ -50,7 +59,7 @@ class BiomeRulesController {
         ${renderEditorHeader({ dialogId: DIALOG_ID, columns: COLUMNS })}
         <div id="${DIALOG_ID}Body" class="table"></div>
         <div class="totalLine">
-          <div style="margin-left: 4px">${t("Land takes the biome of the rule that asks the most of those it meets, the later one of equals; else {{- biome}}", { biome: escapeHtml(options.map.biomes[Biomes.getUnclaimed(false)].name) })}</div>
+          <div id="${DIALOG_ID}Fallback" style="margin-left: 4px">${unclaimedBiomeSentence()}</div>
         </div>
         <div class="editorToolbar">
           <button id="${DIALOG_ID}Apply" data-tip="${sentences(t("Re-define biomes of all cells by the rules"), t("Painted biomes are replaced"))}" class="icon-check"></button>
@@ -75,6 +84,7 @@ class BiomeRulesController {
       title: t("Biome Rules"),
       width: "fit-content",
       position: POSITION,
+      onRefresh: () => this.refresh(),
       onClose: () => {
         this.draft = null;
         Dialog.destroy(DIALOG_ID);
@@ -95,8 +105,9 @@ class BiomeRulesController {
 
     ensureEl(`${DIALOG_ID}Body`).innerHTML = options.map.biomes
       .filter(biome => !biome.removed)
-      .flatMap(({ i, name, color, rules = [] }) => {
+      .flatMap(({ i, name: sourceName, color, rules = [] }) => {
         const lines: Rule[] = this.draft === i || !rules.length ? [...rules, {}] : rules;
+        const displayName = currentEntityName({ type: "biome", id: i }, sourceName);
         return lines.map((rule, index) => {
           const isRule = index < rules.length;
           const classes = rule.koppen
@@ -107,7 +118,7 @@ class BiomeRulesController {
             .join("");
           const noClasses = isRule || rules.length ? `<i>${t("Any")}</i>` : "—";
           const tip = isRule || rules.length ? COLUMNS[1].tip! : t("The biome has no rules: it is only painted");
-          const biome = `<fill-box fill="${color}" size=".9em" disabled></fill-box><span>${escapeHtml(name)}</span>`;
+          const biome = `<fill-box fill="${color}" size=".9em" disabled></fill-box><span>${escapeHtml(displayName)}</span>`;
           return /* html */ `<div class="states" data-id="${i}" data-rule="${index}">
             <div data-col="biome">${index ? "" : biome}</div>
             <div data-col="koppen" class="biomeKoppen" data-tip="${sentences(tip, clickToChange)}">${classes ?? noClasses}</div>
@@ -165,7 +176,8 @@ class BiomeRulesController {
 
   private pickClasses(line: HTMLElement): void {
     const { biomeId, index } = this.getLine(line);
-    const { name, rules } = options.map.biomes[biomeId];
+    const { name: sourceName, rules } = options.map.biomes[biomeId];
+    const name = currentEntityName({ type: "biome", id: biomeId }, sourceName);
     pickKoppen({
       title: t("Limit rule"),
       heading: `${name}: ${t("Köppen classes the biome is given")}`,
@@ -181,6 +193,12 @@ class BiomeRulesController {
         });
       }
     });
+  }
+
+  public refresh(): void {
+    if (!Dialog.isOpen(DIALOG_ID)) return;
+    ensureEl(`${DIALOG_ID}Fallback`).innerHTML = unclaimedBiomeSentence();
+    this.render();
   }
 
   private addLine(biomeId: number): void {
@@ -203,3 +221,5 @@ class BiomeRulesController {
 }
 
 export const BiomeRules = new BiomeRulesController();
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => BiomeRules.refresh());

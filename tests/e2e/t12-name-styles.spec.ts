@@ -21,7 +21,7 @@ async function saveCurrentMap(page: Page): Promise<string> {
 }
 
 test.describe("T12-C naming styles and budgets", () => {
-  test("regenerates existing unconfirmed previews immediately when the style changes", async ({ page }) => {
+  test("keeps existing previews on style change and replaces them only through the explicit action", async ({ page }) => {
     await page.goto("/?seed=t12c-live-style-preview&width=1280&height=720");
     await waitForMap(page);
 
@@ -41,12 +41,19 @@ test.describe("T12-C naming styles and budgets", () => {
     expect(await page.evaluate(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.text, burgId)).toMatch(
       /^霜湖[堡镇村港寨]$/u
     );
+    const replace = page.locator("#localizationReplacePreviews");
+    await expect(replace).toBeEnabled();
 
     await page.locator("#localizationNameStyle").selectOption("western-modern");
-    await page.waitForFunction(
-      id => FMG.pack.burgs[id].localizedNames?.zhPreview?.styleId === "western-modern",
-      burgId
+    expect(await page.evaluate(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.styleId, burgId)).toBe(
+      "western-medieval"
     );
+    expect(await page.evaluate(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.text, burgId)).toMatch(
+      /^霜湖[堡镇村港寨]$/u
+    );
+
+    await replace.click();
+    await page.waitForFunction(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.styleId === "western-modern", burgId);
     expect(await page.evaluate(id => FMG.pack.burgs[id].localizedNames?.zhPreview?.text, burgId)).toBe("霜湖市");
   });
 

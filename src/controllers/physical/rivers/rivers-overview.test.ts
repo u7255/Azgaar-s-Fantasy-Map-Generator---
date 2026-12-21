@@ -5,7 +5,6 @@ vi.mock("@/renderers/layers", () => ({ Layers: { show: vi.fn(), draw: vi.fn() } 
 vi.mock("@/renderers/draw-rivers", () => ({ getRiverBox: vi.fn(), toggleBasinHighlight: vi.fn() }));
 vi.mock("@/ui/dialog/highlighting", () => ({ applyLineHighlighting: vi.fn() }));
 vi.mock("@/ui/map/highlight", () => ({ highlightArea: vi.fn() }));
-vi.mock("@/ui/tooltips", () => ({ tip: vi.fn() }));
 vi.mock("@/controllers", () => ({ Controllers: {} }));
 
 import { createLocalizedName } from "@/model/localization/localized-names";

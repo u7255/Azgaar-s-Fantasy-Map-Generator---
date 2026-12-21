@@ -236,7 +236,7 @@ describe("T06 review model", () => {
     expect(pack.states[1].localizedNames?.zh?.text).toBe("阿登尼亚");
   });
 
-  it("regenerates only unconfirmed previews when the selected style changes", () => {
+  it("regenerates only unconfirmed previews through explicit style replacement", () => {
     pack.states[1].localizedNames = { zh: localized("阿登尼亚", "Ardenia") };
     pack.burgs[1].localizedNames = {
       zhPreview: { ...localized("鸦堡", "Ravenhold", "preview"), styleId: "western-medieval" }

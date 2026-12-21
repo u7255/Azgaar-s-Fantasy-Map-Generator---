@@ -51,6 +51,29 @@ describe("data tip text", () => {
       "Remove. Shortcut: Del. Shift+Click to remove without confirmation"
     );
   });
+
+  test("a clipped container is not turned into one oversized tooltip", () => {
+    const container = document.createElement("div");
+    container.innerHTML = "<span>a panel with nested content</span>";
+    container.style.overflowX = "hidden";
+    document.body.replaceChildren(container);
+    cutTo(container, 120);
+    expect(getDataTip(container)).toBe("");
+
+    const long = document.createElement("span");
+    long.textContent = "x".repeat(161);
+    long.style.overflowX = "hidden";
+    document.body.append(long);
+    cutTo(long, 120);
+    expect(getDataTip(long)).toBe("");
+
+    const short = document.createElement("span");
+    short.textContent = "a short clipped label";
+    short.style.overflowX = "hidden";
+    document.body.append(short);
+    cutTo(short, 120);
+    expect(getDataTip(short)).toBe("a short clipped label");
+  });
 });
 
 describe("hover tooltip", () => {

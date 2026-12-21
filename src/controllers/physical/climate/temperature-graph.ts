@@ -19,6 +19,7 @@ import { Dates, YEAR_DAYS } from "@/model/story/dates";
 import { Lore } from "@/model/story/lore";
 import { convertTemperature, getPrecipitation, getTemperatureLikeness } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
+import { currentEntityName, LOCALIZATION_CHANGED_EVENT } from "@/ui/entity-name";
 import { Tooltip } from "@/ui/hover-tooltip";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -186,7 +187,9 @@ function open(burgId: number): void {
     );
 
   Dialog.open(DIALOG_ID, {
-    title: t("Climate of {{- burg}}", { burg: burg.name }),
+    title: t("Climate of {{- burg}}", {
+      burg: currentEntityName({ type: "burg", id: burg.i }, burg.name)
+    }),
     resizable: false,
     position: { my: "center", at: "center", of: "svg" },
     onRefresh: () => {
@@ -196,3 +199,7 @@ function open(burgId: number): void {
 }
 
 export const TemperatureGraph = { open };
+
+window.addEventListener(LOCALIZATION_CHANGED_EVENT, () => {
+  if (Dialog.isOpen(DIALOG_ID)) Dialog.refresh(DIALOG_ID);
+});

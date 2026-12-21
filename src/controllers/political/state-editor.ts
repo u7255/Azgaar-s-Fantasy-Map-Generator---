@@ -11,6 +11,7 @@ import { StateOrders } from "@/model/economy/state-orders";
 import { Icons } from "@/model/icons";
 import { localizeFormName } from "@/model/localization/entity-name-forms";
 import { Military } from "@/model/political/military-generator";
+import { getMilitaryUnitName } from "@/model/political/military-units";
 import { Stability } from "@/model/political/stability";
 import { STATE_FORMS, type State, States } from "@/model/political/states-generator";
 import { Development } from "@/model/society/development-generator";
@@ -36,7 +37,7 @@ import { sentences, t } from "@/utils/i18n";
 import { getAdjective } from "@/utils/language-utils";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
-import { capitalize, errorText, escapeHtml } from "@/utils/string-utils";
+import { errorText, escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "stateEditor";
 const CUSTOM_FORM = "+custom";
@@ -450,7 +451,7 @@ function renderMilitary(state: State): string {
     .map(unit => ({ unit, points: regiments.reduce((sum, regiment) => sum + (regiment.u[unit.name] || 0), 0) }))
     .filter(({ points }) => points > 0)
     .map(({ unit, points }) =>
-      row(`${Icons.html(unit.icon || "")} ${capitalize(unit.name.replace(/_/g, " "))}`, si(Military.getTroops(points)))
+      row(`${Icons.html(unit.icon || "")} ${getMilitaryUnitName(unit.name)}`, si(Military.getTroops(points)))
     );
   return section("military", t("Military"), `${si(troops)} · ${t("Regiments")}: ${regiments.length}`, "", [
     row(t("Total forces"), si(troops), { tip: t("Total military forces") }),

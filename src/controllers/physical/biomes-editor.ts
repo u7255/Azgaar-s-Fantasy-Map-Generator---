@@ -413,7 +413,7 @@ function editBiomeTypes(el: HTMLElement): void {
   const biome = options.map.biomes[Number(el.closest<HTMLElement>(".biomes")!.dataset.id)];
   pickLimitation({
     title: t("Types"),
-    heading: biome.name,
+    heading: currentEntityName({ type: "biome", id: biome.i }, biome.name),
     items: BIOME_TYPES.map((name, index) => ({ i: index + 1, name })),
     allowed: biome.types?.map(type => BIOME_TYPES.indexOf(type) + 1),
     exact: true,

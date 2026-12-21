@@ -12,6 +12,7 @@ import { GOODS_DATA } from "@/data/goods";
 import { NAME_BASES, readNameBase } from "@/data/name-bases";
 import { DEAL_KINDS } from "@/model/economy/deals";
 import { Pack } from "@/model/graph/pack-generator";
+import { createLocalizedName } from "@/model/localization/localized-names";
 import { Options } from "@/model/options/options-model";
 import { Military } from "@/model/political/military-generator";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
@@ -1647,6 +1648,46 @@ describe("v1.163.0 climate", () => {
       getDefaultBiomes().map(biome => biome.rules)
     );
     expect(options.map.biomes[13]).not.toHaveProperty("rules");
+  });
+
+  it("keeps Chinese name layers and localization settings while moving 1.160 biomes into 1.163", async () => {
+    globalThis.pack = { cells: { i: [0], h: [30], area: [124] } } as unknown as typeof globalThis.pack;
+    const biomes = getDefaultBiomes().map(({ rules, ...biome }) => biome);
+    biomes[4].localizedNames = {
+      zh: createLocalizedName({ text: "草原", sourceName: "Grassland" }),
+      zhOverride: createLocalizedName({ text: "用户草原", sourceName: "Grassland", source: "user" }),
+      zhPreview: createLocalizedName({
+        text: "预览草原",
+        sourceName: "Grassland",
+        source: "transliteration",
+        status: "preview"
+      })
+    };
+    const oldSettings = structuredClone(Options.getDefaultOptions().map) as unknown as Record<string, any>;
+    delete oldSettings.biomes;
+    oldSettings.seed = "localized-1.160";
+    oldSettings.localization = {
+      displayMode: "bilingual",
+      mapFont: "wen-kai",
+      nameStyle: "chinese-classical"
+    };
+    const data: string[] = [];
+    data[1] = JSON.stringify(oldSettings);
+    data[3] = JSON.stringify(biomes);
+    data[48] = JSON.stringify(Styles.defaults);
+
+    MapUpdate.updateSettings("1.160.0", data);
+    Options.applyLoaded(JSON.parse(data[1]));
+    await MapUpdate.resolveVersionConflicts("1.160.0", data);
+
+    expect(options.map.seed).toBe("localized-1.160");
+    expect(options.map.localization).toEqual({
+      displayMode: "bilingual",
+      mapFont: "wen-kai",
+      nameStyle: "chinese-classical"
+    });
+    expect(options.map.biomes[4].name).toBe("Grassland");
+    expect(options.map.biomes[4].localizedNames).toEqual(biomes[4].localizedNames);
   });
 
   it("keeps the biomes of a pre-1.139 file through a save and reload", async () => {
