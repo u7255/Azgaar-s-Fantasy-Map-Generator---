@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
-const optionStyles = fs.readFileSync(path.join(root, "src/index.css"), "utf8");
+const optionStyles = fs.readFileSync(path.join(root, "src/app/chrome/options-panel.ts"), "utf8");
 const aboutSource = fs.readFileSync(path.join(root, "src/app/chrome/tabs/about-tab.ts"), "utf8");
 const localeRoot = path.join(root, "src/locales");
 
